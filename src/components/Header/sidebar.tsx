@@ -1,0 +1,75 @@
+import React, { MouseEvent, KeyboardEvent, ReactNode, useState } from "react";
+import SwipeableDrawer from "@mui/material/SwipeableDrawer";
+import { Divider } from "@mui/material";
+import { XIcon } from "lucide-react";
+
+export default function SwipeableTemporaryDrawer({
+  title,
+  trigger,
+  children,
+  anchor,
+  badge,
+}: {
+  title: string;
+  trigger: ReactNode;
+  children: ReactNode;
+  anchor?: "left" | "right" | "top" | "bottom";
+  badge?: number;
+}) {
+  const [open, setOpen] = useState(false);
+
+  const toggleDrawer =
+    (open: boolean) => (event: KeyboardEvent | MouseEvent) => {
+      if (
+        event &&
+        event.type === "keydown" &&
+        ((event as KeyboardEvent).key === "Tab" ||
+          (event as KeyboardEvent).key === "Shift")
+      ) {
+        return;
+      }
+      setOpen(open);
+    };
+
+  const handleClickInsideDrawer = (e: MouseEvent | KeyboardEvent) => {
+    e.stopPropagation();
+  };
+
+  return (
+    <div>
+      <div onClick={toggleDrawer(true)} className="cursor-pointer text-sm">
+        {trigger}
+      </div>
+
+      <SwipeableDrawer
+        anchor={anchor}
+        open={open}
+        onClose={toggleDrawer(false)}
+        onOpen={toggleDrawer(true)}
+        ModalProps={{
+          keepMounted: false,
+        }}
+      >
+        <div
+          onClick={(e) => handleClickInsideDrawer(e as unknown as MouseEvent)}
+          onKeyDown={(e) =>
+            handleClickInsideDrawer(e as unknown as KeyboardEvent)
+          }
+          className="flex flex-col gap-2  w-full p-2"
+        >
+          <div className="flex justify-between items-center gap-2">
+            <div className="flex items-center justify-center gap-1">
+              <h1 className="uppercase text-lg font-medium">{title}</h1>
+              <div>{badge ? <p>({badge})</p> : null}</div>
+            </div>
+
+            <XIcon onClick={toggleDrawer(false)} className="cursor-pointer" />
+          </div>
+
+          <Divider />
+          {children}
+        </div>
+      </SwipeableDrawer>
+    </div>
+  );
+}
