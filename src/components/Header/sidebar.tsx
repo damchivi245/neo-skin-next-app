@@ -1,3 +1,5 @@
+"use client";
+
 import React, { MouseEvent, KeyboardEvent, ReactNode, useState } from "react";
 import SwipeableDrawer from "@mui/material/SwipeableDrawer";
 import { Divider } from "@mui/material";
@@ -55,9 +57,9 @@ export default function SwipeableTemporaryDrawer({
           onKeyDown={(e) =>
             handleClickInsideDrawer(e as unknown as KeyboardEvent)
           }
-          className="flex flex-col gap-2  w-full p-2"
+          className="flex flex-col gap-2 w-full"
         >
-          <div className="flex justify-between items-center gap-2">
+          <div className="flex justify-between items-center gap-2  p-2">
             <div className="flex items-center justify-center gap-1">
               <h1 className="uppercase text-lg font-medium">{title}</h1>
               <div>{badge ? <p>({badge})</p> : null}</div>

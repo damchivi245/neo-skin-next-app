@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { Oxygen, Fjalla_One } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Header/navbar";
-import Navigate from "@/components/Header/navigate";
+import { CssBaseline, ThemeProvider } from "@mui/material";
+import theme from "@/styles/theme";
+import { Navigate } from "@/components/Header/navigate";
+import Footer from "@/components/Footer/Footer";
 
 const OxygenFont = Oxygen({
   variable: "--font-oxygen",
@@ -29,14 +32,20 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${OxygenFont.variable} ${FjallaOne.variable} font-fjalla-one antialiased`}
+        className={`${OxygenFont.variable} ${FjallaOne.variable} font-fjalla-one font-medium antialiased`}
       >
-        <div className=" w-full ">
-          <Navbar />
-          <Navigate />
-        </div>
+        <ThemeProvider theme={theme}>
+          <CssBaseline />
 
-        {children}
+          <div className="w-full">
+            <Navbar />
+            <Navigate />
+          </div>
+          {children}
+          <div className="mt-8">
+            <Footer />
+          </div>
+        </ThemeProvider>
       </body>
     </html>
   );

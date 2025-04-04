@@ -2,148 +2,39 @@
 
 import { ShoppingCartIcon, UserIcon } from "lucide-react";
 import SwipeableTemporaryDrawer from "./sidebar";
-import { Button, Divider, TextField } from "@mui/material";
 import CustomIconButton, { ButtonIconData } from "../ui/icon-button";
 import Link from "next/link";
-import { useState } from "react";
-const userBtn: ButtonIconData = {
+import SubCart from "../Cart/SubCart";
+import Login from "../Auth/Login";
+
+export const userBtn: ButtonIconData = {
   btnColor: "inherit",
   btnSize: "small",
   icon: <UserIcon />,
 };
 
-const cartBtn: ButtonIconData = {
+export const cartBtn: ButtonIconData = {
   btnColor: "inherit",
   btnSize: "small",
   icon: <ShoppingCartIcon />,
 };
 
 export default function Navbar() {
-  const [isSignUp, setIsSignUp] = useState(false);
-
   return (
     <>
-      <nav className="bg-primary-foreground text-black shadow-md">
+      <nav className="bg-primary-foreground text-black shadow-md md:block hidden">
         <div className=" mx-8 flex items-center justify-between p-2">
-          <div className="text-xl font-bold font-oxygen">NeoSkin</div>
+          <Link href={"/"} className="text-xl font-bold font-oxygen">
+            NeoSkin
+          </Link>
           <div className="flex items-center justify-center gap-2">
             <SwipeableTemporaryDrawer
               title="My Account"
               trigger={<CustomIconButton button={userBtn} />}
               anchor="right"
             >
-              <div className="flex flex-col gap-3 w-[500px]">
-                {!isSignUp ? (
-                  <>
-                    <h1 className="text-lg">Sign in</h1>
-                    <TextField
-                      required
-                      id="email"
-                      label="Email"
-                      variant="outlined"
-                      placeholder="Your Email Address"
-                      type="email"
-                      size="small"
-                    />
-                    <TextField
-                      required
-                      id="password"
-                      label="Password"
-                      variant="outlined"
-                      placeholder="Your Password"
-                      type="password"
-                      size="small"
-                    />
-                    <Button
-                      sx={{
-                        backgroundColor: "black",
-                        color: "white",
-                        "&:hover": {
-                          border: 1,
-                          backgroundColor: "white",
-                          color: "black",
-                        },
-                      }}
-                      variant="contained"
-                    >
-                      Log in
-                    </Button>
-                    <Link
-                      className="text-sm font-oxygen text-zinc-500"
-                      href={"#"}
-                    >
-                      Forgot Password?
-                    </Link>
-                    <Divider />
-                    <h1>Sign Up</h1>
-                    <Button
-                      sx={{
-                        backgroundColor: "black",
-                        color: "white",
-                        "&:hover": {
-                          border: 1,
-                          backgroundColor: "white",
-                          color: "black",
-                        },
-                      }}
-                      variant="contained"
-                      onClick={() => setIsSignUp(true)}
-                    >
-                      Sign up now
-                    </Button>
-                  </>
-                ) : (
-                  <>
-                    <h1 className="text-lg">Sign up</h1>
-                    <TextField
-                      required
-                      id="new-email"
-                      label="Email"
-                      variant="outlined"
-                      placeholder="Your Email Address"
-                      type="email"
-                      size="small"
-                    />
-                    <TextField
-                      required
-                      id="new-password"
-                      label="Password"
-                      variant="outlined"
-                      placeholder="Your Password"
-                      type="password"
-                      size="small"
-                    />
-                    <TextField
-                      required
-                      id="new-password"
-                      label="Confirm Password"
-                      variant="outlined"
-                      placeholder="Your Password"
-                      type="password"
-                      size="small"
-                    />
-                    <Button
-                      sx={{
-                        backgroundColor: "black",
-                        color: "white",
-                        "&:hover": {
-                          border: 1,
-                          backgroundColor: "white",
-                          color: "black",
-                        },
-                      }}
-                      variant="contained"
-                    >
-                      Sign Up
-                    </Button>
-                    <p
-                      className="text-sm font-oxygen text-zinc-500 cursor-pointer"
-                      onClick={() => setIsSignUp(false)}
-                    >
-                      Already have an account? Log in
-                    </p>
-                  </>
-                )}
+              <div className=" w-[80vw] md:w-[35vw]">
+                <Login />
               </div>
             </SwipeableTemporaryDrawer>
 
@@ -153,10 +44,19 @@ export default function Navbar() {
               anchor="right"
               badge={2}
             >
-              <div className="w-[500px]">
-                <p className="text-sm font-oxygen">
-                  Your shopping cart is empty.{" "}
-                </p>
+              <div className="w-[100vw] relative md:w-[45vw] h-screen flex flex-col">
+                {/* Scrollable content */}
+                <div className="flex-1 overflow-y-auto p-2">
+                  <SubCart />
+                </div>
+
+                {/* Fixed bottom */}
+                <div className="bg-black fixed bottom-0 w-full text-white text-center p-4">
+                  <div className="flex justify-between items-center gap-2">
+                    <h6 className="font-bold font-sm">Total</h6>
+                    <p className=" font-oxygen">Price</p>
+                  </div>
+                </div>
               </div>
             </SwipeableTemporaryDrawer>
           </div>

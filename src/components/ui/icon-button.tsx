@@ -1,3 +1,4 @@
+"use client";
 import React, { ReactNode } from "react";
 import { IconButton, styled } from "@mui/material";
 import Badge, { badgeClasses } from "@mui/material/Badge";
