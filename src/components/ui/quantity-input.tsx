@@ -22,7 +22,7 @@ export default function QuantityInput({
 
   return (
     <Stack direction="row" spacing={1} alignItems="center">
-      <IconButton onClick={() => handleChange(value - 1)}>
+      <IconButton size="small" onClick={() => handleChange(value - 1)}>
         <RemoveIcon />
       </IconButton>
       <TextField
@@ -36,6 +36,13 @@ export default function QuantityInput({
         }}
         onChange={(e) => handleChange(Number(e.target.value))}
         sx={{
+          width: 40, // hoặc nhỏ hơn tuỳ ý
+          "& input": {
+            textAlign: "center",
+            padding: "6px",
+            fontSize: "14px",
+          },
+
           "& input[type=number]": {
             MozAppearance: "textfield",
           },
@@ -49,7 +56,7 @@ export default function QuantityInput({
           },
         }}
       />
-      <IconButton onClick={() => handleChange(value + 1)}>
+      <IconButton size="small" onClick={() => handleChange(value + 1)}>
         <AddIcon />
       </IconButton>
     </Stack>

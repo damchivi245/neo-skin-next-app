@@ -1,0 +1,174 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  user
+  admin
+}
+
+enum OrderStatus {
+  pending
+  paid
+  shipped
+  completed
+  cancelled
+}
+
+model Address {
+  id        String   @id @default(cuid())
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String?
+  fullName  String
+  phone     String
+  street    String
+  city      String
+  state     String?
+  country   String
+  postalCode String?
+  orders    Order[]
+  createdAt DateTime @default(now())
+}
+
+model User {
+  id        String     @id @default(uuid())
+  name      String
+  email     String     @unique
+  password  String
+  addresses Address[]
+  role      Role      @default(user)
+  posts     Post[]
+  carts     Cart[]
+  orders    Order[]
+  createdAt DateTime   @default(now())
+}
+
+model Post {
+  id        String   @id @default(uuid())
+  PostTitle     String
+  content   String
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  authorId  String
+  createdAt DateTime @default(now())
+}
+
+model Product {
+  id          String    @id @default(cuid())
+  productId   BigInt    @unique
+  ProductTitle       String
+  description String?
+  productType ProductType? @relation(fields: [productTypeId], references: [id],onDelete: SetNull)
+  productTypeId String?
+  brand       Brands? @relation(fields: [brandId], references: [id],onDelete: SetNull)
+  brandId     String?
+  vendor      String?
+  handle      String    @unique
+  model3d     String?
+  imageUrl    String?
+  variants    Variant[]
+  createdAt   DateTime  @default(now())
+}
+
+model Brands {
+  id          String    @id @default(cuid())
+  BrandsTitle String    @unique
+  description String?
+  imageUrl    String?
+
+  Product Product[]
+}
+
+model ProductType{
+  id          String    @id @default(cuid())
+  ProductTypeTitle       String    @unique
+  description String?
+  imageUrl    String?
+
+  Product Product[]
+}
+
+model Variant {
+  id               String      @id @default(cuid())
+  variantId        BigInt      @unique
+  VariantTitle            String?
+  sku              String?
+  price            Int
+  discountedPrice  Int?
+  grams            Int?
+  requiresShipping Boolean
+  taxable          Boolean
+  imageUrl         String?
+  product          Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  productId        String
+  cartItems        CartItem[]
+  orderItems       OrderItem[]
+  createdAt        DateTime    @default(now())
+}
+
+model Cart {
+  id               String     @id @default(cuid())
+  user             User?      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId           String?
+  items            CartItem[]
+  currency         String     @default("USD")
+  totalPrice       Int
+  totalDiscount    Int
+  itemCount        Int
+  checkoutAmount   Int
+  requiresShipping Boolean
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
+}
+
+model CartItem {
+  id            String   @id @default(cuid())
+  cart          Cart     @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  cartId        String
+  variant       Variant  @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  variantId     String
+  quantity      Int
+  totalPrice    Int
+  totalDiscount Int
+  customization Json?
+  createdAt     DateTime @default(now())
+}
+
+model Order {
+  id             String      @id @default(cuid())
+  user           User?       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId         String?
+  orderItems     OrderItem[]
+  totalAmount    Int
+  totalDiscount  Int
+  status         OrderStatus @default(pending)
+  currency       String      @default("USD")
+  shippingInfo   String?
+  address        Address?    @relation(fields: [addressId], references: [id])
+  addressId      String?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+}
+
+model OrderItem {
+  id              String   @id @default(cuid())
+  order           Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderId         String
+  variant         Variant  @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  variantId       String
+  quantity        Int
+  price           Int
+  discountedPrice Int?
+  customization   Json?
+  createdAt       DateTime @default(now())
+}

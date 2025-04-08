@@ -26,12 +26,13 @@ const ProductDetail: React.FC<ProductProps> = ({ productId }) => {
           <div className="space-y-2">
             {" "}
             <h1 className="text-xl">Product Name {productId}</h1>
-            <p className="text-xl font-oxygen">Price $</p>
+            <p className="text-lg font-oxygen">Price $</p>
           </div>
           <div className="flex gap-3 items-center justify-baseline">
             <QuantityInput />
             <Button
               className="w-full uppercase text-white"
+              size="small"
               variant="contained"
               sx={{
                 font: "inherit",
@@ -40,6 +41,16 @@ const ProductDetail: React.FC<ProductProps> = ({ productId }) => {
             >
               Personalize / Buy
             </Button>
+          </div>
+          <div className="space-y-3 font-oxygen text-xs">
+            <p>
+              By purchasing you agree to our{" "}
+              <span className="font-bold"> Terms and Conditions</span>
+            </p>
+            <ul className="list-disc pl-6">
+              <li>Production time of 2 - 3 business days.</li>
+              <li>International shipping takes 10-14 business days.</li>
+            </ul>
           </div>
         </div>
       </div>

@@ -30,6 +30,7 @@ const Login = () => {
           <Button
             sx={{
               backgroundColor: "black",
+              border: 1,
               color: "white",
               "&:hover": {
                 border: 1,

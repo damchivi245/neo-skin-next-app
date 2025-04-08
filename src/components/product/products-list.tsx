@@ -1,6 +1,7 @@
 import Image from "next/image";
 import React from "react";
 import PaginationComponent from "../ui/pagination";
+import Link from "next/link";
 
 type Product = {
   name: string;
@@ -35,16 +36,21 @@ const ProductsList: React.FC<ProductCarouselProps> = ({
             key={index}
             className=" bg-white p-1 shadow-md text-start space-y-2"
           >
-            <Image
-              width={400}
-              height={400}
-              src={product.image}
-              alt={product.name}
-              className="w-full h-64 object-cover"
-            />
-            <h3 className="text-lg font-semibold font-oxygen">
+            <div className="">
+              <Link href={"/products/:id"}>
+                <Image
+                  width={400}
+                  height={400}
+                  src={product.image}
+                  alt={product.name}
+                  className="w-full h-64 object-cover"
+                />
+              </Link>
+            </div>
+
+            <Link href={"/:id"} className="text-lg font-semibold font-oxygen">
               {product.name}
-            </h3>
+            </Link>
             <p className="text-gray-500">${product.price}</p>
           </div>
         ))}
