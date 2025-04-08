@@ -1,5 +1,6 @@
 import Image from "next/image";
 import React from "react";
+import PaginationComponent from "../ui/pagination";
 
 type Product = {
   name: string;
@@ -51,21 +52,7 @@ const ProductsList: React.FC<ProductCarouselProps> = ({
 
       {/* Phân trang */}
       <div className="flex justify-center space-x-2 mt-4">
-        <button
-          onClick={() => currentPage > 1 && currentPage - 1}
-          className="px-4 py-2 bg-blue-500 text-white rounded-md"
-        >
-          Prev
-        </button>
-        <span>Page {currentPage}</span>
-        <button
-          onClick={() =>
-            currentPage < Math.ceil(products.length / items) && currentPage + 1
-          }
-          className="px-4 py-2 bg-blue-500 text-white rounded-md"
-        >
-          Next
-        </button>
+        <PaginationComponent />
       </div>
     </div>
   );

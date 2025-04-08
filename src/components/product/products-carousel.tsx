@@ -23,7 +23,7 @@ const ProductCarousel: React.FC<ProductCarouselProps> = ({
 }) => {
   return (
     <div>
-      <h4 className="text-xl font-bold uppercase">Title</h4>
+      <h4 className="text-3xl font-bold uppercase">Title</h4>
       <Swiper
         loop
         spaceBetween={20}
@@ -48,7 +48,7 @@ const ProductCarousel: React.FC<ProductCarouselProps> = ({
                 width={400}
                 src={product.image}
                 alt={product.name}
-                className="w-full h-86 object-cover"
+                className="w-full h-72 object-cover"
               />
               <div className="text-start space-y-2">
                 <h3 className="text-lg font-semibold">{product.name}</h3>

@@ -5,6 +5,7 @@
 
 :root {
   /* Bảng màu dự án */
+  --swiper-navigation-color: black;
   --primary-dark: #064e3b;
   --primary: #10b981;
   --secondary: #34d399;
@@ -158,49 +159,6 @@
   }
 }
 
-/* Thêm mũi tên điều hướng */
-.swiper-button-next,
-.swiper-button-prev {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  color: rgba(0, 0, 0, 0.5); /* Nền mờ cho nút */
-  color: white;
-  padding: 10px;
-  border-radius: 50%;
-  z-index: 10;
-  cursor: pointer;
-}
-
-/* Vị trí mũi tên next */
-.swiper-button-next {
-  right: 10px; /* Cách cạnh phải 10px */
-}
-
-/* Vị trí mũi tên prev */
-.swiper-button-prev {
-  left: 10px; /* Cách cạnh trái 10px */
-}
-
-/* Hiệu ứng hover cho mũi tên */
-.swiper-button-next:hover,
-.swiper-button-prev:hover {
-  background-color: rgba(0, 0, 0, 0.7); /* Đậm màu khi hover */
-}
-
-.logo {
-  height: 6em;
-  padding: 1.5em;
-  will-change: filter;
-  transition: filter 300ms;
-}
-.logo:hover {
-  filter: drop-shadow(0 0 2em #646cffaa);
-}
-.logo.react:hover {
-  filter: drop-shadow(0 0 2em #61dafbaa);
-}
-
 @keyframes logo-spin {
   from {
     transform: rotate(0deg);
@@ -238,11 +196,18 @@
   color: #888;
 }
 
-.custom-pagination .swiper-pagination-bullet {
-  background-color: #000;
-  opacity: 0.3;
+.swiper {
+  width: 100%;
+  height: 100%;
 }
 
-.custom-pagination .swiper-pagination-bullet-active {
-  opacity: 1;
+.swiper-slide {
+  text-align: center;
+  font-size: 18px;
+  background: #fff;
+
+  /* Center slide text vertically */
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }

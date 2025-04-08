@@ -53,7 +53,7 @@ const components: { title: string; href: string; description: string }[] = [
 
 export function Navigate() {
   return (
-    <NavigationMenu className="bg-black w-full text-white">
+    <NavigationMenu className="bg-gray-800 w-full text-white">
       {/* Desktop Menu */}
       <NavigationMenuList className="hidden md:flex">
         <NavigationMenuItem>
