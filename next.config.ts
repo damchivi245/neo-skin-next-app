@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  middleware: true,
+  matcher: ["/api/:path*", "/api/admin/**"],
 };
 
 export default nextConfig;

@@ -5,3 +5,5 @@ export type ProductQuery = {
   limit?: number;
   population?: string | string[];
 };
+
+export type Params = { params: { id: string } };
