@@ -3,6 +3,8 @@ import {
   createProductSchema,
   updateProductSchema,
 } from "../validators/product.schema";
+import { ProductQuery } from "@/app/types/query";
+import { parseQuery } from "../helpers/parseQuery";
 
 const prisma = new PrismaClient();
 
@@ -10,34 +12,51 @@ export const productService = {
   async createProduct(rawData: unknown) {
     const data = createProductSchema.parse(rawData);
 
+    const handle = data.productTitle.toLowerCase().replace(/\s+/g, "-");
     const product = await prisma.product.create({
       data: {
         productId: data.productId,
-        ProductTitle: data.ProductTitle,
+        productTitle: data.productTitle,
         description: data.description,
         productTypeId: data.productTypeId,
         brandId: data.brandId,
         vendor: data.vendor,
-        handle: data.handle,
+        handle: handle,
         model3d: data.model3d,
         imageUrl: data.imageUrl,
       },
     });
 
-    return product;
+    return {
+      message: `Create product ${product.productTitle} successfully`,
+      data: product,
+    };
   },
 
-  async getAllProducts() {
-    return prisma.product.findMany({
+  async getAllProducts(query: ProductQuery) {
+    const { where, orderBy, skip, take, include } = parseQuery(query);
+    const products = await prisma.product.findMany({
+      where,
+      orderBy,
+      skip,
+      take,
       include: {
         brand: true,
         productType: true,
+        ...include,
       },
     });
-  },
 
+    return {
+      message:
+        products.length === 0
+          ? "Products list is empty"
+          : "Get all products successfully",
+      data: products,
+    };
+  },
   async getProductById(id: string) {
-    return prisma.product.findUnique({
+    const product = await prisma.product.findUnique({
       where: { id },
       include: {
         brand: true,
@@ -45,20 +64,35 @@ export const productService = {
         variants: true,
       },
     });
+
+    return {
+      message: `Get product ${product?.productTitle} successfully`,
+      data: product,
+    };
   },
 
   async updateProduct(id: string, rawData: unknown) {
     const data = updateProductSchema.partial().parse(rawData);
 
-    return prisma.product.update({
+    const product = await prisma.product.update({
       where: { id },
       data,
     });
+
+    return {
+      message: `Updated product ${product.productTitle} completely`,
+      data: product,
+    };
   },
 
   async deleteProduct(id: string) {
-    return prisma.product.delete({
+    const product = await prisma.product.delete({
       where: { id },
     });
+
+    return {
+      message: `Deleted product ${product.productTitle} completely`,
+      data: product,
+    };
   },
 };

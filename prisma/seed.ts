@@ -73,7 +73,7 @@ async function main() {
     const product = await prisma.product.create({
       data: {
         productId: BigInt(faker.number.int({ min: 10000, max: 99999 })),
-        ProductTitle: `${faker.commerce.productAdjective()} ${faker.commerce.product()}`,
+        productTitle: `${faker.commerce.productAdjective()} ${faker.commerce.product()}`,
         description: faker.commerce.productDescription(),
         productTypeId: productType?.id,
         brandId: brand?.id,

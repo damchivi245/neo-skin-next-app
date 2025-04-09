@@ -1,10 +1,32 @@
+-- CreateEnum
+CREATE TYPE "Role" AS ENUM ('user', 'admin');
+
+-- CreateEnum
+CREATE TYPE "OrderStatus" AS ENUM ('pending', 'paid', 'shipped', 'completed', 'cancelled');
+
+-- CreateTable
+CREATE TABLE "Address" (
+    "id" TEXT NOT NULL,
+    "userId" TEXT,
+    "fullName" TEXT NOT NULL,
+    "phone" TEXT NOT NULL,
+    "street" TEXT NOT NULL,
+    "city" TEXT NOT NULL,
+    "state" TEXT,
+    "country" TEXT NOT NULL,
+    "postalCode" TEXT,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "Address_pkey" PRIMARY KEY ("id")
+);
+
 -- CreateTable
 CREATE TABLE "User" (
     "id" TEXT NOT NULL,
     "name" TEXT NOT NULL,
     "email" TEXT NOT NULL,
     "password" TEXT NOT NULL,
-    "role" TEXT NOT NULL DEFAULT 'user',
+    "role" "Role" NOT NULL DEFAULT 'user',
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "User_pkey" PRIMARY KEY ("id")
@@ -13,7 +35,7 @@ CREATE TABLE "User" (
 -- CreateTable
 CREATE TABLE "Post" (
     "id" TEXT NOT NULL,
-    "title" TEXT NOT NULL,
+    "PostTitle" TEXT NOT NULL,
     "content" TEXT NOT NULL,
     "authorId" TEXT NOT NULL,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -25,11 +47,13 @@ CREATE TABLE "Post" (
 CREATE TABLE "Product" (
     "id" TEXT NOT NULL,
     "productId" BIGINT NOT NULL,
-    "title" TEXT NOT NULL,
+    "productTitle" TEXT NOT NULL,
     "description" TEXT,
-    "productType" TEXT,
+    "productTypeId" TEXT,
+    "brandId" TEXT,
     "vendor" TEXT,
     "handle" TEXT NOT NULL,
+    "model3d" TEXT,
     "imageUrl" TEXT,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
@@ -37,10 +61,30 @@ CREATE TABLE "Product" (
 );
 
 -- CreateTable
+CREATE TABLE "Brands" (
+    "id" TEXT NOT NULL,
+    "BrandsTitle" TEXT NOT NULL,
+    "description" TEXT,
+    "imageUrl" TEXT,
+
+    CONSTRAINT "Brands_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "ProductType" (
+    "id" TEXT NOT NULL,
+    "ProductTypeTitle" TEXT NOT NULL,
+    "description" TEXT,
+    "imageUrl" TEXT,
+
+    CONSTRAINT "ProductType_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
 CREATE TABLE "Variant" (
     "id" TEXT NOT NULL,
     "variantId" BIGINT NOT NULL,
-    "title" TEXT,
+    "VariantTitle" TEXT,
     "sku" TEXT,
     "price" INTEGER NOT NULL,
     "discountedPrice" INTEGER,
@@ -78,6 +122,7 @@ CREATE TABLE "CartItem" (
     "quantity" INTEGER NOT NULL,
     "totalPrice" INTEGER NOT NULL,
     "totalDiscount" INTEGER NOT NULL,
+    "customization" JSONB,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "CartItem_pkey" PRIMARY KEY ("id")
@@ -89,9 +134,10 @@ CREATE TABLE "Order" (
     "userId" TEXT,
     "totalAmount" INTEGER NOT NULL,
     "totalDiscount" INTEGER NOT NULL,
-    "status" TEXT NOT NULL DEFAULT 'pending',
+    "status" "OrderStatus" NOT NULL DEFAULT 'pending',
     "currency" TEXT NOT NULL DEFAULT 'USD',
     "shippingInfo" TEXT,
+    "addressId" TEXT,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
 
@@ -106,6 +152,7 @@ CREATE TABLE "OrderItem" (
     "quantity" INTEGER NOT NULL,
     "price" INTEGER NOT NULL,
     "discountedPrice" INTEGER,
+    "customization" JSONB,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "OrderItem_pkey" PRIMARY KEY ("id")
@@ -121,10 +168,25 @@ CREATE UNIQUE INDEX "Product_productId_key" ON "Product"("productId");
 CREATE UNIQUE INDEX "Product_handle_key" ON "Product"("handle");
 
 -- CreateIndex
+CREATE UNIQUE INDEX "Brands_BrandsTitle_key" ON "Brands"("BrandsTitle");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "ProductType_ProductTypeTitle_key" ON "ProductType"("ProductTypeTitle");
+
+-- CreateIndex
 CREATE UNIQUE INDEX "Variant_variantId_key" ON "Variant"("variantId");
 
 -- AddForeignKey
+ALTER TABLE "Address" ADD CONSTRAINT "Address_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
 ALTER TABLE "Post" ADD CONSTRAINT "Post_authorId_fkey" FOREIGN KEY ("authorId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "Product" ADD CONSTRAINT "Product_productTypeId_fkey" FOREIGN KEY ("productTypeId") REFERENCES "ProductType"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "Product" ADD CONSTRAINT "Product_brandId_fkey" FOREIGN KEY ("brandId") REFERENCES "Brands"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "Variant" ADD CONSTRAINT "Variant_productId_fkey" FOREIGN KEY ("productId") REFERENCES "Product"("id") ON DELETE CASCADE ON UPDATE CASCADE;
@@ -140,6 +202,9 @@ ALTER TABLE "CartItem" ADD CONSTRAINT "CartItem_variantId_fkey" FOREIGN KEY ("va
 
 -- AddForeignKey
 ALTER TABLE "Order" ADD CONSTRAINT "Order_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "Order" ADD CONSTRAINT "Order_addressId_fkey" FOREIGN KEY ("addressId") REFERENCES "Address"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "OrderItem" ADD CONSTRAINT "OrderItem_orderId_fkey" FOREIGN KEY ("orderId") REFERENCES "Order"("id") ON DELETE CASCADE ON UPDATE CASCADE;

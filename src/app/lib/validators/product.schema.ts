@@ -2,7 +2,7 @@ import { z } from "zod";
 
 export const createProductSchema = z.object({
   productId: z.number().int().nonnegative(),
-  ProductTitle: z.string(),
+  productTitle: z.string(),
   description: z.string().optional(),
   productTypeId: z.string().optional(),
   brandId: z.string().optional(),
