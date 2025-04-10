@@ -44,7 +44,7 @@ const Login = () => {
             }}
             variant="contained"
           >
-            Log in
+            Sign in
           </Button>
 
           <Link className="text-sm font-oxygen text-zinc-500" href={"#"}>
@@ -56,6 +56,7 @@ const Login = () => {
           {/* ✅ Nút login bằng Google */}
           <Button
             variant="outlined"
+            color="secondary"
             onClick={() => signIn("google")}
             className="flex items-center gap-2"
             sx={{ textTransform: "none" }}
