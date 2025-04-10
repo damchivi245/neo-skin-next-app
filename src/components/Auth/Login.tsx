@@ -1,6 +1,10 @@
+"use client";
+import { FcGoogle } from "react-icons/fc";
 import { Button, Divider, TextField } from "@mui/material";
 import Link from "next/link";
 import React, { useState } from "react";
+import { signIn } from "next-auth/react"; // ✅ import signIn
+
 const Login = () => {
   const [isSignUp, setIsSignUp] = useState(false);
 
@@ -42,10 +46,24 @@ const Login = () => {
           >
             Log in
           </Button>
+
           <Link className="text-sm font-oxygen text-zinc-500" href={"#"}>
             Forgot Password?
           </Link>
-          <Divider />
+
+          <Divider>or</Divider>
+
+          {/* ✅ Nút login bằng Google */}
+          <Button
+            variant="outlined"
+            onClick={() => signIn("google")}
+            className="flex items-center gap-2"
+            sx={{ textTransform: "none" }}
+          >
+            <FcGoogle size={20} />
+            Sign in with Google
+          </Button>
+
           <h1>Sign Up</h1>
           <Button
             sx={{
@@ -86,10 +104,10 @@ const Login = () => {
           />
           <TextField
             required
-            id="new-password"
+            id="confirm-password"
             label="Confirm Password"
             variant="outlined"
-            placeholder="Your Password"
+            placeholder="Confirm Password"
             type="password"
             size="small"
           />
