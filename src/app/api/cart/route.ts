@@ -1,6 +1,7 @@
 import { safeJson } from "@/app/lib/helpers/safeJson";
 import { errorHandler } from "@/app/lib/middlewares/errorHandler";
 import { cartService } from "@/app/lib/services/cart.service";
+import { withAuth } from "@/app/lib/middlewares/checkRole";
 import { NextRequest, NextResponse } from "next/server";
 
 // 📌 GET: /api/cart
@@ -16,7 +17,7 @@ export async function GET(req: NextRequest) {
 }
 
 // 📌 POST: /api/cart
-export async function POST(req: NextRequest) {
+const createCartHandler = async (req: NextRequest) => {
   try {
     const body = await req.json();
     const result = await cartService.createCart(body);
@@ -24,4 +25,6 @@ export async function POST(req: NextRequest) {
   } catch (error) {
     return errorHandler(error, "Fail to create");
   }
-}
+};
+
+export const POST = withAuth(createCartHandler, "user");

@@ -1,8 +1,9 @@
-import type { NextConfig } from "next";
+import { NextResponse } from "next/server";
 
-const nextConfig: NextConfig = {
-  middleware: true,
-  matcher: ["/api/:path*", "/api/admin/**"],
+export function middleware() {
+  return NextResponse.next();
+}
+
+export const config = {
+  matcher: ["/api/:path*", "/admin/:path*"],
 };
-
-export default nextConfig;

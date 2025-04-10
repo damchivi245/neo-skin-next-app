@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { hashPassword } from "@/app/lib/helpers/bcrypt";
 import prisma from "@/app/lib/db";
 
+// 📌POST: api/auth/register
 export async function POST(req: NextRequest) {
   const body = await req.json();
   const { name, email, password } = body;

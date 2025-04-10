@@ -1,5 +1,6 @@
 import { safeJson } from "@/app/lib/helpers/safeJson";
 import { errorHandler } from "@/app/lib/middlewares/errorHandler";
+import { withAuth } from "@/app/lib/middlewares/checkRole";
 import { NextRequest, NextResponse } from "next/server";
 import { orderItemService } from "@/app/lib/services/orderItem.service";
 
@@ -16,7 +17,7 @@ export async function GET(req: NextRequest) {
 }
 
 // 📌 POST: /api/order-item
-export async function POST(req: NextRequest) {
+async function createOrderItemHandler(req: NextRequest) {
   try {
     const body = await req.json();
     const result = await orderItemService.createOrderItem(body);
@@ -25,3 +26,6 @@ export async function POST(req: NextRequest) {
     return errorHandler(error, "Fail to create");
   }
 }
+
+// 👉 Bọc role cho POST
+export const POST = withAuth(createOrderItemHandler, "admin");

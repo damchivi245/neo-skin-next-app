@@ -11,6 +11,18 @@ const prisma = new PrismaClient();
 export const productService = {
   async createProduct(rawData: unknown) {
     const data = createProductSchema.parse(rawData);
+    const existing = await prisma.product.findFirst({
+      where: {
+        OR: [
+          { productId: data.productId },
+          { productTitle: data.productTitle },
+        ],
+      },
+    });
+
+    if (existing) {
+      throw new Error("Product with this ID or name already exists");
+    }
 
     const handle = data.productTitle.toLowerCase().replace(/\s+/g, "-");
     const product = await prisma.product.create({

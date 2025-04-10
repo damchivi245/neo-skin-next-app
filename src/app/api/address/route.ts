@@ -2,6 +2,7 @@ import { safeJson } from "@/app/lib/helpers/safeJson";
 import { errorHandler } from "@/app/lib/middlewares/errorHandler";
 import { addressService } from "@/app/lib/services/address.service";
 import { NextRequest, NextResponse } from "next/server";
+import { withAuth } from "@/app/lib/middlewares/checkRole";
 
 // 📌 GET: /api/address
 export async function GET(req: NextRequest) {
@@ -15,8 +16,8 @@ export async function GET(req: NextRequest) {
   }
 }
 
-// 📌 POST: /api/products
-export async function POST(req: NextRequest) {
+// 📌 POST: /api/address
+const createAddressHandler = async (req: NextRequest) => {
   try {
     const body = await req.json();
     const result = await addressService.createAddress(body);
@@ -24,4 +25,6 @@ export async function POST(req: NextRequest) {
   } catch (error) {
     return errorHandler(error, "Fail to create");
   }
-}
+};
+
+export const POST = withAuth(createAddressHandler, "user");

@@ -5,13 +5,14 @@ import {
   generateRefreshToken,
   saveRefreshToken,
 } from "@/app/lib/middlewares/auth";
+import { serialize } from "cookie";
 import { NextRequest, NextResponse } from "next/server";
 
+// 📌POST: api/auth/login
 export async function POST(req: NextRequest) {
   const body = await req.json();
   const { email, password } = body;
 
-  // Tìm người dùng từ cơ sở dữ liệu
   const user = await prisma.user.findUnique({
     where: { email },
   });
@@ -20,20 +21,30 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Invalid credentials" }, { status: 401 });
   }
 
-  // So sánh mật khẩu đã nhập với mật khẩu trong cơ sở dữ liệu
   const isPasswordValid = await comparePassword(password, user.password);
 
   if (!isPasswordValid) {
     return NextResponse.json({ error: "Invalid credentials" }, { status: 401 });
   }
 
-  // Tạo access token và refresh token
-  const accessToken = generateAccessToken(user.id);
+  const accessToken = generateAccessToken(user.id, user.role);
   const refreshToken = generateRefreshToken(user.id);
 
-  // Lưu refresh token vào Redis
   await saveRefreshToken(user.id, refreshToken);
 
-  // Trả về tokens
-  return NextResponse.json({ accessToken, refreshToken });
+  // Set refresh token vào HTTP-only cookie
+  const cookie = serialize("refreshToken", refreshToken, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "strict",
+    path: "/",
+    maxAge: 7 * 24 * 60 * 60, // 7 ngày
+  });
+
+  const response = NextResponse.json({ accessToken });
+
+  // Gắn cookie vào header
+  response.headers.set("Set-Cookie", cookie);
+
+  return response;
 }

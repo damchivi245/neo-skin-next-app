@@ -1,5 +1,6 @@
 import { safeJson } from "@/app/lib/helpers/safeJson";
 import { errorHandler } from "@/app/lib/middlewares/errorHandler";
+import { withAuth } from "@/app/lib/middlewares/checkRole";
 import { NextRequest, NextResponse } from "next/server";
 import { orderService } from "@/app/lib/services/order.service";
 
@@ -16,7 +17,7 @@ export async function GET(req: NextRequest) {
 }
 
 // 📌 POST: /api/order
-export async function POST(req: NextRequest) {
+const createOrderHandler = async (req: NextRequest) => {
   try {
     const body = await req.json();
     const result = await orderService.createOrder(body);
@@ -24,4 +25,6 @@ export async function POST(req: NextRequest) {
   } catch (error) {
     return errorHandler(error, "Fail to create");
   }
-}
+};
+
+export const POST = withAuth(createOrderHandler, "user");
