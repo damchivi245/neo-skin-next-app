@@ -7,6 +7,8 @@ import Link from "next/link";
 import SubCart from "../Cart/SubCart";
 import Login from "../Auth/Login";
 import { Button } from "@mui/material";
+import { useSessionContext } from "@/context/sessionContext";
+import SubUser from "../Auth/SubUser";
 
 export const userBtn: ButtonIconData = {
   btnColor: "inherit",
@@ -21,6 +23,8 @@ export const cartBtn: ButtonIconData = {
 };
 
 export default function Navbar() {
+  const { data: session } = useSessionContext();
+
   return (
     <>
       <nav className="bg-primary-foreground text-black shadow-md md:block hidden">
@@ -34,8 +38,12 @@ export default function Navbar() {
               trigger={<CustomIconButton button={userBtn} />}
               anchor="right"
             >
-              <div className=" w-[80vw] md:w-[35vw]">
-                <Login />
+              <div className=" w-[80vw] md:w-[35vw] p-2">
+                {session?.user ? (
+                  <SubUser userData={session?.user} />
+                ) : (
+                  <Login />
+                )}
               </div>
             </SwipeableTemporaryDrawer>
 

@@ -9,7 +9,7 @@ export default function AdminLayout({
     <div className="admin-container">
       <main>
         {children}
-        <Toaster />
+        <Toaster richColors expand={false} position="bottom-right" />
       </main>
     </div>
   );

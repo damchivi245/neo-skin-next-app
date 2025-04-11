@@ -3,57 +3,89 @@ import { FcGoogle } from "react-icons/fc";
 import { Button, Divider, TextField } from "@mui/material";
 import Link from "next/link";
 import React, { useState } from "react";
-import { signIn } from "next-auth/react"; // ✅ import signIn
+import { useForm } from "react-hook-form";
+import { signIn } from "next-auth/react";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
+import Register from "./Register";
+import { toast } from "sonner";
+import { useRouter } from "next/navigation";
+
+const loginSchema = z.object({
+  email: z.string().email("Email is valid"),
+  password: z.string().min(6, "Password must more than 6 characters"),
+});
+
+type LoginForm = z.infer<typeof loginSchema>;
 
 const Login = () => {
   const [isSignUp, setIsSignUp] = useState(false);
+  const router = useRouter();
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<LoginForm>({
+    resolver: zodResolver(loginSchema),
+  });
+
+  const onSubmit = async (data: LoginForm) => {
+    const res = await signIn("credentials", {
+      ...data,
+      redirect: false,
+    });
+    //  toast.error(res);
+    console.log("res", res);
+    if (res?.error) {
+      toast.error(res?.error);
+    } else {
+      router.push("/");
+    }
+  };
 
   return (
-    <div className="flex flex-col gap-3 w-full p-2">
+    <div className="size-full">
       {!isSignUp ? (
-        <>
+        <form
+          onSubmit={handleSubmit(onSubmit)}
+          className="flex flex-col gap-3 animate-in fade-in duration-300"
+        >
           <h1 className="text-lg">Sign in</h1>
+
           <TextField
-            required
-            id="email"
             label="Email"
-            variant="outlined"
-            placeholder="Your Email Address"
-            type="email"
             size="small"
+            {...register("email")}
+            error={!!errors.email}
+            helperText={errors.email?.message}
           />
           <TextField
-            required
-            id="password"
             label="Password"
-            variant="outlined"
-            placeholder="Your Password"
             type="password"
             size="small"
+            {...register("password")}
+            error={!!errors.password}
+            helperText={errors.password?.message}
           />
+
           <Button
-            sx={{
-              backgroundColor: "black",
-              border: 1,
-              color: "white",
-              "&:hover": {
-                border: 1,
-                backgroundColor: "white",
-                color: "black",
-              },
-            }}
+            type="submit"
             variant="contained"
+            disabled={isSubmitting}
+            color="secondary"
           >
-            Sign in
+            {isSubmitting ? "Signing in..." : "Sign in"}
           </Button>
 
-          <Link className="text-sm font-oxygen text-zinc-500" href={"#"}>
+          <Link
+            className="text-sm text-zinc-500 font-oxygen cursor-pointer hover:underline"
+            href={"#"}
+          >
             Forgot Password?
           </Link>
 
           <Divider>or</Divider>
 
-          {/* ✅ Nút login bằng Google */}
           <Button
             variant="outlined"
             color="secondary"
@@ -67,72 +99,15 @@ const Login = () => {
 
           <h1>Sign Up</h1>
           <Button
-            sx={{
-              backgroundColor: "black",
-              color: "white",
-              "&:hover": {
-                border: 1,
-                backgroundColor: "white",
-                color: "black",
-              },
-            }}
             variant="contained"
             onClick={() => setIsSignUp(true)}
+            color="secondary"
           >
             Sign up now
           </Button>
-        </>
+        </form>
       ) : (
-        <>
-          <h1 className="text-lg">Sign up</h1>
-          <TextField
-            required
-            id="new-email"
-            label="Email"
-            variant="outlined"
-            placeholder="Your Email Address"
-            type="email"
-            size="small"
-          />
-          <TextField
-            required
-            id="new-password"
-            label="Password"
-            variant="outlined"
-            placeholder="Your Password"
-            type="password"
-            size="small"
-          />
-          <TextField
-            required
-            id="confirm-password"
-            label="Confirm Password"
-            variant="outlined"
-            placeholder="Confirm Password"
-            type="password"
-            size="small"
-          />
-          <Button
-            sx={{
-              backgroundColor: "black",
-              color: "white",
-              "&:hover": {
-                border: 1,
-                backgroundColor: "white",
-                color: "black",
-              },
-            }}
-            variant="contained"
-          >
-            Sign Up
-          </Button>
-          <p
-            className="text-sm font-oxygen text-zinc-500 cursor-pointer"
-            onClick={() => setIsSignUp(false)}
-          >
-            Already have an account? Log in
-          </p>
-        </>
+        <Register onSwitchToLogin={() => setIsSignUp(false)} />
       )}
     </div>
   );

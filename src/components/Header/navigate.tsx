@@ -20,6 +20,8 @@ import { Menu, SearchIcon } from "lucide-react";
 import Login from "../Auth/Login";
 import SubCart from "../Cart/SubCart";
 import { cartBtn, userBtn } from "./navbar";
+import SubUser from "../Auth/SubUser";
+import { useSessionContext } from "@/context/sessionContext";
 
 const searchBtn: ButtonIconData = {
   btnColor: "inherit",
@@ -52,6 +54,8 @@ const components: { title: string; href: string; description: string }[] = [
 ];
 
 export function Navigate() {
+  const { data: session } = useSessionContext();
+
   return (
     <NavigationMenu className="bg-gray-800 w-full text-white">
       {/* Desktop Menu */}
@@ -110,8 +114,8 @@ export function Navigate() {
             trigger={<CustomIconButton button={userBtn} />}
             anchor="right"
           >
-            <div className=" w-[80vw] md:w-[35vw]">
-              <Login />
+            <div className=" w-[80vw] md:w-[35vw] p-2">
+              {session?.user ? <SubUser userData={session?.user} /> : <Login />}
             </div>
           </SwipeableTemporaryDrawer>
 

@@ -43,20 +43,30 @@ export const authOptions: NextAuthOptions = {
 
         const isPasswordValid =
           credentials?.password &&
-          (await comparePassword(credentials.password, user.password));
+          (await comparePassword(credentials.password, user?.password || ""));
         if (!isPasswordValid) {
           throw new Error("Incorrect password.");
         }
 
-        return null;
+        return {
+          id: user.id,
+          name: user.name,
+          email: user.email,
+          image: user.image,
+          role: user.role,
+        };
       },
     }),
+
     GoogleProvider({
       clientId: process.env.GOOGLE_CLIENT_ID!,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
     }),
   ],
   secret: process.env.NEXTAUTH_SECRET,
+  session: {
+    strategy: "jwt",
+  },
   callbacks: {
     async signIn({ user, account }) {
       if (account?.provider === "google") {
@@ -83,23 +93,22 @@ export const authOptions: NextAuthOptions = {
       }
       return true;
     },
-    async session({ session, user }) {
-      const customUser = user as CustomUser;
-      if (session.user) {
-        session.user.id = customUser.id;
-        session.user.role = customUser.role;
+
+    async session({ session, token }) {
+      if (session.user && token) {
+        session.user.id = token.id as string;
+        session.user.role = token.role as string;
       }
       return session;
     },
-    async redirect({ url, baseUrl }) {
-      console.log("url", url);
+    async redirect({ baseUrl }) {
       return baseUrl;
     },
     async jwt({ token, user }) {
-      const customUser = user as CustomUser;
+      console.log("Check token", token);
       if (user) {
-        token.id = customUser.id;
-        token.role = customUser.role;
+        token.id = user.id;
+        token.role = (user as CustomUser).role;
       }
       return token;
     },

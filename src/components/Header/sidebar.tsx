@@ -57,7 +57,7 @@ export default function SwipeableTemporaryDrawer({
           onKeyDown={(e) =>
             handleClickInsideDrawer(e as unknown as KeyboardEvent)
           }
-          className="flex flex-col gap-2 w-full"
+          className="flex flex-col gap-1 w-full"
         >
           <div className="flex justify-between items-center gap-2  p-2">
             <div className="flex items-center justify-center gap-1">

@@ -1,6 +1,6 @@
 "use client";
 
-import BlogCarousel from "@/components/Blog/blog-carousel";
+// import BlogCarousel from "@/components/Blog/blog-carousel";
 import BlogList from "@/components/Blog/blog-list";
 import Banner from "@/components/Hero/banner";
 import Subscribe from "@/components/Hero/subscribe";
@@ -130,7 +130,7 @@ export default function Home() {
         <BrandCarousel brands={brands} />
         <BlogList />
         <ProductCarousel products={products} />
-        <BlogCarousel blogs={products} />
+        {/* <BlogCarousel blogs={products} /> */}
       </div>
       <div className="flex flex-col gap-6">
         <div className="h-96 overflow-hidden">

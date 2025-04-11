@@ -16,7 +16,7 @@ export function withAuth<T extends JSX.IntrinsicAttributes>(
       if (status === "loading") return;
 
       if (!session) {
-        router.replace("/signin");
+        router.replace("/account");
         return;
       }
 

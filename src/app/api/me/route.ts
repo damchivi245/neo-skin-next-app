@@ -8,7 +8,7 @@ export async function GET() {
   if (!session) {
     return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
   }
-
+  console.log("server session", session);
   return NextResponse.json({
     user: session.user,
   });

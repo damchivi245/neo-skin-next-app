@@ -12,7 +12,7 @@ export default function CustomBreadcrumbs() {
   const pathnames = pathname.split("/").filter((x) => x);
 
   return (
-    <div className="text-sm pt-2 items-center">
+    <div className=" pt-2 items-center text-[8px] font-oxygen">
       <Stack spacing={2}>
         <Breadcrumbs
           separator={<NavigateNextIcon fontSize="small" />}
@@ -32,7 +32,7 @@ export default function CustomBreadcrumbs() {
             );
 
             return isLast ? (
-              <span key={href} className="capitalize text-[2px] font-oxygen">
+              <span key={href} className="capitalize  font-oxygen">
                 <Typography className="cursor-pointer" color="primary">
                   {label}
                 </Typography>
