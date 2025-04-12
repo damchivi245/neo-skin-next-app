@@ -14,7 +14,10 @@ declare module "@mui/material/styles" {
 }
 const theme = createTheme({
   palette: {
-    primary: { main: "#10b981" }, // Xanh lá làm primary
+    primary: {
+      main: "#10b981",
+      contrastText: "#ffffff",
+    }, // Xanh lá làm primary
     secondary: { main: "#000000" },
     success: { main: "#10b981" }, // Xanh lá cho success
     warning: { main: "#ff9800" }, // Cam

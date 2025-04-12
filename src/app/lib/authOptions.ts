@@ -1,7 +1,6 @@
 import { NextAuthOptions } from "next-auth";
 import GoogleProvider from "next-auth/providers/google";
 import CredentialsProvider from "next-auth/providers/credentials";
-
 import { PrismaAdapter } from "@next-auth/prisma-adapter";
 import prisma from "./db";
 import { AdapterUser } from "next-auth/adapters";
@@ -16,6 +15,17 @@ declare module "next-auth" {
       email?: string | null;
       image?: string | null;
     };
+    accessToken?: string;
+  }
+}
+
+declare module "next-auth/jwt" {
+  interface JWT {
+    id?: string;
+    role?: string;
+    accessToken?: string;
+    refreshToken?: string;
+    expiresAt?: number;
   }
 }
 
@@ -66,6 +76,8 @@ export const authOptions: NextAuthOptions = {
   secret: process.env.NEXTAUTH_SECRET,
   session: {
     strategy: "jwt",
+    maxAge: 24 * 60 * 60, // 1 ngày
+    updateAge: 60 * 60, // mỗi 1 giờ sẽ làm mới lại JWT
   },
   callbacks: {
     async signIn({ user, account }) {
@@ -98,20 +110,31 @@ export const authOptions: NextAuthOptions = {
       if (session.user && token) {
         session.user.id = token.id as string;
         session.user.role = token.role as string;
+        session.accessToken = token.accessToken;
       }
       return session;
     },
+
     async redirect({ baseUrl }) {
       return baseUrl;
     },
-    async jwt({ token, user }) {
-      console.log("Check token", token);
+
+    async jwt({ token, user, account }) {
       if (user) {
         token.id = user.id;
         token.role = (user as CustomUser).role;
       }
+      if (account) {
+        token.accessToken = account.access_token;
+        token.refreshToken = account.refresh_token;
+        token.expiresAt = Date.now() + (account.expires_at || 3600) * 1000;
+        console.log(" Token:", token); // Log access token
+
+        console.log("Access Token:", account.access_token); // Log access token
+        console.log("Refresh Token:", account.refresh_token);
+      }
       return token;
     },
   },
-  pages: { signIn: "/" },
+  pages: { signIn: "/account", signOut: "/account" },
 };

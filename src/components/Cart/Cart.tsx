@@ -83,7 +83,7 @@ const paginationModel = { page: 0, pageSize: 5 };
 
 const Cart = () => {
   return (
-    <div className="w-full space-y-4 p-4">
+    <div className="w-full space-y-4">
       <h3 className="text-center text-4xl">Shopping Cart</h3>
       <div className="flex flex-col md:flex-row gap-4 ">
         <div className="w-full bg-white space-y-4  rounded-xl shadow-md">
