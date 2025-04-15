@@ -21,7 +21,7 @@ export function withAuth<T extends JSX.IntrinsicAttributes>(
       }
 
       if (allowedRoles && !allowedRoles.includes(session.user.role)) {
-        router.replace("/unauthorized");
+        router.replace("/");
         return;
       }
     }, [session, status, router]);

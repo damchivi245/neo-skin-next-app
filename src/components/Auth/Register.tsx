@@ -4,6 +4,8 @@ import React from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { registerAndLogin } from "@/lib/registerAndLogin";
+import { toast } from "sonner";
 
 type RegisterProps = {
   onSwitchToLogin: () => void;
@@ -11,6 +13,7 @@ type RegisterProps = {
 
 const registerSchema = z
   .object({
+    name: z.string().min(2, "Name must more than 2 characters"),
     email: z.string().email("Email is valid"),
     password: z.string().min(6, "Password must more than 6 characters"),
     confirmPassword: z.string(),
@@ -31,18 +34,31 @@ const Register: React.FC<RegisterProps> = ({ onSwitchToLogin }) => {
     resolver: zodResolver(registerSchema),
   });
 
-  const onSubmit = (data: RegisterForm) => {
-    console.log("📦 Register data:", data);
-    // TODO: Gọi API đăng ký
+  const onSubmit = async (data: RegisterForm) => {
+    const res = await registerAndLogin(data);
+
+    if (!res.success) {
+      toast.error(res.message || "Register failed");
+    }
+    toast.success(res.message || "Register successfully");
   };
 
   return (
     <form
       onSubmit={handleSubmit(onSubmit)}
-      className="flex flex-col gap-3 animate-in fade-in duration-300"
+      className="flex flex-col gap-3 duration-300 animate-in fade-in"
     >
       <h1 className="text-lg font-semibold">Sign up</h1>
       <div className="flex flex-col gap-3">
+        <TextField
+          fullWidth
+          label="Name"
+          type="name"
+          size="small"
+          {...register("name")}
+          error={!!errors.name}
+          helperText={errors.name?.message}
+        />
         <TextField
           fullWidth
           label="Email"
@@ -85,7 +101,7 @@ const Register: React.FC<RegisterProps> = ({ onSwitchToLogin }) => {
       </Button>
 
       <p
-        className="text-sm text-zinc-500 font-oxygen cursor-pointer hover:underline"
+        className="text-sm cursor-pointer text-zinc-500 font-oxygen hover:underline"
         onClick={onSwitchToLogin}
       >
         Already have an account? Log in

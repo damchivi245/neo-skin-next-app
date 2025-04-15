@@ -34,11 +34,10 @@ const Login = () => {
       ...data,
       redirect: false,
     });
-    //  toast.error(res);
-    console.log("res", res);
     if (res?.error) {
       toast.error(res?.error);
     } else {
+      toast.success("Login successfully");
       router.push("/");
     }
   };

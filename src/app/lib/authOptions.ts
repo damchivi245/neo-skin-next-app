@@ -128,10 +128,7 @@ export const authOptions: NextAuthOptions = {
         token.accessToken = account.access_token;
         token.refreshToken = account.refresh_token;
         token.expiresAt = Date.now() + (account.expires_at || 3600) * 1000;
-        console.log(" Token:", token); // Log access token
-
-        console.log("Access Token:", account.access_token); // Log access token
-        console.log("Refresh Token:", account.refresh_token);
+      
       }
       return token;
     },

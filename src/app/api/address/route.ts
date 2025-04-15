@@ -17,10 +17,11 @@ export async function GET(req: NextRequest) {
 }
 
 // 📌 POST: /api/address
-const createAddressHandler = async (req: NextRequest) => {
+const createAddressHandler = async (req: NextRequest, userId: string) => {
   try {
     const body = await req.json();
-    const result = await addressService.createAddress(body);
+
+    const result = await addressService.createAddress(body, userId);
     return NextResponse.json(safeJson(result), { status: 200 });
   } catch (error) {
     return errorHandler(error, "Fail to create");

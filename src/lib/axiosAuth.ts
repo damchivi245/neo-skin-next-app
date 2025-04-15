@@ -1,17 +1,14 @@
-import { getSession } from "next-auth/react";
+// lib/api/axiosInstance.ts
 import axios from "axios";
-
-const axiosInstance = axios.create({
-  baseURL: "/api", // hoặc endpoint khác nếu cần
-});
-
-export default axiosInstance;
+import { getSession } from "next-auth/react";
 
 export const getAuthAxios = async () => {
   const session = await getSession();
-  const token = session?.user?.accessToken;
+  const token = session?.accessToken;
 
-  const instance = axiosInstance;
+  const instance = axios.create({
+    baseURL: "/api",
+  });
 
   instance.interceptors.request.use((config) => {
     if (token) {

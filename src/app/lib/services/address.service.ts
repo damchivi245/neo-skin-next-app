@@ -9,12 +9,19 @@ import { parseQuery } from "../helpers/parseQuery";
 const prisma = new PrismaClient();
 
 export const addressService = {
-  async createAddress(rawData: unknown) {
+  async createAddress(rawData: unknown, userId: string) {
     const data = createAddressSchema.parse(rawData);
+
+    const existUser = await prisma.user.findUnique({
+      where: { id: userId },
+    });
+    if (!existUser) {
+      throw new Error("User not found");
+    }
 
     const address = await prisma.address.create({
       data: {
-        userId: data.userId,
+        userId: userId,
         fullName: data.fullName,
         phone: data.phone,
         street: data.street,
@@ -54,24 +61,12 @@ export const addressService = {
     };
   },
 
-  async getAddressById(id: string) {
-    const address = await prisma.address.findUnique({
-      where: { id },
-      include: {
-        user: true,
-        orders: true,
-      },
-    });
-
-    return {
-      message: "Get address successfully",
-      data: address,
-    };
-  },
-
-  async updateAddress(id: string, rawData: unknown) {
+  async updateAddress(id: string, rawData: unknown, userId: string) {
     const data = updateAddressSchema.partial().parse(rawData);
-
+    const existUser = await prisma.user.findUnique({ where: { id: userId } });
+    if (!existUser) {
+      throw new Error("User not found");
+    }
     const address = await prisma.address.update({
       where: { id },
       data,
@@ -83,9 +78,13 @@ export const addressService = {
     };
   },
 
-  async deleteAddress(id: string) {
+  async deleteAddress(addressId: string, userId: string) {
+    const existUser = await prisma.user.findUnique({ where: { id: userId } });
+    if (!existUser) {
+      throw new Error("User not found");
+    }
     const address = await prisma.address.delete({
-      where: { id },
+      where: { id: addressId },
     });
 
     return {
