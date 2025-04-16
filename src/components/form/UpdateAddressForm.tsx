@@ -104,8 +104,8 @@ const UpdateAddressForm = ({ addressData, onCancel, onSubmitForm }: Props) => {
 
   const onSubmit = async (data: AddressForm) => onSubmitForm(data);
   return (
-    <div>
-      <h2>Update your address</h2>
+    <div className="space-y-3">
+      <h2 className="text-xl ">Update your address</h2>
       <form onSubmit={handleSubmit(onSubmit)}>
         <Box
           sx={{
@@ -220,13 +220,8 @@ const UpdateAddressForm = ({ addressData, onCancel, onSubmitForm }: Props) => {
           <Button variant="contained" color="error" onClick={onCancel}>
             Cancel
           </Button>
-          <Button
-            type="submit"
-            //   disabled={isSubmitting}
-            color="primary"
-            variant="contained"
-          >
-            Add Address
+          <Button type="submit" color="primary" variant="contained">
+            Edit Address
           </Button>
         </div>
       </form>

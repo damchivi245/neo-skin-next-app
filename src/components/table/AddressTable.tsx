@@ -14,6 +14,7 @@ import {
 import { toast } from "sonner";
 import AlertDialog from "../Popup/custom-dialog";
 import UpdateAddressForm from "../form/UpdateAddressForm";
+import { useState } from "react";
 
 interface AddressProps {
   addressesData: Address[];
@@ -21,6 +22,12 @@ interface AddressProps {
 
 export default function AddressList({ addressesData }: AddressProps) {
   const { removeAddress } = useAddressStore();
+
+  const [open, setOpen] = useState(false);
+
+  const handleDialogOpen = () => {
+    setOpen(true);
+  };
 
   const handleDeleteAddress = async (addressId: string) => {
     try {
@@ -86,18 +93,23 @@ export default function AddressList({ addressesData }: AddressProps) {
             </TableContainer>
 
             <div className="flex items-center justify-between gap-3">
-              <Button variant="contained" color="primary">
-                Edit Address
-              </Button>
-              <AlertDialog trigger={"Edit"}>
+              <AlertDialog isOpen={open}>
                 <UpdateAddressForm
                   addressData={address}
-                  onCancel={() => console.log("Cancel editing")}
+                  onCancel={() => setOpen(false)}
                   onSubmitForm={(updatedAddress) =>
                     console.log("Updated Address:", updatedAddress)
                   }
                 />
               </AlertDialog>
+
+              <Button
+                variant="contained"
+                color="primary"
+                onClick={handleDialogOpen}
+              >
+                Edit Address
+              </Button>
 
               <Button
                 onClick={() => address.id && handleDeleteAddress(address.id)}
