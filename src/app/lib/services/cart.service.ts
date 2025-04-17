@@ -50,7 +50,14 @@ export const cartService = {
     };
   },
 
-  async getCartById(id: string) {
+  async getCartByUserId(id: string) {
+    const user = await prisma.user.findUnique({
+      where: { id },
+    });
+    if (!user) {
+      throw Error("User not found");
+    }
+
     const cart = await prisma.cart.findUnique({
       where: { id },
       include: {

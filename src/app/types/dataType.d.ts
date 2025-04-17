@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 export type Address = {
   id?: string | undefined;
   fullName?: string | undefined;
@@ -20,7 +21,7 @@ export type Product = {
   productTitle: string;
   description?: string;
   brandId?: string;
-
+  dimensions: string;
   productTypeId?: string;
 
   productType: ProductType;
@@ -30,6 +31,7 @@ export type Product = {
   model3d?: string;
   imageUrl?: string;
 
+  Colors: Color[];
   variants: Variant[];
 };
 
@@ -51,6 +53,15 @@ export type ProductType = {
   products?: Product[];
 };
 
+export type Color = {
+  id: string;
+  ColorTitle: string;
+  color: string;
+  productId: string;
+
+  product: Product;
+};
+
 export type Variant = {
   id: string;
   variantId: bigint;
@@ -62,10 +73,77 @@ export type Variant = {
   requiresShipping: boolean;
   taxable: boolean;
   imageUrl: string;
+  productId: string;
   product: Product;
 };
 
 export type ProductsData = {
   data: Product[];
   message: string;
+};
+
+export type Cart = {
+  id: string;
+  userId?: string;
+  items: CartItem[];
+  currency: string;
+  totalPrice: number;
+  totalDiscount: number;
+  itemCount: number;
+  checkoutAmount: number;
+  requiresShipping: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+export type CartItem = {
+  id: string;
+  cartId: string;
+  variantId: string;
+  quantity: number;
+  totalPrice: number;
+  totalDiscount: number;
+  customization?: Record<string, any>;
+};
+
+export type User = {
+  id: string;
+  name: string;
+  email: string;
+  emailVerified: boolean;
+  password: string;
+  image: string;
+  addresses: Address[];
+  // role: Role;
+  // posts: Post[];
+  carts: Cart;
+  orders: Order[];
+};
+
+export type Order = {
+  id: string;
+  user: User;
+  userId: string;
+  orderItems: OrderItem[];
+  totalAmount: Int;
+  totalDiscount: Int;
+  status: OrderStatus;
+  currency: string;
+  shippingInfo: string;
+  address: Address;
+  addressId: string;
+  createdAt: DateTime;
+  updatedAt: DateTime;
+};
+
+export type OrderItem = {
+  id: string;
+  order: Order;
+  orderId: string;
+  variant: Variant;
+  variantId: string;
+  quantity: Int;
+  price: Int;
+  discountedPrice: Int;
+  customization: Json;
 };

@@ -5,6 +5,7 @@ import { create } from "zustand";
 
 interface ProductState {
   products: Product[];
+  productDetail: Product | null;
   productsType: ProductType[];
   brand: Brand[];
   variant: Variant[];
@@ -22,7 +23,12 @@ interface ProductState {
   setFilter: (filter: ProductState["filter"]) => void;
   setCurrentPage: (page: number) => void;
 
-  fetchProducts: (filter?: ProductState["filter"], page?: number) => void;
+  fetchProducts: (
+    filter?: ProductState["filter"],
+    page?: number
+  ) => Promise<void>;
+
+  fetchProductByHandle: (handle: string) => Promise<void>;
 
   fetchProductsTypes: () => Promise<void>;
   fetchBrands: () => Promise<void>;
@@ -30,6 +36,7 @@ interface ProductState {
 
 export const useProductStore = create<ProductState>((set) => ({
   products: [],
+  productDetail: null,
   variant: [],
   productsType: [],
   brand: [],
@@ -66,12 +73,22 @@ export const useProductStore = create<ProductState>((set) => ({
     }
   },
 
+  fetchProductByHandle: async (handle: string) => {
+    set({ loading: true });
+    try {
+      const axios = await getAuthAxios();
+      const res = await axios.get(`/products/${handle}`);
+      set({ productDetail: res.data.data });
+    } finally {
+      set({ loading: false });
+    }
+  },
+
   fetchProductsTypes: async () => {
     set({ loading: true, error: null });
     try {
       const axios = await getAuthAxios();
       const res = await axios.get("/product-type");
-      console.log("Check res.data.data ", res.data.data);
       set({ productsType: res.data.data });
     } catch (err: any) {
       set({ error: err?.response?.data?.message });

@@ -79,13 +79,37 @@ export const productService = {
         brand: true,
         productType: true,
         variants: true,
+        Colors: true,
       },
     });
 
-    return {
-      message: `Get product ${product?.productTitle} successfully`,
-      data: product,
-    };
+    return product
+      ? {
+          success: true,
+          message: `Get ${product.productTitle} successfully`,
+          data: product,
+        }
+      : { success: false, message: "Product not found", data: null };
+  },
+
+  async getProductByHandle(handle: string) {
+    const product = await prisma.product.findUnique({
+      where: { handle },
+      include: {
+        brand: true,
+        productType: true,
+        variants: true,
+        Colors: true,
+      },
+    });
+
+    return product
+      ? {
+          success: true,
+          message: `Get ${product.productTitle} successfully`,
+          data: product,
+        }
+      : { success: false, message: "Product not found", data: null };
   },
 
   async updateProduct(id: string, rawData: unknown) {

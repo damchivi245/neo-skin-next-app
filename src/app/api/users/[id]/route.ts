@@ -5,6 +5,16 @@ import { NextRequest, NextResponse } from "next/server";
 import { Params } from "@/app/types/query";
 import { withAuth } from "@/app/lib/middlewares/checkRole";
 
+// 📌 GET: /api/users/[id]
+export const GET = withAuth(async (req: NextRequest, userId: string) => {
+  try {
+    const result = await userService.getUserById(userId);
+    return NextResponse.json(safeJson(result), { status: 200 });
+  } catch (error) {
+    return errorHandler(error, "Fail to get users");
+  }
+}, "user");
+
 // 📌 PUT: /api/users/[id]
 const updateUserHandler = async (req: NextRequest, { params }: Params) => {
   try {

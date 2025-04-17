@@ -22,7 +22,7 @@ const ProductsList: React.FC<ProductListProps> = ({ products = [] }) => {
               className="bg-white p-1 shadow-md text-start space-y-2"
             >
               <div className="">
-                <Link href={`/products/${product.id}`}>
+                <Link href={`/products/${product.handle}`}>
                   <Image
                     width={600}
                     height={600}
@@ -34,7 +34,7 @@ const ProductsList: React.FC<ProductListProps> = ({ products = [] }) => {
               </div>
 
               <Link
-                href={`/products/${product.id}`}
+                href={`/products/${product.handle}`}
                 className="text-lg font-semibold font-oxygen"
               >
                 {product.productTitle}

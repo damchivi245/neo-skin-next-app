@@ -1,15 +1,25 @@
 import Image from "next/image";
-import React from "react";
+import React, { useState } from "react";
 import QuantityInput from "../ui/quantity-input";
 import Button from "@mui/material/Button";
 import ProductCarousel from "./products-carousel";
 import { products } from "@/app/page";
-
+import { Product } from "@/app/types/dataType";
+import {
+  FormControl,
+  RadioGroup,
+  FormControlLabel,
+  Radio,
+  Typography,
+  Box,
+} from "@mui/material";
 type ProductProps = {
-  productId: string;
+  data: Product;
 };
 
-const ProductDetail: React.FC<ProductProps> = ({ productId }) => {
+const ProductDetail: React.FC<ProductProps> = ({ data }) => {
+  const [selectedVariantId, setSelectedVariantId] = useState("");
+
   return (
     <div className="size-full space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-7 gap-6">
@@ -24,10 +34,69 @@ const ProductDetail: React.FC<ProductProps> = ({ productId }) => {
         </div>
         <div className="col-span-4 space-y-4">
           <div className="space-y-2">
-            {" "}
-            <h1 className="text-xl">Product Name {productId}</h1>
-            <p className="text-lg font-oxygen">Price $</p>
+            <h1 className="text-2xl font-bold font-oxygen">
+              {data.productTitle}
+            </h1>
+            <p className="text-lg font-oxygen">
+              $
+              {data.variants.find((v) => v.id === selectedVariantId)?.price ||
+                data.variants[0].price}
+            </p>
+
+            <div className="w-full">
+              <Typography variant="subtitle1" fontWeight="bold">
+                SELECT
+              </Typography>
+              <FormControl fullWidth>
+                <RadioGroup
+                  row
+                  name="variant"
+                  value={selectedVariantId}
+                  onChange={(e) => setSelectedVariantId(e.target.value)}
+                  sx={{
+                    gap: 1,
+                    flexWrap: "wrap",
+                  }}
+                >
+                  {data.variants.map((variant) => (
+                    <FormControlLabel
+                      key={variant.id}
+                      value={variant.id}
+                      control={<Radio sx={{ display: "none" }} />}
+                      label={
+                        <Box
+                          sx={{
+                            minWidth: 100,
+                            px: 2,
+                            py: 1,
+                            border: "2px solid",
+                            borderColor:
+                              selectedVariantId === variant.id
+                                ? "primary.main"
+                                : "grey.300",
+                            borderRadius: 1,
+                            textAlign: "center",
+                            cursor: "pointer",
+
+                            color:
+                              selectedVariantId === variant.id
+                                ? "primary.main"
+                                : "text.primary",
+
+                            transition: "all 0.2s",
+                          }}
+                        >
+                          {variant.VariantTitle}
+                        </Box>
+                      }
+                      sx={{ m: 0 }}
+                    />
+                  ))}
+                </RadioGroup>
+              </FormControl>
+            </div>
           </div>
+
           <div className="flex gap-3 items-center justify-baseline">
             <QuantityInput />
             <Button
@@ -57,16 +126,12 @@ const ProductDetail: React.FC<ProductProps> = ({ productId }) => {
 
       <div>
         <h2 className="text-xl font-bold">Product Infomation</h2>
-        <p className="text-gray-700 font-oxygen">
-          Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed
-          tincidunt, nunc et bibendum facilisis, nunc nisl aliquet nunc, nec
-          aliquam nisl nunc eget nunc.
-        </p>
+        <p className="text-gray-700 font-oxygen">{data.description}</p>
       </div>
 
       <ProductCarousel products={products} />
 
-      <div className="space-y-2">
+      <div className="space-y-2 font-oxygen">
         <h5 className="text-xl text-center font-bold">
           Product Specifications
         </h5>
@@ -88,41 +153,58 @@ const ProductDetail: React.FC<ProductProps> = ({ productId }) => {
             <tbody>
               <tr>
                 <td className="px-4 py-2 border-b border-gray-300">
-                  Gaming Skins
+                  {data.productType.ProductTypeTitle}
                 </td>
-                <td className="px-4 py-2 border-b border-gray-300">7.00</td>
                 <td className="px-4 py-2 border-b border-gray-300">
-                  8.50 x 4.00 x 14.00
+                  {data.variants.find((v) => v.id === selectedVariantId)
+                    ?.grams || data.variants[0].grams}{" "}
+                  grams
+                </td>
+                <td className="px-4 py-2 border-b border-gray-300">
+                  {data.dimensions}
                 </td>
               </tr>
               <tr className="bg-gray-300 font-bold">
                 <td className="px-4 py-2 border-b border-gray-300">Color</td>
                 <td className="px-4 py-2 border-b border-gray-300">SKU</td>
                 <td className="px-4 py-2 border-b border-gray-300">
-                  Availability
+                  Requires Shipping
                 </td>
               </tr>
               <tr>
-                <td className="px-4 py-2 border-b border-gray-300">Custom</td>
                 <td className="px-4 py-2 border-b border-gray-300">
-                  SKNCUSTOMSKPS5SMB
+                  {data.Colors.map((color) => (
+                    <p key={color.id}>{color.ColorTitle}</p>
+                  ))}
                 </td>
-                <td className="px-4 py-2 border-b border-gray-300">In Stock</td>
+                <td className="px-4 py-2 border-b border-gray-300">
+                  {data.variants.find((v) => v.id === selectedVariantId)?.sku ||
+                    data.variants[0].sku}{" "}
+                </td>
+                <td className="px-4 py-2 border-b border-gray-300">
+                  {data.variants.find((v) => v.id === selectedVariantId)
+                    ?.requiresShipping || data.variants[0].requiresShipping
+                    ? "Yes"
+                    : "No"}
+                </td>
               </tr>
               <tr className="bg-gray-300 font-bold">
                 <td className="px-4 py-2 border-b border-gray-300">Brand</td>
-                <td className="px-4 py-2 border-b border-gray-300">
-                  Model Compatibility
-                </td>
+                <td className="px-4 py-2 border-b border-gray-300">TAX able</td>
                 <td className="px-4 py-2 border-b border-gray-300">Material</td>
               </tr>
               <tr>
-                <td className="px-4 py-2 border-b border-gray-300">Custom</td>
                 <td className="px-4 py-2 border-b border-gray-300">
-                  PS5 Slim Bundle
+                  {data.brand.BrandsTitle}
                 </td>
                 <td className="px-4 py-2 border-b border-gray-300">
-                  Custom Decorated with a premium 3M vinyl
+                  {data.variants.find((v) => v.id === selectedVariantId)
+                    ?.taxable || data.variants[0].taxable
+                    ? "Yes"
+                    : "No"}
+                </td>
+                <td className="px-4 py-2 border-b border-gray-300">
+                  Custom Decorated with a premium
                 </td>
               </tr>
             </tbody>

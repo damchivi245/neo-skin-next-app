@@ -20,11 +20,6 @@ const ProductPage = () => {
     setCurrentPage,
   } = useProductStore();
 
-  // const handleFilterChange = (newFilter: { [key: string]: string }) => {
-  //   setFilter(newFilter);
-  //   fetchProducts(newFilter);
-  // };
-
   const handleFilterChange = (selectedFilters: {
     productTypeId: string[];
     brandId: string[];
@@ -49,7 +44,7 @@ const ProductPage = () => {
   }, [fetchProducts, filter]);
 
   return (
-    <div className="size-full bg-slate-100 pt-4">
+    <div className="size-full bg-white pt-4">
       <div className="container mx-auto w-full space-y-4">
         <div className="grid grid-cols-5 gap-3 ">
           <div className=" col-span-1">

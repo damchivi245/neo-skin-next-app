@@ -27,9 +27,9 @@ export default function CustomBreadcrumbs() {
           {pathnames.map((value, index) => {
             const href = "/" + pathnames.slice(0, index + 1).join("/");
             const isLast = index === pathnames.length - 1;
-            const label = decodeURIComponent(value).replace(/^\w/, (c) =>
-              c.toUpperCase()
-            );
+            const label = decodeURIComponent(value)
+              .replace(/-/g, " ")
+              .replace(/^\w/, (c) => c.toUpperCase());
 
             return isLast ? (
               <span key={href} className="capitalize  font-oxygen">

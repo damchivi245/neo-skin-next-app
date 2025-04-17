@@ -77,7 +77,7 @@ model User {
   addresses Address[]
   role      Role      @default(user)
   posts     Post[]
-  carts     Cart[]
+  cart      Cart?   
   orders    Order[]
 
   accounts Account[]
@@ -103,12 +103,24 @@ model Product {
   productTypeId String?
   brand       Brands? @relation(fields: [brandId], references: [id],onDelete: SetNull)
   brandId     String?
+  dimensions  String?
   vendor      String?
   handle      String    @unique
   model3d     String?
   imageUrl    String?
-  variants    Variant[]
+  variants    Variant[] 
+  Colors      Color[]
+
   createdAt   DateTime  @default(now())
+}
+model Color {
+  id          String    @id @default(cuid())
+  ColorTitle  String    @unique
+  color       String
+  productId   String
+
+  product     Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+
 }
 
 model Brands {
@@ -149,8 +161,8 @@ model Variant {
 
 model Cart {
   id               String     @id @default(cuid())
-  user             User?      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  userId           String?
+  user             User      @relation(fields: [userId], references: [id])
+  userId           String    @unique
   items            CartItem[]
   currency         String     @default("USD")
   totalPrice       Int

@@ -7,6 +7,7 @@ import { getSession } from "next-auth/react";
 interface AddressStore {
   userAddresses: Address[];
   loading: boolean;
+  message: string | null;
   error: string | null;
   fetchUserAddresses: () => Promise<void>;
   addAddress: (newAddress: Address) => void;
@@ -16,7 +17,7 @@ interface AddressStore {
 
 export const useAddressStore = create<AddressStore>((set) => ({
   userAddresses: [],
-
+  message: null,
   loading: false,
   error: null,
 
@@ -26,7 +27,7 @@ export const useAddressStore = create<AddressStore>((set) => ({
       const session = await getSession();
       const axios = await getAuthAxios();
       const res = await axios.get(`/address?userId=${session?.user?.id}`);
-      set({ userAddresses: res.data.data });
+      set({ userAddresses: res.data.data, message: res.data.message });
     } catch (err: any) {
       set({ error: err?.response?.data?.message || "Lỗi khi tải địa chỉ" });
     } finally {

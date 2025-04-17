@@ -5,6 +5,34 @@ import { NextRequest, NextResponse } from "next/server";
 import { Params } from "@/app/types/query";
 import { withAuth } from "@/app/lib/middlewares/checkRole";
 
+// 📌 GET: /api/products/[id]
+// export const GET = async (req: NextRequest, { params }: Params) => {
+//   try {
+//     const result = await productService.getProductById(params.id);
+//     return NextResponse.json(safeJson(result), { status: 200 });
+//   } catch (error) {
+//     return errorHandler(error, "Fail to update data");
+//   }
+// };
+
+// 📌 GET: /api/products/[handle]
+export const GET = async (req: NextRequest) => {
+  try {
+    const handle = req.nextUrl.pathname.split("/").pop();
+
+    if (!handle) {
+      return NextResponse.json(
+        { message: "Handle is required" },
+        { status: 400 }
+      );
+    }
+    const result = await productService.getProductByHandle(handle);
+    return NextResponse.json(safeJson(result), { status: 200 });
+  } catch (error) {
+    return errorHandler(error, "Fail to update data");
+  }
+};
+
 // 📌 PUT: /api/products/[id]
 const updateProductHandler = async (req: NextRequest, { params }: Params) => {
   try {

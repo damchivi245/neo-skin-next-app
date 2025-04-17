@@ -3,16 +3,24 @@
 import CustomBreadcrumbs from "@/components/Header/Breadcrumbs";
 import PromoBanner from "@/components/Hero/PromoBanner";
 import ProductDetail from "@/components/product/product-detail";
+import { useProductStore } from "@/store/productStore";
 import { useParams } from "next/navigation";
-import React from "react";
+import React, { useEffect } from "react";
 
 const ProductDetailPage = () => {
   const { id } = useParams<{ id: string }>();
+  const { fetchProductByHandle, productDetail } = useProductStore();
+
+  useEffect(() => {
+    fetchProductByHandle(id);
+  }, [fetchProductByHandle, id]);
+
+  console.log("Check productDetail", productDetail);
   return (
     <div className="size-full bg-slate-100 pt-2 space-y-6">
       <div className="container mx-2 md:mx-auto space-y-2">
         <CustomBreadcrumbs />
-        <ProductDetail productId={id} />
+        {productDetail && <ProductDetail data={productDetail} />}
       </div>
       <PromoBanner />
     </div>

@@ -12,11 +12,11 @@ import PromoBanner from "@/components/Hero/PromoBanner";
 
 const UserProfilePage = () => {
   const [history, setHistory] = useState(false);
-  const { session, loading, fetchSession } = useUserStore();
-
+  const { user, loading, fetchUserById } = useUserStore();
+  console.log("Check user", user);
   useEffect(() => {
-    fetchSession();
-  }, [fetchSession]);
+    fetchUserById();
+  }, [fetchUserById]);
 
   if (loading) {
     return (
@@ -32,7 +32,7 @@ const UserProfilePage = () => {
       <div className="container min-h-screen px-4 py-4 mx-auto space-y-6">
         <CustomBreadcrumbs />
 
-        {session ? (
+        {user ? (
           <div className="space-y-4">
             <h1 className="text-3xl font-bold text-center">My Account</h1>
 
@@ -70,11 +70,11 @@ const UserProfilePage = () => {
                     <div className="space-y-2">
                       <div className="flex items-center gap-2 text-gray-600">
                         <UserIcon />
-                        <p>{session.name}</p>
+                        <p>{user.name}</p>
                       </div>
                       <div className="flex items-center gap-2 text-gray-600">
                         <MailIcon />
-                        <p>{session.email}</p>
+                        <p>{user.email}</p>
                       </div>
                       <div className="flex items-center gap-2 ">
                         <Link

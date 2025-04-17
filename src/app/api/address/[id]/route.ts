@@ -27,7 +27,6 @@ const deleteAddressHandler = async (
   userId: string,
   { params }: Params
 ) => {
-  console.log("Chekc params", params);
   try {
     const result = await addressService.deleteAddress(params.id, userId);
     return NextResponse.json(result);

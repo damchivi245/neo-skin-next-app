@@ -9,8 +9,11 @@ import Footer from "../Footer/Footer";
 import { Toaster } from "../ui/sonner";
 import theme from "@/styles/theme";
 import { SessionProvider } from "next-auth/react";
+import { useAutoSyncCart } from "@/hooks/useAutoSyncCart";
 
 export default function ClientLayout({ children }: { children: ReactNode }) {
+  useAutoSyncCart();
+
   return (
     <SessionProvider>
       <SessionProviderCustom>
