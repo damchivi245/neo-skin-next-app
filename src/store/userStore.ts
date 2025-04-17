@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-// stores/userStore.ts
+
 import { SessionUser } from "@/app/types/session";
 import { getAuthAxios } from "@/lib/axiosAuth";
 import { getSession } from "next-auth/react";

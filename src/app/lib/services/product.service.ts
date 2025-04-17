@@ -47,6 +47,7 @@ export const productService = {
 
   async getAllProducts(query: ProductQuery) {
     const { where, orderBy, skip, take, include } = parseQuery(query);
+
     const products = await prisma.product.findMany({
       where,
       orderBy,
@@ -55,18 +56,22 @@ export const productService = {
       include: {
         brand: true,
         productType: true,
+        variants: true,
         ...include,
       },
     });
 
+    const totalCount = await prisma.product.count({ where });
     return {
       message:
         products.length === 0
           ? "Products list is empty"
           : "Get all products successfully",
       data: products,
+      total: totalCount,
     };
   },
+
   async getProductById(id: string) {
     const product = await prisma.product.findUnique({
       where: { id },

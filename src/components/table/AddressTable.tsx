@@ -21,12 +21,33 @@ interface AddressProps {
 }
 
 export default function AddressList({ addressesData }: AddressProps) {
-  const { removeAddress } = useAddressStore();
+  const { updateAddress, removeAddress } = useAddressStore();
 
   const [open, setOpen] = useState(false);
 
   const handleDialogOpen = () => {
     setOpen(true);
+  };
+
+  const handleDialogClose = () => {
+    setOpen(false);
+  };
+
+  const handleEditAddress = async (
+    addressId: string,
+    updatedAddress: Address
+  ) => {
+    try {
+      await updateAddress(addressId, updatedAddress);
+      const message = useAddressStore.getState().message;
+      if (!message) {
+        return;
+      }
+      toast.success(message);
+      handleDialogClose();
+    } catch (error: any) {
+      toast.error(error);
+    }
   };
 
   const handleDeleteAddress = async (addressId: string) => {
@@ -98,7 +119,7 @@ export default function AddressList({ addressesData }: AddressProps) {
                   addressData={address}
                   onCancel={() => setOpen(false)}
                   onSubmitForm={(updatedAddress) =>
-                    console.log("Updated Address:", updatedAddress)
+                    address.id && handleEditAddress(address.id, updatedAddress)
                   }
                 />
               </AlertDialog>

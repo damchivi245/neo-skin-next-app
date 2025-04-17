@@ -5,12 +5,9 @@ import { Address } from "@/app/types/dataType";
 import { getSession } from "next-auth/react";
 
 interface AddressStore {
-  // addresses: Address[];
   userAddresses: Address[];
   loading: boolean;
   error: string | null;
-  message: string | null;
-  // fetchAddresses: () => Promise<void>;
   fetchUserAddresses: () => Promise<void>;
   addAddress: (newAddress: Address) => void;
   updateAddress: (addressId: string, updatedData: Address) => Promise<void>;
@@ -18,24 +15,10 @@ interface AddressStore {
 }
 
 export const useAddressStore = create<AddressStore>((set) => ({
-  // addresses: [],
   userAddresses: [],
 
   loading: false,
   error: null,
-  message: null,
-  // fetchAddresses: async () => {
-  //   set({ loading: true, error: null });
-  //   try {
-  //     const axios = await getAuthAxios();
-  //     const res = await axios.get("/address");
-  //     set({ addresses: res.data.data });
-  //   } catch (err: any) {
-  //     set({ error: err?.response?.data?.message || "Lỗi khi tải địa chỉ" });
-  //   } finally {
-  //     set({ loading: false });
-  //   }
-  // },
 
   fetchUserAddresses: async () => {
     set({ loading: true, error: null });

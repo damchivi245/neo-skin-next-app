@@ -5,9 +5,14 @@ import { ProductQuery } from "@/app/types/query";
 type PopulateOptions = { path: string };
 
 export function parseQuery(query: ProductQuery) {
-  const { filter, sort, skip, limit, population } = aqp(query as any);
+  const { filter, sort, skip, limit, population } = aqp(query as any, {
+    blacklist: ["skip", "limit", "sort", "population"],
+  });
+
+  const fixedFilter = fixNestedFilter(filter);
+
   return {
-    where: isValidFilter(filter) ? filter : undefined,
+    where: isValidFilter(fixedFilter) ? fixedFilter : undefined,
     orderBy: sort ? [sort] : undefined,
     skip: typeof skip === "number" ? skip : 0,
     take: typeof limit === "number" ? limit : 20,
@@ -38,4 +43,51 @@ function parseInclude(population?: string | string[] | PopulateOptions[]) {
       : (population as PopulateOptions).path;
 
   return { [key]: true };
+}
+
+function fixNestedFilter(filter: Record<string, any>) {
+  if (!filter) return {};
+
+  const fixed: Record<string, any> = {};
+
+  for (const key in filter) {
+    let value = filter[key];
+
+    // Bỏ qua nếu value rỗng
+    if (value === "" || value === null || value === undefined) {
+      continue;
+    }
+
+    // Nếu value là object, replace $in thành in
+    if (typeof value === "object" && value !== null) {
+      const replaced: Record<string, any> = {};
+
+      for (const subKey in value) {
+        if (subKey === "$in") {
+          replaced["in"] = value[subKey];
+        }
+        // ⚡ Bỏ luôn những key như $exists
+        else if (subKey === "$exists") {
+          continue;
+        } else {
+          replaced[subKey] = value[subKey];
+        }
+      }
+
+      value = replaced;
+    }
+
+    // Xử lý nested key (relation.field)
+    if (key.includes(".")) {
+      const [relation, field] = key.split(".");
+      fixed[relation] = {
+        ...(fixed[relation] || {}),
+        [field]: value,
+      };
+    } else {
+      fixed[key] = value;
+    }
+  }
+
+  return fixed;
 }

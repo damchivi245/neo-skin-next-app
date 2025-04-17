@@ -132,7 +132,7 @@ model ProductType{
 model Variant {
   id               String      @id @default(cuid())
   variantId        BigInt      @unique
-  VariantTitle            String?
+  VariantTitle     String?
   sku              String?
   price            Int
   discountedPrice  Int?
