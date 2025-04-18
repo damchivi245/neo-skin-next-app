@@ -13,6 +13,7 @@ interface ProductState {
   error: string | null;
   totalPages?: number;
   currentPage: number;
+  totalCount?: number;
 
   filter: {
     productTypeId?: string;
@@ -41,7 +42,6 @@ export const useProductStore = create<ProductState>((set) => ({
   productsType: [],
   brand: [],
   filter: {},
-
   setFilter: (filter) => set({ filter }),
   loading: false,
   error: null,
@@ -65,7 +65,7 @@ export const useProductStore = create<ProductState>((set) => ({
 
       const totalCount = res.data.total;
       const totalPages = Math.ceil(totalCount / itemsPerPage);
-      set({ products: res.data.data, totalPages });
+      set({ products: res.data.data, totalPages, totalCount });
     } catch (err: any) {
       set({ error: err?.response?.data?.message || "Lỗi khi tải sản phẩm" });
     } finally {

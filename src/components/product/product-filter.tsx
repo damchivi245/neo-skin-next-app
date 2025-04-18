@@ -58,79 +58,102 @@ const ProductFilter = ({ handleFilter }: FilterProps) => {
   };
 
   return (
-    <Box className="space-y-6 font-oxygen" p={1}>
+    <Box className="space-y-4 font-oxygen text-gray-800">
       <CategoryContext />
 
-      <Box className="bg-slate-200 rounded-xl shadow p-6">
-        <FormControl component="fieldset" fullWidth>
-          <Typography variant="subtitle1" fontWeight="bold" mb={1}>
-            Product Types
-          </Typography>
-          <FormGroup>
-            {loading
-              ? Array.from({ length: 4 }).map((_, idx) => (
-                  <Skeleton key={idx} height={32} width="80%" sx={{ mb: 1 }} />
-                ))
-              : productsType.map((type) => (
-                  <FormControlLabel
-                    key={type.id}
-                    control={
-                      <Checkbox
-                        checked={selectedProductTypes.includes(type.id)}
-                        onChange={() =>
-                          handleChange(
-                            type.id,
-                            selectedProductTypes,
-                            setSelectedProductTypes
-                          )
-                        }
-                      />
-                    }
-                    label={type.ProductTypeTitle}
-                    sx={{ ".MuiTypography-root": { fontSize: "0.875rem" } }}
-                  />
-                ))}
-          </FormGroup>
-        </FormControl>
+      <Box
+        className="bg-zinc-200 p-6 "
+        sx={{
+          display: "flex",
+          flexDirection: "column",
+          height: "80vh",
+        }}
+      >
+        <Box sx={{ flex: 1, overflowY: "auto", overscrollBehavior: "contain" }}>
+          <FormControl component="fieldset" fullWidth>
+            <Typography variant="subtitle2" fontWeight="bold" mb={1}>
+              Product Types
+            </Typography>
+            <FormGroup>
+              {loading
+                ? Array.from({ length: 4 }).map((_, idx) => (
+                    <Skeleton key={idx} height={32} width="80%" />
+                  ))
+                : productsType.map((type) => (
+                    <FormControlLabel
+                      key={type.id}
+                      control={
+                        <Checkbox
+                          sx={{ p: 0.3 }}
+                          checked={selectedProductTypes.includes(type.id)}
+                          onChange={() =>
+                            handleChange(
+                              type.id,
+                              selectedProductTypes,
+                              setSelectedProductTypes
+                            )
+                          }
+                        />
+                      }
+                      label={type.ProductTypeTitle}
+                      sx={{
+                        m: 0,
+                        ".MuiTypography-root": { fontSize: "0.8rem" },
+                      }}
+                    />
+                  ))}
+            </FormGroup>
+          </FormControl>
 
-        <Divider sx={{ my: 3 }} />
+          <Divider sx={{ my: 2 }} />
 
-        <FormControl component="fieldset" fullWidth>
-          <Typography variant="subtitle1" fontWeight="bold" mb={1}>
-            Brands
-          </Typography>
-          <FormGroup>
-            {loading
-              ? Array.from({ length: 4 }).map((_, idx) => (
-                  <Skeleton key={idx} height={32} width="80%" sx={{ mb: 1 }} />
-                ))
-              : brand.map((brandItem) => (
-                  <FormControlLabel
-                    key={brandItem.id}
-                    control={
-                      <Checkbox
-                        checked={selectedBrands.includes(brandItem.id)}
-                        onChange={() =>
-                          handleChange(
-                            brandItem.id,
-                            selectedBrands,
-                            setSelectedBrands
-                          )
-                        }
-                      />
-                    }
-                    label={brandItem.BrandsTitle}
-                    sx={{ ".MuiTypography-root": { fontSize: "0.875rem" } }}
-                  />
-                ))}
-          </FormGroup>
-        </FormControl>
+          <FormControl component="fieldset" fullWidth>
+            <Typography variant="subtitle2" fontWeight="bold">
+              Brands
+            </Typography>
+            <FormGroup>
+              {loading
+                ? Array.from({ length: 4 }).map((_, idx) => (
+                    <Skeleton
+                      key={idx}
+                      height={32}
+                      width="80%"
+                      sx={{ mb: 1 }}
+                    />
+                  ))
+                : brand.map((brandItem) => (
+                    <FormControlLabel
+                      key={brandItem.id}
+                      control={
+                        <Checkbox
+                          sx={{ p: 0.3 }}
+                          checked={selectedBrands.includes(brandItem.id)}
+                          onChange={() =>
+                            handleChange(
+                              brandItem.id,
+                              selectedBrands,
+                              setSelectedBrands
+                            )
+                          }
+                        />
+                      }
+                      label={brandItem.BrandsTitle}
+                      sx={{
+                        m: 0,
+                        ".MuiTypography-root": { fontSize: "0.8rem" },
+                      }}
+                    />
+                  ))}
+            </FormGroup>
+          </FormControl>
+        </Box>
 
         {/* Action buttons */}
-        <Box mt={4} display="flex" flexDirection="column" gap={2}>
+        <Box mt={3} display="flex" flexDirection="column" gap={1}>
           <Button
-            variant="outlined"
+            variant="contained"
             color="primary"
+            size="small"
             onClick={applyFilters}
             fullWidth
             disabled={loading} // disable nút khi đang loading
@@ -138,8 +161,9 @@ const ProductFilter = ({ handleFilter }: FilterProps) => {
             Apply
           </Button>
           <Button
-            variant="outlined"
-            color="error"
+            variant="contained"
+            color="secondary"
+            size="small"
             onClick={clearFilters}
             fullWidth
             disabled={loading}

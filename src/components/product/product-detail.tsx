@@ -1,4 +1,3 @@
-import Image from "next/image";
 import React, { useState } from "react";
 import QuantityInput from "../ui/quantity-input";
 import Button from "@mui/material/Button";
@@ -13,6 +12,8 @@ import {
   Typography,
   Box,
 } from "@mui/material";
+import HoverZoomImage from "../Popup/HoverZoomImage";
+import { formatCurrency } from "@/hooks/formatCurrency";
 type ProductProps = {
   data: Product;
 };
@@ -24,12 +25,15 @@ const ProductDetail: React.FC<ProductProps> = ({ data }) => {
     <div className="size-full space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-7 gap-6">
         <div className="col-span-3">
-          <Image
-            width={300}
-            height={300}
-            src="/images/banner.webp"
-            alt="product-image"
-            className="w-full h-96 object-cover"
+          <HoverZoomImage
+            width={1000}
+            height={1000}
+            className="w-full h-96 object-cover cursor-zoom-in"
+            src={"/images/banner.webp"}
+            alt={data.productTitle}
+            scaleAmount={1.5}
+            translateAmount={200}
+            strength="strong"
           />
         </div>
         <div className="col-span-4 space-y-4">
@@ -38,9 +42,11 @@ const ProductDetail: React.FC<ProductProps> = ({ data }) => {
               {data.productTitle}
             </h1>
             <p className="text-lg font-oxygen">
-              $
-              {data.variants.find((v) => v.id === selectedVariantId)?.price ||
-                data.variants[0].price}
+              {formatCurrency(
+                data.variants.find((v) => v.id === selectedVariantId)?.price ??
+                  data.variants[0].price,
+                "USD"
+              )}
             </p>
 
             <div className="w-full">
@@ -98,7 +104,7 @@ const ProductDetail: React.FC<ProductProps> = ({ data }) => {
           </div>
 
           <div className="flex gap-3 items-center justify-baseline">
-            <QuantityInput />
+            <QuantityInput onChange={(val) => console.log("Giá trị:", val)} />
             <Button
               className="w-full uppercase text-white"
               size="small"

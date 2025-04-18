@@ -1,13 +1,13 @@
 // hooks/useAutoSyncCart.ts
 import { useEffect } from "react";
-import { useSession } from "next-auth/react";
 import { userService } from "@/app/lib/services/user.service";
+import { useUserStore } from "@/store/userStore";
 
 export const useAutoSyncCart = () => {
-  const { data: session, status } = useSession();
+  const { session, loading } = useUserStore();
 
   useEffect(() => {
-    if (status === "loading") return; // Tránh chạy khi đang loading session
+    if (loading) return; // Tránh chạy khi đang loading session
 
     // Nếu người dùng chưa login (không có session)
     if (!session) {
@@ -21,11 +21,11 @@ export const useAutoSyncCart = () => {
     }
 
     // Nếu người dùng đã login
-    if (session?.user) {
+    if (session) {
       const syncCart = async () => {
         try {
           // Gọi hàm syncCartAfterLogin để đồng bộ cart
-          await userService.syncCartAfterLogin(session.user.id);
+          await userService.syncCartAfterLogin(session.id);
         } catch (error) {
           console.error("Error syncing cart:", error);
         }
@@ -33,5 +33,5 @@ export const useAutoSyncCart = () => {
 
       syncCart(); // Đồng bộ cart từ localStorage vào DB
     }
-  }, [session, status]); // Hook sẽ chạy lại khi session thay đổi
+  }, [session, loading]); // Hook sẽ chạy lại khi session thay đổi
 };

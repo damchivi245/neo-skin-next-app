@@ -11,12 +11,13 @@ const ProductPage = () => {
     products,
     loading,
     totalPages,
+    currentPage,
+    totalCount,
     error,
     filter,
     setFilter,
     fetchProducts,
 
-    currentPage,
     setCurrentPage,
   } = useProductStore();
 
@@ -24,7 +25,6 @@ const ProductPage = () => {
     productTypeId: string[];
     brandId: string[];
   }) => {
-    console.log("Selected filters:", selectedFilters);
     setFilter({
       productTypeId: selectedFilters.productTypeId.join(","),
       brandId: selectedFilters.brandId.join(","),
@@ -46,25 +46,28 @@ const ProductPage = () => {
   return (
     <div className="size-full bg-white pt-4">
       <div className="container mx-auto w-full space-y-4">
-        <div className="grid grid-cols-5 gap-3 ">
-          <div className=" col-span-1">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+          {/* Filter sidebar */}
+          <div className="md:col-span-1">
             <ProductFilter handleFilter={handleFilterChange} />
           </div>
-          <div className="col-span-4">
+
+          {/* Products list */}
+          <div className="md:col-span-3 w-full">
             {error ? (
               <>{error}</>
             ) : loading ? (
               <div className="size-full flex items-center justify-center">
-                <CircularProgress size="8rem" />
+                <CircularProgress size="4rem" />
               </div>
             ) : (
-              <div className="flex flex-col items-center justify-center gap-4">
-                <ProductsList products={products} />
-              </div>
+              <ProductsList totalCount={totalCount ?? 0} products={products} />
             )}
           </div>
         </div>
-        <div className=" flex items-center justify-center">
+
+        {/* Pagination */}
+        <div className="flex items-center justify-center mt-6">
           <Pagination
             variant="outlined"
             color="primary"
