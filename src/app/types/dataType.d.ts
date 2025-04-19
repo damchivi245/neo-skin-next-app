@@ -100,6 +100,8 @@ export type CartItem = {
   id: string;
   cartId: string;
   variantId: string;
+  variant: Variant;
+  imageUrl?: string;
   quantity: number;
   totalPrice: number;
   totalDiscount: number;

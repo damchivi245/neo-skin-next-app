@@ -1,30 +1,24 @@
-import { useEffect, useState } from "react";
 import { TextField, IconButton, Stack } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import RemoveIcon from "@mui/icons-material/Remove";
 
 type QuantityInputProps = {
-  initialValue?: number;
+  value: number;
   minValue?: number;
   maxValue?: number;
-  onChange?: (value: number) => void;
+  onChange: (value: number) => void;
 };
 
 export default function QuantityInput({
-  initialValue,
+  value,
   minValue = 1,
   maxValue = 99,
   onChange,
 }: QuantityInputProps) {
-  const [value, setValue] = useState(minValue || initialValue || 1);
-  useEffect(() => {
-    onChange?.(value);
-  }, [value, onChange]);
-
   const handleChange = (newValue: number) => {
     if (newValue < minValue) newValue = minValue;
     if (newValue > maxValue) newValue = maxValue;
-    setValue(newValue);
+    onChange(newValue); // chỉ gọi khi user thực sự thao tác
   };
 
   return (
@@ -34,7 +28,7 @@ export default function QuantityInput({
       </IconButton>
       <TextField
         type="number"
-        value={value || initialValue}
+        value={value}
         size="small"
         inputProps={{
           min: minValue,
@@ -49,18 +43,14 @@ export default function QuantityInput({
             padding: "6px",
             fontSize: "14px",
           },
-
           "& input[type=number]": {
             MozAppearance: "textfield",
           },
-          "& input[type=number]::-webkit-outer-spin-button": {
-            WebkitAppearance: "none",
-            margin: 0,
-          },
-          "& input[type=number]::-webkit-inner-spin-button": {
-            WebkitAppearance: "none",
-            margin: 0,
-          },
+          "& input[type=number]::-webkit-outer-spin-button, & input[type=number]::-webkit-inner-spin-button":
+            {
+              WebkitAppearance: "none",
+              margin: 0,
+            },
         }}
       />
       <IconButton size="small" onClick={() => handleChange(value + 1)}>

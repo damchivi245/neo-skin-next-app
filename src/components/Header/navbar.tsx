@@ -9,6 +9,8 @@ import Login from "../Auth/Login";
 import { Button } from "@mui/material";
 import { useSessionContext } from "@/context/sessionContext";
 import SubUser from "../Auth/SubUser";
+import useCartStore from "@/store/cartStore";
+import { formatCurrency } from "@/hooks/formatCurrency";
 
 export const userBtn: ButtonIconData = {
   btnColor: "inherit",
@@ -24,11 +26,12 @@ export const cartBtn: ButtonIconData = {
 
 export default function Navbar() {
   const { data: session } = useSessionContext();
+  const { cart } = useCartStore();
 
   return (
     <>
-      <nav className="bg-primary-foreground text-black shadow-md md:block hidden">
-        <div className=" mx-8 flex items-center justify-between p-2">
+      <nav className="hidden text-black shadow-md bg-primary-foreground md:block">
+        <div className="flex items-center justify-between p-2 mx-8 ">
           <Link href={"/"} className="text-xl font-bold font-oxygen">
             NeoSkin
           </Link>
@@ -49,34 +52,41 @@ export default function Navbar() {
 
             <SwipeableTemporaryDrawer
               title="My Shopping Cart"
-              trigger={<CustomIconButton button={cartBtn} badgeContent={2} />}
+              trigger={
+                <CustomIconButton
+                  button={cartBtn}
+                  badgeContent={cart?.itemCount}
+                />
+              }
               anchor="right"
-              badge={2}
+              badge={cart?.itemCount}
             >
-              <div className="w-[100vw] relative md:w-[40vw] h-screen flex flex-col">
+              <div className="w-[100vw] relative md:w-[40vw] h-full flex flex-col">
                 {/* Scrollable content */}
-                <div className="flex-1 overflow-y-auto p-2">
+                <div className="flex-1 px-2 overflow-y-auto">
                   <SubCart />
                 </div>
 
                 {/* Fixed bottom */}
-                <div className=" sticky bottom-0 z-20 w-full text-black text-center p-4 space-y-4">
-                  <div className="flex justify-between items-center gap-2">
+                <div className="sticky bottom-0 z-20 w-full p-2 space-y-4 text-center text-black bg-white border">
+                  <div className="flex items-center justify-between gap-2">
                     <h6 className="font-bold font-sm">Total</h6>
-                    <p className=" font-oxygen">Price</p>
+                    <p className=" font-oxygen">
+                      {formatCurrency(cart?.totalPrice ?? 0)}
+                    </p>
                   </div>
-                  <div className="flex flex-col gap-4 w-full ">
+                  <div className="flex flex-col w-full gap-2 ">
                     <Button
                       size="small"
                       variant="contained"
-                      className="uppercase font-bold"
+                      className="font-bold uppercase"
                     >
                       proceed to checkout
                     </Button>
                     <Button
                       size="small"
                       variant="contained"
-                      className="uppercase font-bold"
+                      className="font-bold uppercase"
                       color="secondary"
                       href="/cart"
                     >

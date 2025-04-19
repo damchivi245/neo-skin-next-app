@@ -11,7 +11,7 @@ export const cartService = {
 
     const cart = await prisma.cart.create({
       data: {
-        userId: data.userId,
+        userId: data.userId ?? "",
         currency: data.currency ?? "USD",
         totalPrice: data.totalPrice,
         totalDiscount: data.totalDiscount,

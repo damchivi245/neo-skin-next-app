@@ -3,7 +3,7 @@
 import ProductFilter from "@/components/product/product-filter";
 import ProductsList from "@/components/product/products-list";
 import { useProductStore } from "@/store/productStore";
-import { CircularProgress, Pagination } from "@mui/material";
+import { Pagination } from "@mui/material";
 import React, { useEffect } from "react";
 
 const ProductPage = () => {
@@ -44,24 +44,24 @@ const ProductPage = () => {
   }, [fetchProducts, filter]);
 
   return (
-    <div className="size-full bg-white pt-4">
-      <div className="container mx-auto w-full space-y-4">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+    <div className="pt-4 bg-white size-full">
+      <div className="container w-full mx-auto space-y-4">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-4">
           {/* Filter sidebar */}
           <div className="md:col-span-1">
             <ProductFilter handleFilter={handleFilterChange} />
           </div>
 
           {/* Products list */}
-          <div className="md:col-span-3 w-full">
+          <div className="w-full md:col-span-3">
             {error ? (
               <>{error}</>
-            ) : loading ? (
-              <div className="size-full flex items-center justify-center">
-                <CircularProgress size="4rem" />
-              </div>
             ) : (
-              <ProductsList totalCount={totalCount ?? 0} products={products} />
+              <ProductsList
+                totalCount={totalCount ?? 0}
+                isLoading={loading}
+                products={products}
+              />
             )}
           </div>
         </div>

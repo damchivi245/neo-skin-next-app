@@ -12,7 +12,7 @@ export const useAutoSyncCart = () => {
     // Nếu người dùng chưa login (không có session)
     if (!session) {
       // Chắc chắn rằng cart đang được lưu trong localStorage
-      const localCartRaw = localStorage.getItem("cart");
+      const localCartRaw = localStorage.getItem("cart-storage");
       if (localCartRaw) {
         const localCartItems = JSON.parse(localCartRaw);
         // Bạn có thể làm gì đó ở đây để kiểm tra cart và hiển thị trên UI
