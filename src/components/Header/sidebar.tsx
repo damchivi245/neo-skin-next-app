@@ -39,7 +39,7 @@ export default function SwipeableTemporaryDrawer({
 
   return (
     <div>
-      <div onClick={toggleDrawer(true)} className="cursor-pointer text-sm">
+      <div onClick={toggleDrawer(true)} className="text-sm cursor-pointer">
         {trigger}
       </div>
 
@@ -48,6 +48,7 @@ export default function SwipeableTemporaryDrawer({
         open={open}
         onClose={toggleDrawer(false)}
         onOpen={toggleDrawer(true)}
+        transitionDuration={500}
         ModalProps={{
           keepMounted: false,
         }}
@@ -57,11 +58,11 @@ export default function SwipeableTemporaryDrawer({
           onKeyDown={(e) =>
             handleClickInsideDrawer(e as unknown as KeyboardEvent)
           }
-          className="flex flex-col gap-1 w-full"
+          className="flex flex-col w-full gap-1"
         >
-          <div className="flex justify-between items-center gap-2  p-2">
+          <div className="flex items-center justify-between gap-2 p-2">
             <div className="flex items-center justify-center gap-1">
-              <h1 className="uppercase text-lg font-medium">{title}</h1>
+              <h1 className="text-lg font-medium uppercase">{title}</h1>
               <div>{badge ? <p>({badge})</p> : null}</div>
             </div>
 

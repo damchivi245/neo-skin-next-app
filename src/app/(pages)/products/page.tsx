@@ -1,12 +1,14 @@
 "use client";
 
-import ProductFilter from "@/components/product/product-filter";
-import ProductsList from "@/components/product/products-list";
 import { useProductStore } from "@/store/productStore";
-import { Pagination } from "@mui/material";
-import React, { useEffect } from "react";
+import { Skeleton } from "@mui/material";
+import React, { Suspense, lazy, useEffect } from "react";
 
-const ProductPage = () => {
+const ProductFilter = lazy(() => import("@/components/product/product-filter"));
+const ProductsList = lazy(() => import("@/components/product/products-list"));
+const Pagination = lazy(() => import("@mui/material/Pagination"));
+
+const ProductsPage = () => {
   const {
     products,
     loading,
@@ -17,7 +19,6 @@ const ProductPage = () => {
     filter,
     setFilter,
     fetchProducts,
-
     setCurrentPage,
   } = useProductStore();
 
@@ -25,20 +26,20 @@ const ProductPage = () => {
     productTypeId: string[];
     brandId: string[];
   }) => {
-    setFilter({
+    const formattedFilter = {
       productTypeId: selectedFilters.productTypeId.join(","),
       brandId: selectedFilters.brandId.join(","),
-    });
-    fetchProducts({
-      productTypeId: selectedFilters.productTypeId.join(","),
-      brandId: selectedFilters.brandId.join(","),
-    });
+    };
+    setFilter(formattedFilter);
+    setCurrentPage(1); // reset page về 1
+    fetchProducts(formattedFilter, 1);
   };
 
   const handlePageChange = (page: number) => {
     setCurrentPage(page);
     fetchProducts(filter, page);
   };
+
   useEffect(() => {
     fetchProducts(filter);
   }, [fetchProducts, filter]);
@@ -49,36 +50,52 @@ const ProductPage = () => {
         <div className="grid grid-cols-1 gap-6 md:grid-cols-4">
           {/* Filter sidebar */}
           <div className="md:col-span-1">
-            <ProductFilter handleFilter={handleFilterChange} />
+            <Suspense
+              fallback={
+                <Skeleton variant="rectangular" width="100%" height={500} />
+              }
+            >
+              <ProductFilter handleFilter={handleFilterChange} />
+            </Suspense>
           </div>
 
           {/* Products list */}
           <div className="w-full md:col-span-3">
-            {error ? (
-              <>{error}</>
-            ) : (
-              <ProductsList
-                totalCount={totalCount ?? 0}
-                isLoading={loading}
-                products={products}
-              />
-            )}
+            <Suspense
+              fallback={
+                <Skeleton variant="rectangular" width="100%" height="100%" />
+              }
+            >
+              {error ? (
+                <>{error}</>
+              ) : (
+                <ProductsList
+                  totalCount={totalCount ?? 0}
+                  isLoading={loading}
+                  products={products}
+                />
+              )}
+            </Suspense>
           </div>
         </div>
 
         {/* Pagination */}
-        <div className="flex items-center justify-center mt-6">
-          <Pagination
-            variant="outlined"
-            color="primary"
-            count={totalPages}
-            page={currentPage}
-            onChange={(_, page) => handlePageChange(page)}
-          />
-        </div>
+        <Suspense fallback={<Skeleton variant="text" width="50%" />}>
+          {totalPages && totalPages > 1 && (
+            <div className="flex items-center justify-center mt-6">
+              <Pagination
+                variant="outlined"
+                color="primary"
+                count={totalPages}
+                page={currentPage}
+                onChange={(_, page) => handlePageChange(page)}
+              />
+            </div>
+          )}
+        </Suspense>
       </div>
     </div>
   );
 };
 
-export default ProductPage;
+export default ProductsPage;

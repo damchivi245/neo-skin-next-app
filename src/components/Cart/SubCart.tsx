@@ -7,7 +7,7 @@ const SubCart = () => {
   const { cart, clearCart, removeFromCart, updateCartItem } = useCartStore();
 
   return (
-    <div className="w-full space-y-2 font-oxygen">
+    <div className="w-full space-y-2 font-oxygen min-h-[65vh]">
       <button
         className="text-xs cursor-pointer hover:underline"
         onClick={clearCart}

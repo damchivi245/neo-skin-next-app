@@ -31,10 +31,10 @@ type AddressForm = z.infer<typeof addressSchema>;
 type Props = {
   onCancel: () => void;
   onSubmitForm: (data: AddressForm) => void;
-  isSubmitting?: boolean;
+  loading: boolean;
 };
 
-const AddressForm = ({ onCancel, onSubmitForm, isSubmitting }: Props) => {
+const AddressForm = ({ onCancel, onSubmitForm, loading }: Props) => {
   const {
     register,
     handleSubmit,
@@ -190,11 +190,11 @@ const AddressForm = ({ onCancel, onSubmitForm, isSubmitting }: Props) => {
         </Button>
         <Button
           type="submit"
-          disabled={isSubmitting}
+          disabled={loading}
           color="primary"
           variant="contained"
         >
-          {isSubmitting ? " Adding Address..." : " Add Address"}
+          {loading ? " Adding Address..." : " Add Address"}
         </Button>
       </div>
     </form>

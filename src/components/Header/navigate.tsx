@@ -57,7 +57,7 @@ export function Navigate() {
   const { data: session } = useSessionContext();
 
   return (
-    <NavigationMenu className="bg-gray-800 w-full text-white">
+    <NavigationMenu className="w-full text-white bg-gray-800">
       {/* Desktop Menu */}
       <NavigationMenuList className="hidden md:flex">
         <NavigationMenuItem>
@@ -91,7 +91,7 @@ export function Navigate() {
             trigger={<IconTextButton button={searchTextBtn} />}
             anchor="top"
           >
-            <div className="mx-16 h-12 flex justify-between items-center gap-1">
+            <div className="flex items-center justify-between h-16 gap-1 mx-16">
               <TextField
                 id="standard-textarea"
                 label="Search"
@@ -106,9 +106,9 @@ export function Navigate() {
       </NavigationMenuList>
 
       {/* Mobile Menu */}
-      <div className="flex justify-between items-center gap-3 w-full md:hidden p-2">
+      <div className="flex items-center justify-between w-full gap-3 p-2 md:hidden">
         <h5>NeoSkin</h5>
-        <div className="flex gap-2 justify-center items-center">
+        <div className="flex items-center justify-center gap-2">
           <SwipeableTemporaryDrawer
             title="My Account"
             trigger={<CustomIconButton button={userBtn} />}
@@ -127,12 +127,12 @@ export function Navigate() {
           >
             <div className="w-[100vw] relative md:w-[35vw] h-screen flex flex-col">
               {/* Scrollable content */}
-              <div className="flex-1 overflow-y-auto p-2">
+              <div className="flex-1 p-2 overflow-y-auto">
                 <SubCart />
               </div>
 
               {/* Fixed bottom */}
-              <div className="bg-black fixed bottom-0 w-full text-white text-center p-4">
+              <div className="fixed bottom-0 w-full p-4 text-center text-white bg-black">
                 This is bottom
               </div>
             </div>
@@ -144,7 +144,7 @@ export function Navigate() {
             anchor="left"
           >
             <div className="w-[80vw] md:w-[35vw]">
-              <ul className="space-y-4 p-4">
+              <ul className="p-4 space-y-4">
                 <li>
                   <Link href="/products">Create your own</Link>
                 </li>
@@ -180,7 +180,7 @@ const ListItem = React.forwardRef<
           {...props}
         >
           <div className="text-sm font-medium leading-none">{title}</div>
-          <p className="line-clamp-2 text-sm leading-snug text-muted-foreground">
+          <p className="text-sm leading-snug line-clamp-2 text-muted-foreground">
             {children}
           </p>
         </a>

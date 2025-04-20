@@ -1,18 +1,21 @@
-import React, { useEffect, useState } from "react";
+"use client";
+
+import { useEffect, useState } from "react";
+import { debounce } from "lodash";
 import {
   Box,
-  Button,
-  Checkbox,
   FormControl,
-  FormControlLabel,
-  FormGroup,
   Typography,
-  Divider,
+  FormGroup,
   Skeleton,
+  FormControlLabel,
+  Checkbox,
+  Divider,
 } from "@mui/material";
-import CategoryContext from "./category-context";
 import { useProductStore } from "@/store/productStore";
+import CategoryContext from "./category-context";
 
+// ...
 interface FilterProps {
   handleFilter: (selectedFilters: {
     productTypeId: string[];
@@ -44,32 +47,41 @@ const ProductFilter = ({ handleFilter }: FilterProps) => {
     );
   };
 
-  const applyFilters = () => {
-    handleFilter({
-      productTypeId: selectedProductTypes,
-      brandId: selectedBrands,
-    });
-  };
-
   const clearFilters = () => {
     setSelectedProductTypes([]);
     setSelectedBrands([]);
     handleFilter({ productTypeId: [], brandId: [] });
   };
 
+  // debounce apply filter mỗi khi selected thay đổi
+  useEffect(() => {
+    const debounced = debounce(() => {
+      handleFilter({
+        productTypeId: selectedProductTypes,
+        brandId: selectedBrands,
+      });
+    }, 300);
+
+    debounced();
+
+    return () => {
+      debounced.cancel();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedProductTypes, selectedBrands]);
+
   return (
-    <Box className="space-y-4 font-oxygen text-gray-800">
+    <Box className="space-y-4 text-gray-800 font-oxygen">
+      {/* Category Context */}
       <CategoryContext />
 
+      {/* Filter Panel */}
       <Box
-        className="bg-zinc-200 p-6 "
-        sx={{
-          display: "flex",
-          flexDirection: "column",
-          height: "80vh",
-        }}
+        className="p-6 bg-zinc-200"
+        sx={{ display: "flex", flexDirection: "column", height: "80vh" }}
       >
         <Box sx={{ flex: 1, overflowY: "auto", overscrollBehavior: "contain" }}>
+          {/* Product Types */}
           <FormControl component="fieldset" fullWidth>
             <Typography variant="subtitle2" fontWeight="bold" mb={1}>
               Product Types
@@ -107,6 +119,7 @@ const ProductFilter = ({ handleFilter }: FilterProps) => {
 
           <Divider sx={{ my: 2 }} />
 
+          {/* Brands */}
           <FormControl component="fieldset" fullWidth>
             <Typography variant="subtitle2" fontWeight="bold">
               Brands
@@ -150,26 +163,13 @@ const ProductFilter = ({ handleFilter }: FilterProps) => {
 
         {/* Action buttons */}
         <Box mt={3} display="flex" flexDirection="column" gap={1}>
-          <Button
-            variant="contained"
-            color="primary"
-            size="small"
-            onClick={applyFilters}
-            fullWidth
-            disabled={loading} // disable nút khi đang loading
-          >
-            Apply
-          </Button>
-          <Button
-            variant="contained"
-            color="secondary"
-            size="small"
+          <button
+            className="text-sm cursor-pointer hover:underline"
             onClick={clearFilters}
-            fullWidth
             disabled={loading}
           >
             Clear All
-          </Button>
+          </button>
         </Box>
       </Box>
     </Box>

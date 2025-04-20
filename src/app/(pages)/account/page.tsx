@@ -1,19 +1,19 @@
 "use client";
 
-import Login from "@/components/Auth/Login";
-import CustomBreadcrumbs from "@/components/Header/Breadcrumbs";
-import { Button, Divider, CircularProgress } from "@mui/material";
 import React, { useEffect, useState } from "react";
+import { Button, CircularProgress } from "@mui/material";
 import { AnimatePresence, motion } from "framer-motion";
-import { MailIcon, UserIcon } from "lucide-react";
-import Link from "next/link";
 import { useUserStore } from "@/store/userStore";
+import CustomBreadcrumbs from "@/components/Header/Breadcrumbs";
 import PromoBanner from "@/components/Hero/PromoBanner";
+import Login from "@/components/Auth/Login";
+import AccountDetails from "@/components/Account/AccountDetails";
+import OrderHistory from "@/components/Account/OrderHistory";
 
 const UserProfilePage = () => {
-  const [history, setHistory] = useState(false);
+  const [viewAccountDetails, setViewAccountDetails] = useState(false);
   const { user, loading, fetchUserById } = useUserStore();
-  console.log("Check user", user);
+
   useEffect(() => {
     fetchUserById();
   }, [fetchUserById]);
@@ -21,33 +21,32 @@ const UserProfilePage = () => {
   if (loading) {
     return (
       <div className="flex items-center justify-center w-full h-screen bg-white">
-        <CircularProgress />
+        <CircularProgress size="4rem" />
       </div>
     );
   }
 
   return (
     <div className="size-full">
-      {" "}
-      <div className="container min-h-screen px-4 py-4 mx-auto space-y-6">
+      <div className="container min-h-screen px-4 py-6 mx-auto space-y-6">
         <CustomBreadcrumbs />
 
         {user ? (
-          <div className="space-y-4">
+          <div className="space-y-6">
             <h1 className="text-3xl font-bold text-center">My Account</h1>
 
             <div className="flex justify-center gap-4">
               <Button
-                variant={"outlined"}
-                color={!history ? "primary" : "secondary"}
-                onClick={() => setHistory(false)}
+                variant="outlined"
+                color={!viewAccountDetails ? "primary" : "secondary"}
+                onClick={() => setViewAccountDetails(false)}
               >
                 Order History
               </Button>
               <Button
-                variant={"outlined"}
-                color={!history ? "secondary" : "primary"}
-                onClick={() => setHistory(true)}
+                variant="outlined"
+                color={viewAccountDetails ? "primary" : "secondary"}
+                onClick={() => setViewAccountDetails(true)}
               >
                 Account Details
               </Button>
@@ -55,46 +54,16 @@ const UserProfilePage = () => {
 
             <AnimatePresence mode="wait">
               <motion.div
-                key={history ? "account" : "order"}
-                initial={{ x: history ? 100 : -100, opacity: 0 }}
+                key={viewAccountDetails ? "account" : "order"}
+                initial={{ x: viewAccountDetails ? 100 : -100, opacity: 0 }}
                 animate={{ x: 0, opacity: 1 }}
-                exit={{ x: history ? -100 : 100, opacity: 0 }}
+                exit={{ x: viewAccountDetails ? -100 : 100, opacity: 0 }}
                 transition={{ duration: 0.4 }}
-                className="text-center"
               >
-                {history ? (
-                  <div className="p-2 space-y-2 font-oxygen mx-36">
-                    <Divider className="text-xl font-semibold">
-                      Account Details
-                    </Divider>
-                    <div className="space-y-2">
-                      <div className="flex items-center gap-2 text-gray-600">
-                        <UserIcon />
-                        <p>{user.name}</p>
-                      </div>
-                      <div className="flex items-center gap-2 text-gray-600">
-                        <MailIcon />
-                        <p>{user.email}</p>
-                      </div>
-                      <div className="flex items-center gap-2 ">
-                        <Link
-                          href={"/account/address"}
-                          className="cursor-pointer hover:underline"
-                        >
-                          View Your Addresses
-                        </Link>
-                      </div>
-                    </div>
-                  </div>
+                {viewAccountDetails ? (
+                  <AccountDetails user={user} />
                 ) : (
-                  <>
-                    <Divider className="text-xl font-semibold">
-                      Order History
-                    </Divider>
-                    <p className="text-gray-600">
-                      You havent placed any orders yet.
-                    </p>
-                  </>
+                  <OrderHistory />
                 )}
               </motion.div>
             </AnimatePresence>
@@ -105,6 +74,7 @@ const UserProfilePage = () => {
           </div>
         )}
       </div>
+
       <PromoBanner />
     </div>
   );

@@ -1,17 +1,20 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import CustomBreadcrumbs from "@/components/Header/Breadcrumbs";
-import { Button, Divider } from "@mui/material";
-import Link from "next/link";
-import React, { useState, useEffect } from "react";
+
+import { useState, useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import AddressTable from "@/components/table/AddressTable";
-import { useAddressStore } from "@/store/addressStore";
-import PromoBanner from "@/components/Hero/PromoBanner";
-import { withAuth } from "@/hoc/withAuth";
 import dynamic from "next/dynamic";
-import { Address } from "@/app/types/dataType";
+import Link from "next/link";
+import { Divider, Button } from "@mui/material";
 import { toast } from "sonner";
+
+import CustomBreadcrumbs from "@/components/Header/Breadcrumbs";
+import PromoBanner from "@/components/Hero/PromoBanner";
+import AddressTable from "@/components/table/AddressTable";
+import { withAuth } from "@/hoc/withAuth";
+import { useAddressStore } from "@/store/addressStore";
+import { useUserStore } from "@/store/userStore";
+import { Address } from "@/app/types/dataType";
 
 const AddressForm = dynamic(() => import("@/components/form/AddressForm"), {
   ssr: false,
@@ -19,24 +22,62 @@ const AddressForm = dynamic(() => import("@/components/form/AddressForm"), {
 });
 
 const AddressPage = () => {
-  const { userAddresses, fetchUserAddresses, addAddress } = useAddressStore();
+  const { addAddress, updateAddress, removeAddress } = useAddressStore();
+  const { user, fetchUserById } = useUserStore();
+
   const [openAddAddress, setOpenAddAddress] = useState(false);
+  const [loading, setLoading] = useState(false);
+
+  const userAddresses = user?.addresses || [];
 
   useEffect(() => {
-    fetchUserAddresses();
-  }, [fetchUserAddresses]);
+    fetchUserById();
+  }, [fetchUserById]);
 
   const handleAddAddress = async (data: Address) => {
     try {
+      setLoading(true);
       await addAddress(data);
-      const message = useAddressStore.getState().message;
-      if (!message) {
-        return;
-      }
-      toast.success(message);
+      await fetchUserById();
       setOpenAddAddress(false);
+      const message = useAddressStore.getState().message;
+      toast.success(message);
     } catch (error: any) {
-      toast.error(error);
+      toast.error(error.message || "Thêm địa chỉ thất bại");
+    } finally {
+      setLoading(false);
+    }
+  };
+  const handleUpdateAddress = async (
+    addressId: string,
+    updatedData: Address
+  ) => {
+    try {
+      setLoading(true);
+      await updateAddress(addressId, updatedData);
+      await fetchUserById();
+      setOpenAddAddress(false);
+      const message = useAddressStore.getState().message;
+      toast.success(message);
+    } catch (error: any) {
+      toast.error(error.message || "Thêm địa chỉ thất bại");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDeleteAddress = async (addressId: string) => {
+    try {
+      setLoading(true);
+      await removeAddress(addressId);
+      await fetchUserById();
+      const message = useAddressStore.getState().message;
+
+      toast.success(message);
+    } catch (error: any) {
+      toast.error(error.message || "Xóa địa chỉ thất bại");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -44,16 +85,20 @@ const AddressPage = () => {
     <div className="space-y-3 size-full">
       <div className="container h-full p-4 mx-auto space-y-4">
         <CustomBreadcrumbs />
+
         <div className="space-y-4">
           <h1 className="text-3xl font-bold text-center">My Addresses</h1>
+
           <div className="flex items-center justify-between gap-4 font-oxygen">
             <Button
               onClick={() => setOpenAddAddress((prev) => !prev)}
               color="secondary"
               variant="outlined"
+              disabled={loading}
             >
-              Add a new address
+              {openAddAddress ? "Close form" : "Add a new address"}
             </Button>
+
             <Link className="text-xs hover:underline" href="/account">
               Return to account details
             </Link>
@@ -76,6 +121,7 @@ const AddressPage = () => {
                   <AddressForm
                     onCancel={() => setOpenAddAddress(false)}
                     onSubmitForm={handleAddAddress}
+                    loading={loading}
                   />
                 </motion.div>
               )}
@@ -83,11 +129,17 @@ const AddressPage = () => {
           </motion.div>
 
           <div className="font-oxygen">
-            <h1 className="text-xl uppercase">Your Address</h1>
-            <AddressTable addressesData={userAddresses} />
+            <h1 className="text-xl uppercase">Your Addresses</h1>
+            <AddressTable
+              addressesData={userAddresses}
+              onEditAddress={handleUpdateAddress}
+              onRemoveAddress={handleDeleteAddress}
+              loading={loading}
+            />
           </div>
         </div>
       </div>
+
       <Divider />
       <PromoBanner />
     </div>

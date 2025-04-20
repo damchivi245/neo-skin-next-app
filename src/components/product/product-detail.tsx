@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useMemo, useCallback } from "react";
 import QuantityInput from "../ui/quantity-input";
 import Button from "@mui/material/Button";
 import ProductCarousel from "./products-carousel";
@@ -16,23 +16,29 @@ import HoverZoomImage from "../Popup/HoverZoomImage";
 import { formatCurrency } from "@/hooks/formatCurrency";
 import useCartStore from "@/store/cartStore";
 import { toast } from "sonner";
+import ProductSpecs from "./product-specs ";
+
 type ProductProps = {
   data: Product | null;
 };
 
 const ProductDetail: React.FC<ProductProps> = ({ data }) => {
-  console.log("data", data);
+  // useState for selected variant and cart quantity
   const [selectedVariantId, setSelectedVariantId] = useState(
     data?.variants?.[0]?.id || ""
   );
   const [cartQuantity, setCartQuantity] = useState<number>(1);
-  const addToCart = useCartStore((state) => state.addToCart);
-  const selectedVariant = data?.variants.find(
-    (v) => v.id === selectedVariantId
-  );
-  console.log("selectedVariant", selectedVariant);
 
-  const handleAddToCart = () => {
+  // useCartStore hook to interact with cart
+  const addToCart = useCartStore((state) => state.addToCart);
+
+  // useMemo to prevent unnecessary recalculations
+  const selectedVariant = useMemo(() => {
+    return data?.variants.find((v) => v.id === selectedVariantId);
+  }, [data?.variants, selectedVariantId]);
+
+  // useCallback to memoize the add to cart function
+  const handleAddToCart = useCallback(() => {
     if (!selectedVariantId || cartQuantity <= 0) {
       toast.warning("Vui lòng chọn sản phẩm và số lượng hợp lệ.");
       return;
@@ -48,11 +54,11 @@ const ProductDetail: React.FC<ProductProps> = ({ data }) => {
         variantId: selectedVariant?.variantId || BigInt(0),
         VariantTitle: selectedVariant?.VariantTitle || "Default Title",
         sku: selectedVariant?.sku ?? "Default SKU",
-        price: selectedVariant?.price ?? 0, // Ensure price is always provided
+        price: selectedVariant?.price ?? 0,
         discountedPrice: selectedVariant?.discountedPrice ?? 0,
-        grams: selectedVariant?.grams ?? 0, // Ensure grams is always provided
-        requiresShipping: selectedVariant?.requiresShipping ?? false, // Default to false
-        taxable: selectedVariant?.taxable ?? false, // Default to false
+        grams: selectedVariant?.grams ?? 0,
+        requiresShipping: selectedVariant?.requiresShipping ?? false,
+        taxable: selectedVariant?.taxable ?? false,
         imageUrl: selectedVariant?.imageUrl ?? "",
         productId: selectedVariant?.productId ?? "",
       },
@@ -64,7 +70,10 @@ const ProductDetail: React.FC<ProductProps> = ({ data }) => {
       imageUrl: selectedVariant?.imageUrl || "",
       customization: {},
     });
-  };
+  }, [selectedVariantId, cartQuantity, selectedVariant, addToCart, data]);
+
+  // Lazy loading image component
+  const imageSrc = data?.imageUrl || "/images/banner.webp";
 
   return (
     <div className="space-y-6 size-full">
@@ -74,13 +83,15 @@ const ProductDetail: React.FC<ProductProps> = ({ data }) => {
             width={1000}
             height={1000}
             className="object-cover w-full h-96 cursor-zoom-in"
-            src={"/images/banner.webp"}
+            src={imageSrc}
             alt={data?.productTitle || ""}
             scaleAmount={1.5}
             translateAmount={200}
             strength="strong"
+            loading="lazy" // Lazy load image
           />
         </div>
+
         <div className="col-span-4 space-y-4">
           <div className="space-y-2">
             <h1 className="text-2xl font-bold font-oxygen">
@@ -90,15 +101,14 @@ const ProductDetail: React.FC<ProductProps> = ({ data }) => {
             <div className="flex items-center justify-start gap-2 font-oxygen">
               <p className="text-gray-600 line-through ">
                 {formatCurrency(
-                  data?.variants.find((v) => v.id === selectedVariantId)
-                    ?.price ?? data?.variants[0].price,
+                  selectedVariant?.price ?? data?.variants[0].price,
                   "USD"
                 )}
               </p>
               <p className="font-bold text-red-600 ">
                 {formatCurrency(
-                  data?.variants.find((v) => v.id === selectedVariantId)
-                    ?.discountedPrice ?? data?.variants[0].discountedPrice,
+                  selectedVariant?.discountedPrice ??
+                    data?.variants[0].discountedPrice,
                   "USD"
                 )}
               </p>
@@ -114,10 +124,7 @@ const ProductDetail: React.FC<ProductProps> = ({ data }) => {
                   name="variant"
                   value={selectedVariantId}
                   onChange={(e) => setSelectedVariantId(e.target.value)}
-                  sx={{
-                    gap: 1,
-                    flexWrap: "wrap",
-                  }}
+                  sx={{ gap: 1, flexWrap: "wrap" }}
                 >
                   {data?.variants.map((variant) => (
                     <FormControlLabel
@@ -138,12 +145,10 @@ const ProductDetail: React.FC<ProductProps> = ({ data }) => {
                             borderRadius: 1,
                             textAlign: "center",
                             cursor: "pointer",
-
                             color:
                               selectedVariantId === variant.id
                                 ? "primary.main"
                                 : "text.primary",
-
                             transition: "all 0.2s",
                           }}
                         >
@@ -169,14 +174,12 @@ const ProductDetail: React.FC<ProductProps> = ({ data }) => {
               className="w-full text-white uppercase"
               size="small"
               variant="contained"
-              sx={{
-                font: "inherit",
-                color: "white",
-              }}
+              sx={{ font: "inherit", color: "white" }}
             >
               Add to cart
             </Button>
           </div>
+
           <div className="space-y-3 text-xs font-oxygen">
             <p>
               By purchasing you agree to our{" "}
@@ -197,86 +200,7 @@ const ProductDetail: React.FC<ProductProps> = ({ data }) => {
 
       <ProductCarousel products={products} />
 
-      <div className="space-y-2 font-oxygen">
-        <h5 className="text-xl font-bold text-center">
-          Product Specifications
-        </h5>
-        <div className="overflow-x-auto text-sm">
-          <table className="min-w-full border border-collapse border-gray-300 table-auto">
-            <thead>
-              <tr className="font-bold bg-gray-300">
-                <th className="px-4 py-2 text-left border-b border-gray-300">
-                  Product Type
-                </th>
-                <th className="px-4 py-2 text-left border-b border-gray-300">
-                  Weight
-                </th>
-                <th className="px-4 py-2 text-left border-b border-gray-300">
-                  Dimensions
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td className="px-4 py-2 border-b border-gray-300">
-                  {data?.productType.ProductTypeTitle}
-                </td>
-                <td className="px-4 py-2 border-b border-gray-300">
-                  {data?.variants.find((v) => v.id === selectedVariantId)
-                    ?.grams || data?.variants[0].grams}{" "}
-                  grams
-                </td>
-                <td className="px-4 py-2 border-b border-gray-300">
-                  {data?.dimensions}
-                </td>
-              </tr>
-              <tr className="font-bold bg-gray-300">
-                <td className="px-4 py-2 border-b border-gray-300">Color</td>
-                <td className="px-4 py-2 border-b border-gray-300">SKU</td>
-                <td className="px-4 py-2 border-b border-gray-300">
-                  Requires Shipping
-                </td>
-              </tr>
-              <tr>
-                <td className="px-4 py-2 border-b border-gray-300">
-                  {data?.Colors.map((color) => (
-                    <p key={color.id}>{color.ColorTitle}</p>
-                  ))}
-                </td>
-                <td className="px-4 py-2 border-b border-gray-300">
-                  {data?.variants.find((v) => v.id === selectedVariantId)
-                    ?.sku || data?.variants[0].sku}{" "}
-                </td>
-                <td className="px-4 py-2 border-b border-gray-300">
-                  {data?.variants.find((v) => v.id === selectedVariantId)
-                    ?.requiresShipping || data?.variants[0].requiresShipping
-                    ? "Yes"
-                    : "No"}
-                </td>
-              </tr>
-              <tr className="font-bold bg-gray-300">
-                <td className="px-4 py-2 border-b border-gray-300">Brand</td>
-                <td className="px-4 py-2 border-b border-gray-300">TAX able</td>
-                <td className="px-4 py-2 border-b border-gray-300">Material</td>
-              </tr>
-              <tr>
-                <td className="px-4 py-2 border-b border-gray-300">
-                  {data?.brand.BrandsTitle}
-                </td>
-                <td className="px-4 py-2 border-b border-gray-300">
-                  {data?.variants.find((v) => v.id === selectedVariantId)
-                    ?.taxable || data?.variants[0].taxable
-                    ? "Yes"
-                    : "No"}
-                </td>
-                <td className="px-4 py-2 border-b border-gray-300">
-                  Custom Decorated with a premium
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
+      <ProductSpecs data={data!} selectedVariantId={selectedVariantId} />
     </div>
   );
 };
