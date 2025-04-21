@@ -16,6 +16,7 @@ type State = {
   fetchSession: () => Promise<void>;
   fetchUsers: () => Promise<void>;
   fetchUserById: () => Promise<void>;
+  setUser: (user: User | null) => void;
 };
 
 export const useUserStore = create<State>((set) => ({
@@ -24,6 +25,7 @@ export const useUserStore = create<State>((set) => ({
   user: null,
   loading: false,
   error: null,
+  setUser: (user) => set({ user }),
   setSession: (session: SessionUser) => {
     set({ session });
   },

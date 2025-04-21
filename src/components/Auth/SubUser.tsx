@@ -1,17 +1,17 @@
-import { SessionUser } from "@/app/types/session";
+import { User } from "@/app/types/dataType";
 import { Button, Divider } from "@mui/material";
 import { signOut } from "next-auth/react";
 import React from "react";
 
 interface SubUserProps {
-  userData: SessionUser;
+  userData: User;
 }
 
 const SubUser = ({ userData }: SubUserProps) => {
   return (
-    <div className="size-full space-y-2 font-oxygen">
+    <div className="space-y-2 size-full font-oxygen">
       <div className="flex flex-col gap-3">
-        <h1 className=" uppercase ">Welcome {userData?.name}</h1>
+        <h1 className="uppercase ">Welcome {userData?.name}</h1>
 
         <Button
           href={`/account`}

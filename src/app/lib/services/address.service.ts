@@ -37,7 +37,22 @@ export const addressService = {
       data: address,
     };
   },
-
+  getUserAddresses: async (userId: string) => {
+    return prisma.address.findMany({
+      where: { userId },
+      orderBy: { createdAt: "desc" },
+      select: {
+        id: true,
+        fullName: true,
+        phone: true,
+        city: true,
+        country: true,
+        street: true,
+        state: true,
+        postalCode: true,
+      },
+    });
+  },
   async getAllAddresses(query: ProductQuery) {
     const { where, orderBy, skip, take, include } = parseQuery(query);
     const addresses = await prisma.address.findMany({

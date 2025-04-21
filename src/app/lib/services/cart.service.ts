@@ -1,4 +1,4 @@
-import { PrismaClient } from "@prisma/client";
+import { CartItem, Prisma, PrismaClient } from "@prisma/client";
 import { createCartSchema, updateCartSchema } from "../validators/cart.schema";
 import { ProductQuery } from "@/app/types/query";
 import { parseQuery } from "../helpers/parseQuery";
@@ -58,8 +58,8 @@ export const cartService = {
       throw Error("User not found");
     }
 
-    const cart = await prisma.cart.findUnique({
-      where: { id },
+    const cart = await prisma.cart.findFirst({
+      where: { userId: id },
       include: {
         user: true,
         items: {
@@ -99,5 +99,106 @@ export const cartService = {
       message: `Deleted cart successfully`,
       data: cart,
     };
+  },
+
+  syncCartAfterLogin: async (userId: string, localCartItems: CartItem[]) => {
+    // 1. Lấy user + cartItems
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      include: {
+        cart: {
+          include: {
+            items: true,
+          },
+        },
+      },
+    });
+
+    if (!user) {
+      throw new Error("User not found");
+    }
+
+    const cartItemsInDB = user.cart?.items || [];
+
+    // 2. Nếu chưa có cart => tạo cart mới
+    let cartId = user.cart?.id;
+    if (!cartId) {
+      const newCart = await prisma.cart.create({
+        data: {
+          userId: userId,
+          currency: "USD",
+          totalPrice: 0,
+          totalDiscount: 0,
+          itemCount: 0,
+          checkoutAmount: 0,
+          requiresShipping: false,
+        },
+      });
+      cartId = newCart.id;
+    }
+
+    // 3. Gộp cart local + cart trên DB
+    const mergedCartItems = [...cartItemsInDB];
+
+    localCartItems.forEach((localItem) => {
+      const existingItem = mergedCartItems.find(
+        (item) => item.variantId === localItem.variantId
+      );
+      if (existingItem) {
+        // Nếu variant đã có trong DB → cộng dồn
+        existingItem.quantity += localItem.quantity;
+        existingItem.totalPrice += localItem.totalPrice;
+        existingItem.totalDiscount += localItem.totalDiscount;
+      } else {
+        // Nếu chưa có → thêm mới
+        mergedCartItems.push({
+          ...localItem,
+          cartId: cartId!,
+          id: "", // Prisma sẽ tự tạo ID
+          createdAt: new Date(),
+          customization: localItem.customization || ({} as Prisma.JsonValue),
+        });
+      }
+    });
+
+    // 4. Xóa hết cartItem cũ, tạo lại mới
+    await prisma.cartItem.deleteMany({ where: { cartId } });
+
+    await prisma.cartItem.createMany({
+      data: mergedCartItems.map((item) => ({
+        cartId: cartId!,
+        variantId: item.variantId,
+        quantity: item.quantity,
+        totalPrice: item.totalPrice,
+        totalDiscount: item.totalDiscount,
+        customization: item.customization ?? undefined,
+      })),
+    });
+
+    // 5. Cập nhật lại tổng cart
+    const totalPrice = mergedCartItems.reduce(
+      (sum, item) => sum + item.totalPrice,
+      0
+    );
+    const totalDiscount = mergedCartItems.reduce(
+      (sum, item) => sum + item.totalDiscount,
+      0
+    );
+    const itemCount = mergedCartItems.reduce(
+      (sum, item) => sum + item.quantity,
+      0
+    );
+    const checkoutAmount = totalPrice - totalDiscount;
+
+    await prisma.cart.update({
+      where: { id: cartId },
+      data: {
+        totalPrice,
+        totalDiscount,
+        itemCount,
+        checkoutAmount,
+        updatedAt: new Date(),
+      },
+    });
   },
 };

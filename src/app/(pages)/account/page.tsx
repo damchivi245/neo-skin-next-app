@@ -13,7 +13,6 @@ import OrderHistory from "@/components/Account/OrderHistory";
 const UserProfilePage = () => {
   const [viewAccountDetails, setViewAccountDetails] = useState(false);
   const { user, loading, fetchUserById } = useUserStore();
-
   useEffect(() => {
     fetchUserById();
   }, [fetchUserById]);

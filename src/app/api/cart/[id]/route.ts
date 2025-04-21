@@ -5,6 +5,16 @@ import { Params } from "@/app/types/query";
 import { NextRequest, NextResponse } from "next/server";
 import { withAuth } from "@/app/lib/middlewares/checkRole";
 
+// GET handler
+const getCartHandler = async (req: NextRequest, userId: string) => {
+  try {
+    const result = await cartService.getCartByUserId(userId);
+    return NextResponse.json(safeJson(result), { status: 200 });
+  } catch (error) {
+    return errorHandler(error, "Fail to get data");
+  }
+};
+
 // PUT handler
 const updateCartHandler = async (req: NextRequest, { params }: Params) => {
   try {
@@ -27,5 +37,6 @@ const deleteCartHandler = async (_: NextRequest, { params }: Params) => {
 };
 
 // Bọc middleware cho user
+export const GET = withAuth(getCartHandler, "user");
 export const PUT = withAuth(updateCartHandler, "user");
 export const DELETE = withAuth(deleteCartHandler, "user");

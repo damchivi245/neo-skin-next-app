@@ -5,7 +5,7 @@ import { Address } from "@/app/types/dataType";
 import { getSession } from "next-auth/react";
 
 interface AddressStore {
-  userAddresses: Address[];
+  addresses: Address[];
   loading: boolean;
   message: string | null;
   error: string | null;
@@ -16,7 +16,7 @@ interface AddressStore {
 }
 
 export const useAddressStore = create<AddressStore>((set) => ({
-  userAddresses: [],
+  addresses: [],
   message: null,
   loading: false,
   error: null,
@@ -26,8 +26,8 @@ export const useAddressStore = create<AddressStore>((set) => ({
     try {
       const session = await getSession();
       const axios = await getAuthAxios();
-      const res = await axios.get(`/address?userId=${session?.user?.id}`);
-      set({ userAddresses: res.data.data, message: res.data.message });
+      const res = await axios.get(`/address/${session?.user?.id}`);
+      set({ addresses: res.data, message: res.data.message });
     } catch (err: any) {
       set({ error: err?.response?.data?.message || "Lỗi khi tải địa chỉ" });
     } finally {
@@ -41,7 +41,7 @@ export const useAddressStore = create<AddressStore>((set) => ({
       const res = await axios.post("/address", newAddress);
 
       set((state) => ({
-        userAddresses: [...state.userAddresses, res.data.data],
+        addresses: [...state.addresses, res.data.data],
         message: res.data.message,
         error: null,
       }));
@@ -58,7 +58,7 @@ export const useAddressStore = create<AddressStore>((set) => ({
       const res = await axios.put(`/address/${addressId}`, updatedData);
 
       set((state) => ({
-        userAddresses: state.userAddresses.map((addr) =>
+        addresses: state.addresses.map((addr) =>
           addr.id === addressId ? res.data.data : addr
         ),
         message: res.data.message,
@@ -76,9 +76,7 @@ export const useAddressStore = create<AddressStore>((set) => ({
       const axios = await getAuthAxios();
       const res = await axios.delete(`/address/${addressId}`);
       set((state) => ({
-        userAddresses: state.userAddresses.filter(
-          (addr) => addr.id !== addressId
-        ),
+        addresses: state.addresses.filter((addr) => addr.id !== addressId),
         message: res.data.message,
         error: null,
       }));

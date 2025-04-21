@@ -1,37 +1,23 @@
-// hooks/useAutoSyncCart.ts
-import { useEffect } from "react";
-import { userService } from "@/app/lib/services/user.service";
-import { useUserStore } from "@/store/userStore";
+"use client";
 
-export const useAutoSyncCart = () => {
-  const { session, loading } = useUserStore();
+import useCartStore from "@/store/cartStore";
+import { useSession } from "next-auth/react";
+import { useEffect } from "react";
+
+export default function SyncCart() {
+  const { data: session, status } = useSession();
+  const syncCartAfterLogin = useCartStore((state) => state.syncCartAfterLogin);
+  const resetCartSync = useCartStore((state) => state.resetCartSync);
+  const isCartSynced = useCartStore((state) => state.isCartSynced);
 
   useEffect(() => {
-    if (loading) return; // Tránh chạy khi đang loading session
-
-    // Nếu người dùng chưa login (không có session)
-    if (!session) {
-      // Chắc chắn rằng cart đang được lưu trong localStorage
-      const localCartRaw = localStorage.getItem("cart-storage");
-      if (localCartRaw) {
-        const localCartItems = JSON.parse(localCartRaw);
-        // Bạn có thể làm gì đó ở đây để kiểm tra cart và hiển thị trên UI
-        console.log("Local cart items:", localCartItems);
-      }
+    if (session?.user?.id && !isCartSynced) {
+      syncCartAfterLogin(session.user.id);
     }
-
-    // Nếu người dùng đã login
-    if (session) {
-      const syncCart = async () => {
-        try {
-          // Gọi hàm syncCartAfterLogin để đồng bộ cart
-          await userService.syncCartAfterLogin(session.id);
-        } catch (error) {
-          console.error("Error syncing cart:", error);
-        }
-      };
-
-      syncCart(); // Đồng bộ cart từ localStorage vào DB
+    if (status === "unauthenticated") {
+      resetCartSync(); // logout -> reset lại flag
     }
-  }, [session, loading]); // Hook sẽ chạy lại khi session thay đổi
-};
+  }, [session, status, isCartSynced, syncCartAfterLogin, resetCartSync]);
+
+  return null;
+}

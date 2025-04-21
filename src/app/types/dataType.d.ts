@@ -118,7 +118,7 @@ export type User = {
   addresses: Address[];
   // role: Role;
   // posts: Post[];
-  carts: Cart;
+  cart: Cart;
   orders: Order[];
 };
 

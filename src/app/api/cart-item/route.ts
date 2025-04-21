@@ -20,7 +20,7 @@ const getCartItemsHandler = async (req: NextRequest) => {
 const createCartItemHandler = async (req: NextRequest) => {
   try {
     const body = await req.json();
-    const result = await cartItemService.createCartItem(body);
+    const result = await cartItemService.addToCartItem(body);
     return NextResponse.json(safeJson(result), { status: 200 });
   } catch (error) {
     return errorHandler(error, "Fail to create");

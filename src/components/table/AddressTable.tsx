@@ -29,7 +29,6 @@ export default function AddressList({
   loading,
 }: AddressProps) {
   const [open, setOpen] = useState(false);
-
   const handleDialogOpen = () => {
     setOpen(true);
   };
@@ -127,7 +126,7 @@ export default function AddressList({
                 color="error"
                 disabled={loading}
               >
-                {loading ? "Deleting..." : "Delete"}
+                Delete
               </Button>
             </div>
           </div>

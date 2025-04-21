@@ -7,10 +7,11 @@ import Link from "next/link";
 import SubCart from "../Cart/SubCart";
 import Login from "../Auth/Login";
 import { Button } from "@mui/material";
-import { useSessionContext } from "@/context/sessionContext";
 import SubUser from "../Auth/SubUser";
 import useCartStore from "@/store/cartStore";
 import { formatCurrency } from "@/hooks/formatCurrency";
+import { useUserStore } from "@/store/userStore";
+import { useEffect } from "react";
 
 export const userBtn: ButtonIconData = {
   btnColor: "inherit",
@@ -25,8 +26,21 @@ export const cartBtn: ButtonIconData = {
 };
 
 export default function Navbar() {
-  const { data: session } = useSessionContext();
-  const { cart } = useCartStore();
+  const { user, fetchUserById } = useUserStore();
+
+  const {
+    cart,
+    clearCart,
+    updateCartItem,
+    removeFromCart,
+    removeFromUserCart,
+  } = useCartStore(); // 📌 Local Cart
+
+  useEffect(() => {
+    fetchUserById();
+  }, [fetchUserById]);
+
+  const currentCart = user?.cart || cart;
 
   return (
     <>
@@ -42,11 +56,7 @@ export default function Navbar() {
               anchor="right"
             >
               <div className=" w-[80vw] md:w-[35vw] p-2">
-                {session?.user ? (
-                  <SubUser userData={session?.user} />
-                ) : (
-                  <Login />
-                )}
+                {user ? <SubUser userData={user} /> : <Login />}
               </div>
             </SwipeableTemporaryDrawer>
 
@@ -55,16 +65,36 @@ export default function Navbar() {
               trigger={
                 <CustomIconButton
                   button={cartBtn}
-                  badgeContent={cart?.itemCount}
+                  badgeContent={currentCart?.itemCount}
                 />
               }
               anchor="right"
-              badge={cart?.itemCount}
+              badge={currentCart?.itemCount}
             >
               <div className="w-[100vw] relative md:w-[40vw] h-full flex flex-col">
                 {/* Scrollable content */}
                 <div className="flex-1 px-2 overflow-y-auto">
-                  <SubCart />
+                  <SubCart
+                    userData={user}
+                    cartData={
+                      currentCart || {
+                        id: "",
+                        currency: "USD",
+                        totalDiscount: 0,
+                        checkoutAmount: 0,
+                        requiresShipping: false,
+                        itemCount: 0,
+                        totalPrice: 0,
+                        items: [],
+                      }
+                    }
+                    cartActions={{
+                      clearCart,
+                      removeFromCart,
+                      removeFromUserCart,
+                      updateCartItem,
+                    }}
+                  />
                 </div>
 
                 {/* Fixed bottom */}
@@ -72,7 +102,7 @@ export default function Navbar() {
                   <div className="flex items-center justify-between gap-2">
                     <h6 className="font-bold font-sm">Total</h6>
                     <p className=" font-oxygen">
-                      {formatCurrency(cart?.totalPrice ?? 0)}
+                      {formatCurrency(currentCart?.totalPrice || 0)}
                     </p>
                   </div>
                   <div className="flex flex-col w-full gap-2 ">

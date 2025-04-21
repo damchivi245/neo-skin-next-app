@@ -5,6 +5,18 @@ import { Params } from "@/app/types/query";
 import { NextRequest, NextResponse } from "next/server";
 import { withAuth } from "@/app/lib/middlewares/checkRole";
 
+// 📌 GET: /api/address/[id]
+const getUserAddressesHandler = async (req: NextRequest, userId: string) => {
+  try {
+    const result = await addressService.getUserAddresses(userId);
+    return NextResponse.json(safeJson(result), { status: 200 });
+  } catch (error) {
+    return errorHandler(error, "Fail to fetch addresses");
+  }
+};
+
+export const GET = withAuth(getUserAddressesHandler, "user");
+
 // 📌 PUT: /api/address/[id]
 const updateAddressHandler = async (
   req: NextRequest,

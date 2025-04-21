@@ -1,12 +1,13 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Box, Typography, CircularProgress } from "@mui/material";
 import { Product } from "@/app/types/dataType";
 import useCartStore from "@/store/cartStore";
 import { toast } from "sonner";
 import dynamic from "next/dynamic";
 import { ProductCard } from "./product-card";
+import { useUserStore } from "@/store/userStore";
 
 const ProductPreviewDialog = dynamic(() => import("./product-preview-dialog"), {
   ssr: false,
@@ -23,22 +24,28 @@ const ProductsList: React.FC<ProductListProps> = ({
   totalCount,
   isLoading,
 }) => {
+  const { user, fetchUserById } = useUserStore();
+  useEffect(() => {
+    fetchUserById();
+  }, [fetchUserById]);
+
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const addToCart = useCartStore((state) => state.addToCart);
+  const addToUserCart = useCartStore((state) => state.addToUserCart);
 
   const handleOpenDialog = (product: Product) => setSelectedProduct(product);
   const handleCloseDialog = () => setSelectedProduct(null);
 
-  const handleAddToCart = (variantId: string, quantity: number) => {
+  const handleAddToCart = async (variantId: string, quantity: number) => {
     const variant = selectedProduct?.variants.find((v) => v.id === variantId);
     if (!variant) {
       toast.warning("Vui lòng chọn sản phẩm hợp lệ.");
       return;
     }
 
-    addToCart({
+    const cartItem = {
       id: crypto.randomUUID(),
-      cartId: "local",
+      cartId: user?.cart.id || "local",
       variantId,
       variant: { ...variant, product: selectedProduct! },
       quantity,
@@ -46,8 +53,14 @@ const ProductsList: React.FC<ProductListProps> = ({
       totalDiscount: variant.discountedPrice,
       imageUrl: variant.imageUrl || "",
       customization: {},
-    });
+    };
 
+    if (user?.cart.id) {
+      await addToUserCart(cartItem); // call backend API to add to DB
+      await fetchUserById();
+    } else {
+      addToCart(cartItem); // lưu local
+    }
     handleCloseDialog();
   };
 

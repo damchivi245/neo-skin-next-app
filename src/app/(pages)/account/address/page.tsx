@@ -13,7 +13,6 @@ import PromoBanner from "@/components/Hero/PromoBanner";
 import AddressTable from "@/components/table/AddressTable";
 import { withAuth } from "@/hoc/withAuth";
 import { useAddressStore } from "@/store/addressStore";
-import { useUserStore } from "@/store/userStore";
 import { Address } from "@/app/types/dataType";
 
 const AddressForm = dynamic(() => import("@/components/form/AddressForm"), {
@@ -22,32 +21,37 @@ const AddressForm = dynamic(() => import("@/components/form/AddressForm"), {
 });
 
 const AddressPage = () => {
-  const { addAddress, updateAddress, removeAddress } = useAddressStore();
-  const { user, fetchUserById } = useUserStore();
+  const {
+    addresses,
+    fetchUserAddresses,
+    addAddress,
+    updateAddress,
+    removeAddress,
+  } = useAddressStore();
 
   const [openAddAddress, setOpenAddAddress] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  const userAddresses = user?.addresses || [];
-
   useEffect(() => {
-    fetchUserById();
-  }, [fetchUserById]);
+    fetchUserAddresses();
+  }, [fetchUserAddresses]);
+  const userAddresses = addresses || [];
 
   const handleAddAddress = async (data: Address) => {
     try {
       setLoading(true);
       await addAddress(data);
-      await fetchUserById();
-      setOpenAddAddress(false);
       const message = useAddressStore.getState().message;
       toast.success(message);
+      setOpenAddAddress(false);
+      await fetchUserAddresses();
     } catch (error: any) {
       toast.error(error.message || "Thêm địa chỉ thất bại");
     } finally {
       setLoading(false);
     }
   };
+
   const handleUpdateAddress = async (
     addressId: string,
     updatedData: Address
@@ -55,10 +59,11 @@ const AddressPage = () => {
     try {
       setLoading(true);
       await updateAddress(addressId, updatedData);
-      await fetchUserById();
       setOpenAddAddress(false);
       const message = useAddressStore.getState().message;
       toast.success(message);
+
+      await fetchUserAddresses();
     } catch (error: any) {
       toast.error(error.message || "Thêm địa chỉ thất bại");
     } finally {
@@ -70,10 +75,9 @@ const AddressPage = () => {
     try {
       setLoading(true);
       await removeAddress(addressId);
-      await fetchUserById();
       const message = useAddressStore.getState().message;
-
       toast.success(message);
+      await fetchUserAddresses();
     } catch (error: any) {
       toast.error(error.message || "Xóa địa chỉ thất bại");
     } finally {

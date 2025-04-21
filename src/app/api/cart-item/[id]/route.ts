@@ -9,20 +9,29 @@ import { NextRequest, NextResponse } from "next/server";
 const updateCartItemHandler = async (req: NextRequest, { params }: Params) => {
   try {
     const body = await req.json();
-    const result = await cartItemService.updateCartItem(params.id, body);
+    const { quantity } = body;
+
+    if (typeof quantity !== "number" || quantity <= 0) {
+      throw new Error("Invalid quantity");
+    }
+
+    const result = await cartItemService.updateCartItemQuantity(
+      params.id,
+      quantity
+    );
     return NextResponse.json(safeJson(result), { status: 200 });
   } catch (error) {
-    return errorHandler(error, "Fail to update data");
+    return errorHandler(error, "Fail to update cart item");
   }
 };
 
 // 📌 DELETE: /api/cart-item/[id]
 const deleteCartItemHandler = async (_: NextRequest, { params }: Params) => {
   try {
-    const result = await cartItemService.deleteCartItem(params.id);
+    const result = await cartItemService.removeCartItem(params.id);
     return NextResponse.json(safeJson(result), { status: 200 });
   } catch (error) {
-    return errorHandler(error, "Fail to delete data");
+    return errorHandler(error, "Fail to delete cart item");
   }
 };
 

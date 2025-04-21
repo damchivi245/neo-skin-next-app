@@ -1,8 +1,9 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { Variant } from "@/app/types/dataType";
+import { Cart, CartItem, Variant } from "@/app/types/dataType";
 import { toast } from "sonner";
+import { getAuthAxios } from "@/lib/axiosAuth";
 
 export type LocalCart = {
   id: string;
@@ -30,13 +31,27 @@ type LocalCartItem = {
 
 interface CartStore {
   cart: LocalCart | null;
+  userCart: Cart | null;
   loading: boolean;
+  error: boolean | null;
+  isCartSynced: boolean;
+
   addToCart: (item: LocalCartItem) => void;
   removeFromCart: (itemId: string) => void;
+  updateCartItem: (itemId: string, quantity: number) => void;
   clearCart: () => void;
 
-  updateCartItem: (itemId: string, quantity: number) => void;
-  fetchCart: () => void; // fetchCart phải được khai báo và gọi để khởi tạo giỏ hàng
+  syncCartAfterLogin: (userId: string) => Promise<void>;
+
+  addToUserCart: (item: CartItem) => Promise<void>;
+  removeFromUserCart: (itemId: string) => Promise<void>;
+  updateUserCartItem: (itemId: string, quantity: number) => Promise<void>;
+  clearUserCart: () => Promise<void>;
+
+  fetchCart: () => void;
+  fetchUserCart: (id: string) => void;
+
+  resetCartSync: () => void;
 }
 
 const defaultCart: LocalCart = {
@@ -52,9 +67,25 @@ const defaultCart: LocalCart = {
 
 const useCartStore = create<CartStore>()(
   persist(
-    (set) => ({
-      cart: null, // Khởi tạo cart là null
+    (set, get) => ({
+      cart: null,
+      userCart: null,
       loading: false,
+      error: null,
+      isCartSynced: false,
+
+      fetchUserCart: async (id: string) => {
+        set({ loading: true, error: null });
+        try {
+          const axios = await getAuthAxios();
+          const res = await axios.get(`/cart/${id}`);
+          set({ userCart: res.data.data });
+        } catch (err: any) {
+          set({ error: err?.response?.data?.message || "Lỗi khi tải địa chỉ" });
+        } finally {
+          set({ loading: false });
+        }
+      },
 
       fetchCart: () => {
         if (typeof window !== "undefined") {
@@ -69,7 +100,7 @@ const useCartStore = create<CartStore>()(
 
       addToCart: (item) =>
         set((state) => {
-          const cart = state.cart || defaultCart; // Đảm bảo giỏ hàng không null
+          const cart = state.cart || defaultCart;
 
           const existingItem = cart.items.find(
             (cartItem) => cartItem.variantId === item.variantId
@@ -108,7 +139,7 @@ const useCartStore = create<CartStore>()(
           };
 
           toast.success("Added to cart!");
-          return { cart: updatedCart };
+          return { cart: updatedCart, isCartSynced: false };
         }),
 
       removeFromCart: (itemId) =>
@@ -132,7 +163,7 @@ const useCartStore = create<CartStore>()(
             ),
           };
 
-          return { cart: updatedCart };
+          return { cart: updatedCart, isCartSynced: false };
         }),
 
       clearCart: () =>
@@ -151,7 +182,7 @@ const useCartStore = create<CartStore>()(
 
       updateCartItem: (itemId, quantity) =>
         set((state) => {
-          const cart = state.cart || defaultCart; // Đảm bảo giỏ hàng không null
+          const cart = state.cart || defaultCart;
 
           const updatedItems = cart.items.map((item) =>
             item.id === itemId
@@ -178,13 +209,89 @@ const useCartStore = create<CartStore>()(
             ),
           };
 
-          return { cart: updatedCart };
+          return { cart: updatedCart, isCartSynced: false };
         }),
+
+      syncCartAfterLogin: async (userId) => {
+        if (get().isCartSynced) {
+          return;
+        }
+
+        try {
+          const cart = get().cart;
+          if (!cart) return;
+
+          const localCartItems = cart.items.map((item) => ({
+            variantId: item.variantId,
+            quantity: item.quantity,
+            totalPrice: item.totalPrice,
+            totalDiscount: item.totalDiscount,
+            customization: item.customization ?? {},
+          }));
+
+          const axios = await getAuthAxios();
+          const res = await axios.post("/cart/sync", {
+            userId,
+            localCartItems,
+          });
+
+          if (res.status !== 200) {
+            throw new Error("Sync cart failed");
+          }
+          set({ isCartSynced: true });
+          set({ cart: defaultCart });
+        } catch (error) {
+          console.error(error);
+        }
+      },
+      resetCartSync: () => set({ isCartSynced: false }),
+
+      addToUserCart: async (item) => {
+        try {
+          const axios = await getAuthAxios();
+          await axios.post("/cart-item", item);
+          toast.success("Added to cart!");
+        } catch (error) {
+          console.error(error);
+          toast.error("Failed to add to cart.");
+        }
+      },
+
+      removeFromUserCart: async (itemId: string) => {
+        try {
+          const axios = await getAuthAxios();
+          await axios.delete(`/cart-item/${itemId}`);
+          toast.success("Removed from cart!");
+        } catch (error) {
+          console.error(error);
+          toast.error("Failed to remove item.");
+        }
+      },
+
+      updateUserCartItem: async (itemId: string, quantity: number) => {
+        try {
+          const axios = await getAuthAxios();
+          await axios.put("/cart/update", { itemId, quantity });
+          toast.success("Cart updated!");
+        } catch (error) {
+          console.error(error);
+          toast.error("Failed to update cart.");
+        }
+      },
+
+      clearUserCart: async () => {
+        try {
+          const axios = await getAuthAxios();
+          await axios.delete("/cart/clear");
+          toast.success("Cart cleared!");
+        } catch (error) {
+          console.error(error);
+          toast.error("Failed to clear cart.");
+        }
+      },
     }),
-    {
-      name: "cart-storage", // tên key lưu ở localStorage
-      partialize: (state) => ({ cart: state.cart }), // chỉ lưu cart, không lưu function
-    }
+
+    { name: "cart-storage" }
   )
 );
 

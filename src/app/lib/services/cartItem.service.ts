@@ -1,37 +1,86 @@
 import { PrismaClient } from "@prisma/client";
-import {
-  createCartItemSchema,
-  updateCartItemSchema,
-} from "../validators/cartItem.schema";
+import { createCartItemSchema } from "../validators/cartItem.schema";
 import { parseQuery } from "../helpers/parseQuery";
 import { ProductQuery } from "@/app/types/query";
 
 const prisma = new PrismaClient();
 
 export const cartItemService = {
-  async createCartItem(rawData: unknown) {
+  async addToCartItem(rawData: unknown) {
     const data = createCartItemSchema.parse(rawData);
 
-    const totalPrice = data.totalPrice * data.quantity;
-    const totalDiscount = (data.totalDiscount ?? 0) * data.quantity;
+    const cart = await prisma.cart.findUnique({
+      where: { id: data.cartId },
+      include: { items: true },
+    });
+    if (!cart) throw new Error("Cart not found");
 
-    const item = await prisma.cartItem.create({
+    const variant = await prisma.variant.findUnique({
+      where: { id: data.variantId },
+    });
+    if (!variant) throw new Error("Variant not found");
+
+    const existingItem = cart.items.find(
+      (item) => item.variantId === data.variantId
+    );
+
+    let item;
+
+    if (existingItem) {
+      // Update item đã có
+      item = await prisma.cartItem.update({
+        where: { id: existingItem.id },
+        data: {
+          quantity: existingItem.quantity + data.quantity,
+          totalPrice: existingItem.totalPrice + data.totalPrice * data.quantity,
+          totalDiscount:
+            existingItem.totalDiscount +
+            (data.totalDiscount ?? 0) * data.quantity,
+          customization: data.customization, // optional: update nếu cần
+        },
+      });
+    } else {
+      // Create mới nếu chưa có
+      item = await prisma.cartItem.create({
+        data: {
+          cartId: data.cartId,
+          variantId: data.variantId,
+          quantity: data.quantity,
+          totalPrice: data.totalPrice * data.quantity,
+          totalDiscount: (data.totalDiscount ?? 0) * data.quantity,
+          customization: data.customization,
+        },
+      });
+    }
+
+    // Sau khi add xong thì update tổng lại
+    const allItems = await prisma.cartItem.findMany({
+      where: { cartId: data.cartId },
+    });
+
+    const newItemCount = allItems.reduce((sum, i) => sum + i.quantity, 0);
+    const newTotalPrice = allItems.reduce((sum, i) => sum + i.totalPrice, 0);
+    const newTotalDiscount = allItems.reduce(
+      (sum, i) => sum + i.totalDiscount,
+      0
+    );
+    const newCheckoutAmount = newTotalPrice - newTotalDiscount;
+
+    await prisma.cart.update({
+      where: { id: cart.id },
       data: {
-        cartId: data.cartId,
-        variantId: data.variantId,
-        quantity: data.quantity,
-        totalPrice,
-        totalDiscount,
-        customization: data.customization,
+        itemCount: newItemCount,
+        totalPrice: newTotalPrice,
+        totalDiscount: newTotalDiscount,
+        checkoutAmount: newCheckoutAmount,
       },
     });
 
     return {
-      message: "Create cart item successfully",
+      message: "Add to cart successfully",
       data: item,
     };
   },
-
   async getAllCartItems(query: ProductQuery) {
     const { where, orderBy, skip, take, include } = parseQuery(query);
     const items = await prisma.cartItem.findMany({
@@ -70,28 +119,96 @@ export const cartItemService = {
     };
   },
 
-  async updateCartItem(id: string, rawData: unknown) {
-    const data = updateCartItemSchema.partial().parse(rawData);
-
-    const item = await prisma.cartItem.update({
+  async removeCartItem(id: string) {
+    const item = await prisma.cartItem.findUnique({
       where: { id },
-      data,
+    });
+    if (!item) throw new Error("Cart item not found");
+
+    await prisma.cartItem.delete({
+      where: { id },
     });
 
-    return {
-      message: "Updated cart item successfully",
-      data: item,
-    };
+    // ✅ Sau khi xóa, cập nhật lại Cart tổng
+    const cart = await prisma.cart.findUnique({
+      where: { id: item.cartId },
+      include: { items: true },
+    });
+    if (cart) {
+      const allItems = cart.items.filter((i) => i.id !== id);
+
+      const newItemCount = allItems.reduce((sum, i) => sum + i.quantity, 0);
+      const newTotalPrice = allItems.reduce((sum, i) => sum + i.totalPrice, 0);
+      const newTotalDiscount = allItems.reduce(
+        (sum, i) => sum + i.totalDiscount,
+        0
+      );
+      const newCheckoutAmount = newTotalPrice - newTotalDiscount;
+
+      await prisma.cart.update({
+        where: { id: cart.id },
+        data: {
+          itemCount: newItemCount,
+          totalPrice: newTotalPrice,
+          totalDiscount: newTotalDiscount,
+          checkoutAmount: newCheckoutAmount,
+        },
+      });
+    }
+
+    return { message: "Removed cart item successfully" };
   },
 
-  async deleteCartItem(id: string) {
-    const item = await prisma.cartItem.delete({
+  async updateCartItemQuantity(id: string, quantity: number) {
+    const item = await prisma.cartItem.findUnique({
       where: { id },
+      include: { variant: true },
+    });
+    if (!item) throw new Error("Cart item not found");
+    if (!item.variant) throw new Error("Variant not found");
+
+    const pricePerUnit = item.variant.discountedPrice ?? item.variant.price;
+    const totalPrice = pricePerUnit * quantity;
+    const totalDiscount = (item.variant.discountedPrice ?? 0) * quantity;
+
+    await prisma.cartItem.update({
+      where: { id },
+      data: {
+        quantity,
+        totalPrice,
+        totalDiscount,
+      },
     });
 
-    return {
-      message: "Deleted cart item successfully",
-      data: item,
-    };
+    // ✅ Sau khi update quantity, cập nhật lại Cart tổng
+    const cart = await prisma.cart.findUnique({
+      where: { id: item.cartId },
+      include: { items: true },
+    });
+    if (cart) {
+      const allItems = cart.items.map((i) =>
+        i.id === id ? { ...i, quantity, totalPrice, totalDiscount } : i
+      );
+
+      const newItemCount = allItems.reduce((sum, i) => sum + i.quantity, 0);
+      const newTotalPrice = allItems.reduce((sum, i) => sum + i.totalPrice, 0);
+      const newTotalDiscount = allItems.reduce(
+        (sum, i) => sum + i.totalDiscount,
+        0
+      );
+      const newCheckoutAmount = newTotalPrice - newTotalDiscount;
+
+      await prisma.cart.update({
+        where: { id: cart.id },
+        data: {
+          itemCount: newItemCount,
+          totalPrice: newTotalPrice,
+          totalDiscount: newTotalDiscount,
+          checkoutAmount: newCheckoutAmount,
+        },
+      });
+    }
+
+    return { message: "Updated cart item quantity successfully" };
   },
 };
