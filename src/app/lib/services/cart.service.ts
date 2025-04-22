@@ -51,31 +51,31 @@ export const cartService = {
   },
 
   async getCartByUserId(id: string) {
-    const user = await prisma.user.findUnique({
-      where: { id },
-    });
-    if (!user) {
-      throw Error("User not found");
-    }
-
     const cart = await prisma.cart.findFirst({
       where: { userId: id },
       include: {
         user: true,
         items: {
           include: {
-            variant: true,
+            variant: {
+              include: {
+                product: true,
+              },
+            },
           },
         },
       },
     });
 
+    if (!cart) {
+      throw new Error("Cart not found for this user");
+    }
+
     return {
-      message: `Get cart successfully`,
+      message: "Get cart successfully",
       data: cart,
     };
   },
-
   async updateCart(id: string, rawData: unknown) {
     const data = updateCartSchema.partial().parse(rawData);
 

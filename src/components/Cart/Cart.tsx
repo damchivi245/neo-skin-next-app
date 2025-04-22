@@ -8,6 +8,7 @@ import QuantInput from "../ui/input-quant";
 import { Button } from "@mui/material";
 import useCartStore from "@/store/cartStore";
 import { formatCurrency } from "@/hooks/formatCurrency";
+import { useUserStore } from "@/store/userStore";
 
 const columns: GridColDef[] = [
   {
@@ -78,11 +79,13 @@ const paginationModel = { page: 0, pageSize: 5 };
 
 const Cart = () => {
   const { cart } = useCartStore();
-  console.log("cart", cart);
-  // Memo hóa data rows
+  const { user } = useUserStore();
+
+  const currentCart = user?.cart || cart;
+  console.log("currentCart", currentCart);
   const rows = useMemo(() => {
     return (
-      cart?.items?.map((item) => ({
+      currentCart?.items?.map((item) => ({
         id: item.id,
         product: item.variant.product.productTitle,
         variant: item.variant.VariantTitle,
@@ -92,7 +95,7 @@ const Cart = () => {
         total: item.totalPrice,
       })) || []
     );
-  }, [cart]);
+  }, [currentCart]);
 
   return (
     <div className="w-full space-y-4">
@@ -125,13 +128,15 @@ const Cart = () => {
         <div className="w-full bg-white md:w-1/2">
           <div className="flex flex-col items-start w-full gap-4 p-2">
             <h5 className="text-lg font-semibold text-gray-800">
-              Cart Total <span>({cart?.itemCount})</span>
+              Cart Total <span>({currentCart?.itemCount})</span>
             </h5>
             <div className="w-full border-t border-gray-200" />
             <div className="w-full space-y-2">
               <h6 className="text-sm text-gray-600">SUBTOTAL</h6>
               <p className="text-2xl font-bold text-gray-900 font-oxygen">
-                {formatCurrency(cart?.checkoutAmount ?? 0)}
+                {formatCurrency(
+                  currentCart?.totalPrice || currentCart?.totalDiscount || 0
+                )}
               </p>
               <p className="text-xs text-gray-500 font-oxygen">
                 Shipping calculated at checkout

@@ -26,9 +26,11 @@ const ProductsList: React.FC<ProductListProps> = ({
 }) => {
   const { user, fetchUserById } = useUserStore();
   useEffect(() => {
-    fetchUserById();
-  }, [fetchUserById]);
-
+    if (!user) {
+      fetchUserById();
+    }
+    // chỉ chạy lần đầu thôi
+  }, []);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const addToCart = useCartStore((state) => state.addToCart);
   const addToUserCart = useCartStore((state) => state.addToUserCart);

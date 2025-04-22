@@ -10,13 +10,14 @@ import { userBtn } from "./navbar";
 import { useEffect } from "react";
 
 export default function UserDrawer() {
-  const { user, fetchUserById, loading } = useUserStore();
+  const { user, fetchUserById } = useUserStore();
 
   useEffect(() => {
-    if (!user && !loading) {
+    if (!user) {
       fetchUserById();
     }
-  }, [user, fetchUserById, loading]);
+    // chỉ chạy lần đầu thôi
+  }, []);
   return (
     <SwipeableTemporaryDrawer
       title="My Account"

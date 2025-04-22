@@ -66,6 +66,7 @@ export const userService = {
                       select: {
                         id: true,
                         productTitle: true,
+                        handle: true,
                         imageUrl: true,
                       },
                     },

@@ -32,11 +32,12 @@ const ProductDetail: React.FC<ProductProps> = ({ data }) => {
   const addToCart = useCartStore((state) => state.addToCart);
   const addToUserCart = useCartStore((state) => state.addToUserCart);
 
-  useEffect(() => {
-    if (user?.id) {
-      fetchUserById();
-    }
-  }, [user?.id, fetchUserById]);
+useEffect(() => {
+  if (!user) {
+    fetchUserById();
+  }
+  // chỉ chạy lần đầu thôi
+}, []);
 
   const selectedVariant = data?.variants.find(
     (v) => v.id === selectedVariantId
