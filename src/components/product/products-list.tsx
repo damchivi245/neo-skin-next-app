@@ -1,16 +1,18 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Box, Typography, CircularProgress } from "@mui/material";
+import { Box, Typography } from "@mui/material";
 import { Product } from "@/app/types/dataType";
 import useCartStore from "@/store/cartStore";
 import { toast } from "sonner";
 import dynamic from "next/dynamic";
 import { ProductCard } from "./product-card";
 import { useUserStore } from "@/store/userStore";
+import Skeleton from "@mui/material/Skeleton";
 
 const ProductPreviewDialog = dynamic(() => import("./product-preview-dialog"), {
   ssr: false,
+  loading: () => <div>Loading...</div>,
 });
 
 type ProductListProps = {
@@ -25,15 +27,16 @@ const ProductsList: React.FC<ProductListProps> = ({
   isLoading,
 }) => {
   const { user, fetchUserById } = useUserStore();
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+
+  const addToCart = useCartStore((state) => state.addToCart);
+  const addToUserCart = useCartStore((state) => state.addToUserCart);
+
   useEffect(() => {
     if (!user) {
       fetchUserById();
     }
-    // chỉ chạy lần đầu thôi
-  }, []);
-  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
-  const addToCart = useCartStore((state) => state.addToCart);
-  const addToUserCart = useCartStore((state) => state.addToUserCart);
+  }, [user, fetchUserById]);
 
   const handleOpenDialog = (product: Product) => setSelectedProduct(product);
   const handleCloseDialog = () => setSelectedProduct(null);
@@ -58,18 +61,28 @@ const ProductsList: React.FC<ProductListProps> = ({
     };
 
     if (user?.cart.id) {
-      await addToUserCart(cartItem); // call backend API to add to DB
+      await addToUserCart(cartItem);
       await fetchUserById();
     } else {
-      addToCart(cartItem); // lưu local
+      addToCart(cartItem);
     }
+
     handleCloseDialog();
   };
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center size-full">
-        <CircularProgress size="6rem" />
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3">
+        {Array.from({ length: 9 }).map((_, index) => (
+          <Skeleton
+            key={index}
+            variant="rectangular"
+            width="100%"
+            height={300}
+            animation="wave"
+            className="rounded-xl"
+          />
+        ))}
       </div>
     );
   }
@@ -89,12 +102,14 @@ const ProductsList: React.FC<ProductListProps> = ({
       flexDirection="column"
       gap={1}
     >
-      <Typography variant="subtitle2" className="text-xs font-semibold">
-        Showing {totalCount} products
-      </Typography>
+      {!isLoading && (
+        <Typography variant="subtitle2" className="text-xs font-semibold">
+          Showing {totalCount} products
+        </Typography>
+      )}
 
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3">
-        {products.map((product) => (
+        {(products || []).map((product) => (
           <ProductCard
             key={product.id}
             product={product}

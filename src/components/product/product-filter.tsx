@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useState } from "react";
 import { debounce } from "lodash";
 import {
@@ -12,10 +10,9 @@ import {
   Checkbox,
   Divider,
 } from "@mui/material";
-import { useProductStore } from "@/store/productStore";
+import { useBrandsQuery, useProductTypesQuery } from "@/hooks/useProductsQuery";
 import CategoryContext from "./category-context";
 
-// ...
 interface FilterProps {
   handleFilter: (selectedFilters: {
     productTypeId: string[];
@@ -24,18 +21,14 @@ interface FilterProps {
 }
 
 const ProductFilter = ({ handleFilter }: FilterProps) => {
-  const { productsType, fetchProductsTypes, brand, fetchBrands, loading } =
-    useProductStore();
+  const { data: productTypes, isLoading: loadingProductTypes } =
+    useProductTypesQuery();
+  const { data: brands, isLoading: loadingBrands } = useBrandsQuery();
 
   const [selectedProductTypes, setSelectedProductTypes] = useState<string[]>(
     []
   );
   const [selectedBrands, setSelectedBrands] = useState<string[]>([]);
-
-  useEffect(() => {
-    fetchProductsTypes();
-    fetchBrands();
-  }, [fetchProductsTypes, fetchBrands]);
 
   const handleChange = (
     id: string,
@@ -53,7 +46,6 @@ const ProductFilter = ({ handleFilter }: FilterProps) => {
     handleFilter({ productTypeId: [], brandId: [] });
   };
 
-  // debounce apply filter mỗi khi selected thay đổi
   useEffect(() => {
     const debounced = debounce(() => {
       handleFilter({
@@ -63,19 +55,12 @@ const ProductFilter = ({ handleFilter }: FilterProps) => {
     }, 300);
 
     debounced();
-
-    return () => {
-      debounced.cancel();
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedProductTypes, selectedBrands]);
+    return () => debounced.cancel();
+  }, [selectedProductTypes, selectedBrands, handleFilter]);
 
   return (
     <Box className="space-y-4 text-gray-800 font-oxygen">
-      {/* Category Context */}
       <CategoryContext />
-
-      {/* Filter Panel */}
       <Box
         className="p-6 bg-zinc-200"
         sx={{ display: "flex", flexDirection: "column", height: "80vh" }}
@@ -87,11 +72,11 @@ const ProductFilter = ({ handleFilter }: FilterProps) => {
               Product Types
             </Typography>
             <FormGroup>
-              {loading
+              {loadingProductTypes
                 ? Array.from({ length: 4 }).map((_, idx) => (
                     <Skeleton key={idx} height={32} width="80%" />
                   ))
-                : productsType.map((type) => (
+                : productTypes?.data.map((type) => (
                     <FormControlLabel
                       key={type.id}
                       control={
@@ -125,7 +110,7 @@ const ProductFilter = ({ handleFilter }: FilterProps) => {
               Brands
             </Typography>
             <FormGroup>
-              {loading
+              {loadingBrands
                 ? Array.from({ length: 4 }).map((_, idx) => (
                     <Skeleton
                       key={idx}
@@ -134,7 +119,7 @@ const ProductFilter = ({ handleFilter }: FilterProps) => {
                       sx={{ mb: 1 }}
                     />
                   ))
-                : brand.map((brandItem) => (
+                : brands?.data.map((brandItem) => (
                     <FormControlLabel
                       key={brandItem.id}
                       control={
@@ -161,12 +146,11 @@ const ProductFilter = ({ handleFilter }: FilterProps) => {
           </FormControl>
         </Box>
 
-        {/* Action buttons */}
         <Box mt={3} display="flex" flexDirection="column" gap={1}>
           <button
             className="text-sm cursor-pointer hover:underline"
             onClick={clearFilters}
-            disabled={loading}
+            disabled={loadingProductTypes || loadingBrands}
           >
             Clear All
           </button>

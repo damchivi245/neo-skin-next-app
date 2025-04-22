@@ -1,26 +1,26 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import { useProductStore } from "@/store/productStore";
+import { useProductsQuery } from "@/hooks/useProductsQuery";
 import { Skeleton } from "@mui/material";
-import React, { Suspense, lazy, useEffect } from "react";
+import React, { Suspense, lazy } from "react";
+import Pagination from "@mui/material/Pagination";
 
 const ProductFilter = lazy(() => import("@/components/product/product-filter"));
 const ProductsList = lazy(() => import("@/components/product/products-list"));
-const Pagination = lazy(() => import("@mui/material/Pagination"));
 
 const ProductsPage = () => {
-  const {
-    products,
-    loading,
-    totalPages,
-    currentPage,
-    totalCount,
-    error,
-    filter,
-    setFilter,
-    fetchProducts,
-    setCurrentPage,
-  } = useProductStore();
+  const { filter, currentPage, setFilter, setCurrentPage } = useProductStore();
+
+  const { data, isLoading, isError, error } = useProductsQuery({
+    filter: filter || {},
+    page: currentPage,
+  });
+
+  const products = data?.data || [];
+  const totalPages = data ? Math.ceil(data.total / 9) : 0;
+  const totalCount = data?.total || 0;
 
   const handleFilterChange = (selectedFilters: {
     productTypeId: string[];
@@ -30,20 +30,19 @@ const ProductsPage = () => {
       productTypeId: selectedFilters.productTypeId.join(","),
       brandId: selectedFilters.brandId.join(","),
     };
-    setFilter(formattedFilter);
-    setCurrentPage(1); // reset page về 1
-    fetchProducts(formattedFilter, 1);
+    const isFilterChanged =
+      filter?.productTypeId !== formattedFilter.productTypeId ||
+      filter?.brandId !== formattedFilter.brandId;
+
+    if (isFilterChanged) {
+      setFilter(formattedFilter);
+      setCurrentPage(1); // Chỉ reset page nếu lọc mới
+    }
   };
 
   const handlePageChange = (page: number) => {
     setCurrentPage(page);
-    fetchProducts(filter, page);
   };
-
-  useEffect(() => {
-    fetchProducts(filter);
-  }, [fetchProducts, filter]);
-
   return (
     <div className="pt-4 bg-white size-full">
       <div className="container w-full mx-auto space-y-4">
@@ -66,12 +65,12 @@ const ProductsPage = () => {
                 <Skeleton variant="rectangular" width="100%" height="100%" />
               }
             >
-              {error ? (
-                <>{error}</>
+              {isError ? (
+                <>{(error as any)?.message || "Lỗi tải sản phẩm"}</>
               ) : (
                 <ProductsList
-                  totalCount={totalCount ?? 0}
-                  isLoading={loading}
+                  totalCount={totalCount}
+                  isLoading={isLoading}
                   products={products}
                 />
               )}
@@ -81,7 +80,7 @@ const ProductsPage = () => {
 
         {/* Pagination */}
         <Suspense fallback={<Skeleton variant="text" width="50%" />}>
-          {totalPages && totalPages > 1 && (
+          {totalPages >= 1 && (
             <div className="flex items-center justify-center mt-6">
               <Pagination
                 variant="outlined"
