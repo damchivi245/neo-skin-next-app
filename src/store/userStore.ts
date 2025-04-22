@@ -48,6 +48,7 @@ export const useUserStore = create<State>((set) => ({
     try {
       set({ loading: true, error: null });
       const session = await getSession();
+      console.log("session", session);
       if (!session?.user?.id) throw new Error("You are not login yet");
 
       const axios = await getAuthAxios();

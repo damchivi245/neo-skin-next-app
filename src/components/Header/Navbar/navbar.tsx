@@ -1,7 +1,5 @@
 "use client";
 
-import { useEffect } from "react";
-import { useUserStore } from "@/store/userStore";
 import NavLogo from "./NavLogo";
 import UserDrawer from "./UserDrawer";
 import CartDrawer from "./CartDrawer";
@@ -19,14 +17,6 @@ export const cartBtn = {
 } as const;
 
 export default function Navbar() {
-  const { user, fetchUserById } = useUserStore();
-
-  useEffect(() => {
-    if (user && !user.cart) {
-      fetchUserById();
-    }
-  }, [user, fetchUserById]);
-
   return (
     <nav className="hidden text-black shadow-md bg-primary-foreground md:block">
       <div className="flex items-center justify-between p-2 mx-8">

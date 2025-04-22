@@ -7,10 +7,16 @@ import { useUserStore } from "@/store/userStore";
 import SubUser from "@/components/Auth/SubUser";
 import CustomIconButton from "@/components/ui/icon-button";
 import { userBtn } from "./navbar";
+import { useEffect } from "react";
 
 export default function UserDrawer() {
-  const { user } = useUserStore();
+  const { user, fetchUserById, loading } = useUserStore();
 
+  useEffect(() => {
+    if (!user && !loading) {
+      fetchUserById();
+    }
+  }, [user, fetchUserById, loading]);
   return (
     <SwipeableTemporaryDrawer
       title="My Account"

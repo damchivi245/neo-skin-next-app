@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback } from "react";
+import React, { useState, useEffect } from "react";
 import QuantityInput from "../ui/quantity-input";
 import Button from "@mui/material/Button";
 import ProductCarousel from "./products-carousel";
@@ -16,6 +16,7 @@ import HoverZoomImage from "../Popup/HoverZoomImage";
 import { formatCurrency } from "@/hooks/formatCurrency";
 import useCartStore from "@/store/cartStore";
 import { toast } from "sonner";
+import { useUserStore } from "@/store/userStore";
 import ProductSpecs from "./product-specs ";
 
 type ProductProps = {
@@ -23,28 +24,31 @@ type ProductProps = {
 };
 
 const ProductDetail: React.FC<ProductProps> = ({ data }) => {
-  // useState for selected variant and cart quantity
   const [selectedVariantId, setSelectedVariantId] = useState(
     data?.variants?.[0]?.id || ""
   );
   const [cartQuantity, setCartQuantity] = useState<number>(1);
-
-  // useCartStore hook to interact with cart
+  const { user, fetchUserById } = useUserStore();
   const addToCart = useCartStore((state) => state.addToCart);
+  const addToUserCart = useCartStore((state) => state.addToUserCart);
 
-  // useMemo to prevent unnecessary recalculations
-  const selectedVariant = useMemo(() => {
-    return data?.variants.find((v) => v.id === selectedVariantId);
-  }, [data?.variants, selectedVariantId]);
+  useEffect(() => {
+    if (user?.id) {
+      fetchUserById();
+    }
+  }, [user?.id, fetchUserById]);
 
-  // useCallback to memoize the add to cart function
-  const handleAddToCart = useCallback(() => {
+  const selectedVariant = data?.variants.find(
+    (v) => v.id === selectedVariantId
+  );
+
+  const handleAddToCart = () => {
     if (!selectedVariantId || cartQuantity <= 0) {
       toast.warning("Vui lòng chọn sản phẩm và số lượng hợp lệ.");
       return;
     }
 
-    addToCart({
+    const cartItem = {
       id: crypto.randomUUID(),
       cartId: "local",
       variantId: selectedVariant?.id || "",
@@ -69,10 +73,16 @@ const ProductDetail: React.FC<ProductProps> = ({ data }) => {
       totalDiscount: selectedVariant?.discountedPrice,
       imageUrl: selectedVariant?.imageUrl || "",
       customization: {},
-    });
-  }, [selectedVariantId, cartQuantity, selectedVariant, addToCart, data]);
+    };
 
-  // Lazy loading image component
+    if (user?.cart.id) {
+      addToUserCart(cartItem);
+      fetchUserById();
+    } else {
+      addToCart(cartItem);
+    }
+  };
+
   const imageSrc = data?.imageUrl || "/images/banner.webp";
 
   return (
@@ -88,79 +98,77 @@ const ProductDetail: React.FC<ProductProps> = ({ data }) => {
             scaleAmount={1.5}
             translateAmount={200}
             strength="strong"
-            loading="lazy" // Lazy load image
+            loading="lazy"
           />
         </div>
 
         <div className="col-span-4 space-y-4">
-          <div className="space-y-2">
-            <h1 className="text-2xl font-bold font-oxygen">
-              {data?.productTitle}
-            </h1>
+          <h1 className="text-2xl font-bold font-oxygen">
+            {data?.productTitle}
+          </h1>
 
-            <div className="flex items-center justify-start gap-2 font-oxygen">
-              <p className="text-gray-600 line-through ">
-                {formatCurrency(
-                  selectedVariant?.price ?? data?.variants[0].price,
-                  "USD"
-                )}
-              </p>
-              <p className="font-bold text-red-600 ">
-                {formatCurrency(
-                  selectedVariant?.discountedPrice ??
-                    data?.variants[0].discountedPrice,
-                  "USD"
-                )}
-              </p>
-            </div>
+          <div className="flex items-center justify-start gap-2 font-oxygen">
+            <p className="text-gray-600 line-through">
+              {formatCurrency(
+                selectedVariant?.price ?? data?.variants[0].price,
+                "USD"
+              )}
+            </p>
+            <p className="font-bold text-red-600">
+              {formatCurrency(
+                selectedVariant?.discountedPrice ??
+                  data?.variants[0].discountedPrice,
+                "USD"
+              )}
+            </p>
+          </div>
 
-            <div className="w-full">
-              <Typography variant="subtitle1" fontWeight="bold">
-                SELECT
-              </Typography>
-              <FormControl fullWidth>
-                <RadioGroup
-                  row
-                  name="variant"
-                  value={selectedVariantId}
-                  onChange={(e) => setSelectedVariantId(e.target.value)}
-                  sx={{ gap: 1, flexWrap: "wrap" }}
-                >
-                  {data?.variants.map((variant) => (
-                    <FormControlLabel
-                      key={variant.id}
-                      value={variant.id}
-                      control={<Radio sx={{ display: "none" }} />}
-                      label={
-                        <Box
-                          sx={{
-                            minWidth: 100,
-                            px: 2,
-                            py: 1,
-                            border: "2px solid",
-                            borderColor:
-                              selectedVariantId === variant.id
-                                ? "primary.main"
-                                : "grey.300",
-                            borderRadius: 1,
-                            textAlign: "center",
-                            cursor: "pointer",
-                            color:
-                              selectedVariantId === variant.id
-                                ? "primary.main"
-                                : "text.primary",
-                            transition: "all 0.2s",
-                          }}
-                        >
-                          {variant.VariantTitle}
-                        </Box>
-                      }
-                      sx={{ m: 0 }}
-                    />
-                  ))}
-                </RadioGroup>
-              </FormControl>
-            </div>
+          <div className="w-full">
+            <Typography variant="subtitle1" fontWeight="bold">
+              SELECT
+            </Typography>
+            <FormControl fullWidth>
+              <RadioGroup
+                row
+                name="variant"
+                value={selectedVariantId}
+                onChange={(e) => setSelectedVariantId(e.target.value)}
+                sx={{ gap: 1, flexWrap: "wrap" }}
+              >
+                {data?.variants.map((variant) => (
+                  <FormControlLabel
+                    key={variant.id}
+                    value={variant.id}
+                    control={<Radio sx={{ display: "none" }} />}
+                    label={
+                      <Box
+                        sx={{
+                          minWidth: 100,
+                          px: 2,
+                          py: 1,
+                          border: "2px solid",
+                          borderColor:
+                            selectedVariantId === variant.id
+                              ? "primary.main"
+                              : "grey.300",
+                          borderRadius: 1,
+                          textAlign: "center",
+                          cursor: "pointer",
+                          color:
+                            selectedVariantId === variant.id
+                              ? "primary.main"
+                              : "text.primary",
+                          transition: "all 0.2s",
+                        }}
+                      >
+                        {variant.VariantTitle}
+                      </Box>
+                    }
+                    sx={{ m: 0 }}
+                  />
+                ))}
+              </RadioGroup>
+            </FormControl>
           </div>
 
           <div className="flex items-center gap-3 justify-baseline">
@@ -199,7 +207,6 @@ const ProductDetail: React.FC<ProductProps> = ({ data }) => {
       </div>
 
       <ProductCarousel products={products} />
-
       <ProductSpecs data={data!} selectedVariantId={selectedVariantId} />
     </div>
   );

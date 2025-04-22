@@ -11,7 +11,6 @@ import {
   NavigationMenuTrigger,
   navigationMenuTriggerStyle,
 } from "@/components/ui/navigation-menu";
-import { useUserStore } from "@/store/userStore";
 import SearchDrawer from "./SearchDrawer"; // Đã tách ra trước đó
 import MenuDrawer from "./MenuDrawer"; // Đã tách ra trước đó
 import ListItem from "./ListItem";
@@ -28,14 +27,6 @@ const components = [
 ];
 
 export function Navigate() {
-  const { user, fetchUserById } = useUserStore();
-
-  React.useEffect(() => {
-    if (user) {
-      fetchUserById();
-    }
-  }, [user, fetchUserById]);
-
   return (
     <NavigationMenu className="w-full text-white bg-gray-800">
       {/* Desktop */}

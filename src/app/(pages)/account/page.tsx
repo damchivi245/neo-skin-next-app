@@ -16,7 +16,7 @@ const UserProfilePage = () => {
   useEffect(() => {
     fetchUserById();
   }, [fetchUserById]);
-
+  console.log("user", user);
   if (loading) {
     return (
       <div className="flex items-center justify-center w-full h-screen bg-white">

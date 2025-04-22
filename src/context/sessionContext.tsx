@@ -3,8 +3,8 @@
 import { useSession } from "next-auth/react";
 import { createContext, useContext } from "react";
 
-const SessionContext = createContext<ReturnType<typeof useSession> | null>(
-  null
+const SessionContext = createContext<ReturnType<typeof useSession> | undefined>(
+  undefined
 );
 
 export const SessionProviderCustom = ({
@@ -22,9 +22,10 @@ export const SessionProviderCustom = ({
 
 export const useSessionContext = () => {
   const context = useContext(SessionContext);
-  if (!context)
+  if (!context) {
     throw new Error(
-      "useSessionContext must be used inside SessionProviderCustom"
+      "useSessionContext must be used within SessionProviderCustom"
     );
+  }
   return context;
 };
