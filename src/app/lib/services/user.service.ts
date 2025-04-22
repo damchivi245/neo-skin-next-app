@@ -59,10 +59,14 @@ export const userService = {
                   select: {
                     id: true,
                     VariantTitle: true,
+                    price: true,
+                    discountedPrice: true,
+                    imageUrl: true,
                     product: {
                       select: {
                         id: true,
                         productTitle: true,
+                        imageUrl: true,
                       },
                     },
                   },

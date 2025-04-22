@@ -11,7 +11,7 @@ const CartBadge = styled(Badge)`
 `;
 
 export type ButtonIconData = {
-  btnColor:
+  btnColor?:
     | "inherit"
     | "primary"
     | "secondary"

@@ -271,7 +271,7 @@ const useCartStore = create<CartStore>()(
       updateUserCartItem: async (itemId: string, quantity: number) => {
         try {
           const axios = await getAuthAxios();
-          await axios.put("/cart/update", { itemId, quantity });
+          await axios.put(`/cart-item/${itemId}`, { itemId, quantity });
           toast.success("Cart updated!");
         } catch (error) {
           console.error(error);
@@ -282,7 +282,7 @@ const useCartStore = create<CartStore>()(
       clearUserCart: async () => {
         try {
           const axios = await getAuthAxios();
-          await axios.delete("/cart/clear");
+          await axios.delete("/cart-item/clear");
           toast.success("Cart cleared!");
         } catch (error) {
           console.error(error);

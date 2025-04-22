@@ -4,6 +4,9 @@ import { formatCurrency } from "@/hooks/formatCurrency";
 import Link from "next/link";
 import { Cart, User } from "@/app/types/dataType";
 import Image from "next/image";
+import { useState } from "react";
+import { SaveIcon, Trash2Icon } from "lucide-react";
+import { useUserStore } from "@/store/userStore";
 
 // Type props
 type SubCartProps = {
@@ -11,36 +14,93 @@ type SubCartProps = {
   cartData: Cart | LocalCart;
   cartActions: {
     clearCart: () => void;
+    clearUserCart: () => void;
     removeFromCart: (id: string) => void;
     removeFromUserCart: (id: string) => void;
     updateCartItem: (id: string, quantity: number) => void;
+    updateUserCartItem: (id: string, quantity: number) => void;
   };
 };
 
 const SubCart = ({ userData, cartData, cartActions }: SubCartProps) => {
-  const { clearCart, removeFromCart, removeFromUserCart, updateCartItem } =
-    cartActions;
+  const {
+    clearCart,
+    clearUserCart,
+    removeFromCart,
+    removeFromUserCart,
+    updateCartItem,
+    updateUserCartItem,
+  } = cartActions;
+  const [localQuantities, setLocalQuantities] = useState<{
+    [key: string]: number;
+  }>({});
+  const { fetchUserById } = useUserStore();
 
   const isGuest = !userData;
   const currentCartItems = cartData?.items?.length
     ? cartData.items
     : userData?.cart.items ?? [];
-  console.log("currentCartItems", currentCartItems);
+  console.log("cartData", cartData);
+  console.log("userData", userData);
 
-  const handleRemove = (id: string) => {
-    if (isGuest) removeFromCart(id);
-    else removeFromUserCart(id);
+  console.log("currentCartItems", currentCartItems);
+  const handleClearAll = async () => {
+    if (isGuest) {
+      clearCart();
+    } else {
+      clearCart(); // 🟡 Update UI trước
+      try {
+        await clearUserCart();
+      } catch (error) {
+        console.error("Failed to clear server cart", error);
+        // Nếu fail thì fetch lại cho đúng
+        fetchUserById();
+      }
+    }
   };
 
-  const handleUpdateQuantity = (id: string, quantity: number) => {
-    updateCartItem(id, quantity);
+  const handleRemove = async (id: string) => {
+    if (isGuest) {
+      removeFromCart(id);
+    } else {
+      removeFromCart(id); // 🟡 Update UI trước
+      try {
+        await removeFromUserCart(id);
+      } catch (error) {
+        console.error("Failed to remove server cart item", error);
+        fetchUserById();
+      }
+    }
+  };
+  const handleQuantityChange = (id: string, quantity: number) => {
+    setLocalQuantities((prev) => ({ ...prev, [id]: quantity }));
+  };
+
+  const handleUpdateQuantity = async (id: string) => {
+    const quantity = localQuantities[id];
+
+    if (quantity !== undefined) {
+      if (isGuest) {
+        updateCartItem(id, quantity);
+      } else {
+        try {
+          if (!isGuest) {
+            // Chỉ gọi hàm cập nhật server khi người dùng đã đăng nhập
+            await updateUserCartItem(id, quantity);
+          }
+        } catch (error) {
+          console.error("Failed to update cart item", error);
+          fetchUserById();
+        }
+      }
+    }
   };
 
   return (
     <div className="w-full space-y-2 font-oxygen min-h-[65vh]">
       <button
         className="text-xs cursor-pointer hover:underline"
-        onClick={clearCart}
+        onClick={handleClearAll}
       >
         Clear All
       </button>
@@ -82,22 +142,36 @@ const SubCart = ({ userData, cartData, cartActions }: SubCartProps) => {
                 <p className="text-xs text-gray-600">
                   {item.quantity} x{" "}
                   <span className="font-bold text-black">
-                    {formatCurrency(item.totalPrice)}
+                    {formatCurrency(
+                      item.variant.discountedPrice || item.variant.price
+                    )}
                   </span>
                 </p>
               </div>
 
               <div className="flex items-center justify-between mt-2">
+                <QuantityInput
+                  value={localQuantities[item.id] ?? item.quantity}
+                  onChange={(val) => handleQuantityChange(item.id, val)}
+                />
+
+                {localQuantities[item.id] !== undefined &&
+                  localQuantities[item.id] !== item.quantity && (
+                    <button
+                      className="text-xs flex gap-1 items-center text-zinc-400 cursor-pointer hover:underline"
+                      onClick={() => handleUpdateQuantity(item.id)}
+                    >
+                      <SaveIcon size={14} />
+                      Update item
+                    </button>
+                  )}
                 <button
-                  className="text-xs text-red-500 cursor-pointer hover:underline"
+                  className="text-xs flex gap-1 items-center text-red-500 cursor-pointer hover:underline"
                   onClick={() => handleRemove(item.id)}
                 >
+                  <Trash2Icon size={14} />
                   Remove
                 </button>
-                <QuantityInput
-                  value={item.quantity}
-                  onChange={(val) => handleUpdateQuantity(item.id, val)}
-                />
               </div>
             </div>
           </div>

@@ -120,7 +120,7 @@ export const cartItemService = {
   },
 
   async removeCartItem(id: string) {
-    const item = await prisma.cartItem.findUnique({
+    const item = await prisma.cartItem.findFirst({
       where: { id },
     });
     if (!item) throw new Error("Cart item not found");
@@ -130,7 +130,7 @@ export const cartItemService = {
     });
 
     // ✅ Sau khi xóa, cập nhật lại Cart tổng
-    const cart = await prisma.cart.findUnique({
+    const cart = await prisma.cart.findFirst({
       where: { id: item.cartId },
       include: { items: true },
     });
@@ -210,5 +210,34 @@ export const cartItemService = {
     }
 
     return { message: "Updated cart item quantity successfully" };
+  },
+
+  async removeAll(userId: string) {
+    const cart = await prisma.cart.findFirst({
+      where: { userId },
+      include: { items: true },
+    });
+
+    if (!cart) throw new Error("Cart not found");
+
+    // Xóa toàn bộ cartItem
+    await prisma.cartItem.deleteMany({
+      where: {
+        cartId: cart.id,
+      },
+    });
+
+    // Cập nhật lại Cart rỗng
+    await prisma.cart.update({
+      where: { id: cart.id },
+      data: {
+        itemCount: 0,
+        totalPrice: 0,
+        totalDiscount: 0,
+        checkoutAmount: 0,
+      },
+    });
+
+    return { message: "Cleared all cart items successfully" };
   },
 };

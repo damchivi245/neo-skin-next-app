@@ -6,7 +6,11 @@ import { Params } from "@/app/types/query";
 import { NextRequest, NextResponse } from "next/server";
 
 // 📌 PUT: /api/cart-item/[id]
-const updateCartItemHandler = async (req: NextRequest, { params }: Params) => {
+const updateCartItemHandler = async (
+  req: NextRequest,
+  userId: string,
+  { params }: Params
+) => {
   try {
     const body = await req.json();
     const { quantity } = body;
@@ -26,7 +30,11 @@ const updateCartItemHandler = async (req: NextRequest, { params }: Params) => {
 };
 
 // 📌 DELETE: /api/cart-item/[id]
-const deleteCartItemHandler = async (_: NextRequest, { params }: Params) => {
+const deleteCartItemHandler = async (
+  _: NextRequest,
+  userId: string,
+  { params }: Params
+) => {
   try {
     const result = await cartItemService.removeCartItem(params.id);
     return NextResponse.json(safeJson(result), { status: 200 });
