@@ -1,10 +1,10 @@
-import { User } from "@/app/types/dataType";
+import { SessionUser } from "@/app/types/session";
 import { Button, Divider } from "@mui/material";
 import { signOut } from "next-auth/react";
 import React from "react";
 
 interface SubUserProps {
-  userData: User;
+  userData: SessionUser;
 }
 
 const SubUser = ({ userData }: SubUserProps) => {

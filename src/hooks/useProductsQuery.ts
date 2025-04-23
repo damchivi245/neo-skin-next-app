@@ -19,6 +19,8 @@ export const useProductsQuery = ({
     queryKey: ["products", filter, page],
     queryFn: () => fetchProducts(filter, page),
     placeholderData: (previousData) => previousData,
+    staleTime: 1000 * 60 * 60,
+    refetchOnWindowFocus: false,
   });
 };
 
@@ -27,6 +29,8 @@ export const useProductDetailQuery = (handle: string) => {
     queryKey: ["product-detail", handle],
     queryFn: () => fetchProductDetail(handle),
     enabled: !!handle,
+    placeholderData: (previousData) => previousData,
+    staleTime: 1000 * 60 * 60,
   });
 };
 
@@ -34,6 +38,8 @@ export const useProductTypesQuery = () => {
   return useQuery({
     queryKey: ["product-types"],
     queryFn: fetchProductTypes,
+    staleTime: 1000 * 60 * 60,
+    refetchOnWindowFocus: false,
   });
 };
 
@@ -41,5 +47,7 @@ export const useBrandsQuery = () => {
   return useQuery({
     queryKey: ["brands"],
     queryFn: fetchBrands,
+    staleTime: 1000 * 60 * 60,
+    refetchOnWindowFocus: false,
   });
 };

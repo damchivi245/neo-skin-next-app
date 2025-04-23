@@ -3,21 +3,13 @@
 import Login from "@/components/Auth/Login";
 import SwipeableTemporaryDrawer from "../sidebar";
 
-import { useUserStore } from "@/store/userStore";
 import SubUser from "@/components/Auth/SubUser";
 import CustomIconButton from "@/components/ui/icon-button";
 import { userBtn } from "./navbar";
-import { useEffect } from "react";
+import { useSession } from "next-auth/react";
 
 export default function UserDrawer() {
-  const { user, fetchUserById } = useUserStore();
-
-  useEffect(() => {
-    if (!user) {
-      fetchUserById();
-    }
-    // chỉ chạy lần đầu thôi
-  }, []);
+  const { data: session } = useSession();
   return (
     <SwipeableTemporaryDrawer
       title="My Account"
@@ -25,7 +17,7 @@ export default function UserDrawer() {
       anchor="right"
     >
       <div className="w-[80vw] md:w-[35vw] p-2">
-        {user ? <SubUser userData={user} /> : <Login />}
+        {session?.user ? <SubUser userData={session.user} /> : <Login />}
       </div>
     </SwipeableTemporaryDrawer>
   );

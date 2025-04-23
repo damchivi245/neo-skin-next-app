@@ -1,14 +1,18 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useState } from "react";
 import { Box, Typography } from "@mui/material";
 import { Product } from "@/app/types/dataType";
 import useCartStore from "@/store/cartStore";
 import { toast } from "sonner";
 import dynamic from "next/dynamic";
 import { ProductCard } from "./product-card";
-import { useUserStore } from "@/store/userStore";
 import Skeleton from "@mui/material/Skeleton";
+import {
+  useAddToUserCartMutation,
+  useUserCartQuery,
+} from "@/hooks/useUserCartQuery";
+import { useSession } from "next-auth/react";
 
 const ProductPreviewDialog = dynamic(() => import("./product-preview-dialog"), {
   ssr: false,
@@ -26,49 +30,52 @@ const ProductsList: React.FC<ProductListProps> = ({
   totalCount,
   isLoading,
 }) => {
-  const { user, fetchUserById } = useUserStore();
+  const { data: session } = useSession();
+  const { data: userCart } = useUserCartQuery(session?.user.id || "");
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
 
   const addToCart = useCartStore((state) => state.addToCart);
-  const addToUserCart = useCartStore((state) => state.addToUserCart);
+  const AddToCartMutation = useAddToUserCartMutation();
 
-  useEffect(() => {
-    if (!user) {
-      fetchUserById();
-    }
-  }, [user, fetchUserById]);
+  const handleOpenDialog = useCallback((product: Product) => {
+    setSelectedProduct(product);
+  }, []);
 
-  const handleOpenDialog = (product: Product) => setSelectedProduct(product);
-  const handleCloseDialog = () => setSelectedProduct(null);
+  const handleCloseDialog = useCallback(() => {
+    setSelectedProduct(null);
+  }, []);
 
-  const handleAddToCart = async (variantId: string, quantity: number) => {
-    const variant = selectedProduct?.variants.find((v) => v.id === variantId);
-    if (!variant) {
-      toast.warning("Vui lòng chọn sản phẩm hợp lệ.");
-      return;
-    }
+  const handleAddToCart = useCallback(
+    async (variantId: string, quantity: number) => {
+      const variant = selectedProduct?.variants.find((v) => v.id === variantId);
+      if (!variant) {
+        toast.warning("Vui lòng chọn sản phẩm hợp lệ.");
+        return;
+      }
 
-    const cartItem = {
-      id: crypto.randomUUID(),
-      cartId: user?.cart.id || "local",
-      variantId,
-      variant: { ...variant, product: selectedProduct! },
-      quantity,
-      totalPrice: (variant.discountedPrice ?? variant.price) * quantity,
-      totalDiscount: variant.discountedPrice,
-      imageUrl: variant.imageUrl || "",
-      customization: {},
-    };
+      const cartItem = {
+        id: crypto.randomUUID(),
+        cartId: userCart?.id ?? "local",
+        variantId,
+        variant: { ...variant, product: selectedProduct! },
+        quantity,
+        totalPrice: (variant.discountedPrice ?? variant.price) * quantity,
+        totalDiscount: variant.discountedPrice,
+        imageUrl: variant.imageUrl || "",
+        customization: {},
+      };
 
-    if (user?.cart.id) {
-      await addToUserCart(cartItem);
-      await fetchUserById();
-    } else {
-      addToCart(cartItem);
-    }
+      if (userCart?.id) {
+        const res = await AddToCartMutation.mutateAsync(cartItem);
+        toast.success(res.message);
+      } else {
+        addToCart(cartItem);
+      }
 
-    handleCloseDialog();
-  };
+      handleCloseDialog();
+    },
+    [selectedProduct, userCart, AddToCartMutation, addToCart, handleCloseDialog]
+  );
 
   if (isLoading) {
     return (
@@ -78,9 +85,9 @@ const ProductsList: React.FC<ProductListProps> = ({
             key={index}
             variant="rectangular"
             width="100%"
-            height={300}
+            height={350}
             animation="wave"
-            className="rounded-xl"
+            className="rounded-md"
           />
         ))}
       </div>

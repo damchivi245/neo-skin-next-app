@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useMemo } from "react";
 import QuantityInput from "../ui/quantity-input";
 import Button from "@mui/material/Button";
 import ProductCarousel from "./products-carousel";
@@ -9,76 +9,60 @@ import {
   RadioGroup,
   FormControlLabel,
   Radio,
-  Typography,
   Box,
 } from "@mui/material";
 import HoverZoomImage from "../Popup/HoverZoomImage";
 import { formatCurrency } from "@/hooks/formatCurrency";
 import useCartStore from "@/store/cartStore";
 import { toast } from "sonner";
-import { useUserStore } from "@/store/userStore";
 import ProductSpecs from "./product-specs ";
+import { useSession } from "next-auth/react";
+import {
+  useAddToUserCartMutation,
+  useUserCartQuery,
+} from "@/hooks/useUserCartQuery";
 
 type ProductProps = {
   data: Product | null;
 };
 
 const ProductDetail: React.FC<ProductProps> = ({ data }) => {
+  const { data: session } = useSession();
+  const { data: userCart } = useUserCartQuery(session?.user.id || "");
+
   const [selectedVariantId, setSelectedVariantId] = useState(
     data?.variants?.[0]?.id || ""
   );
   const [cartQuantity, setCartQuantity] = useState<number>(1);
-  const { user, fetchUserById } = useUserStore();
   const addToCart = useCartStore((state) => state.addToCart);
-  const addToUserCart = useCartStore((state) => state.addToUserCart);
+  const AddToCartMutation = useAddToUserCartMutation();
 
-useEffect(() => {
-  if (!user) {
-    fetchUserById();
-  }
-  // chỉ chạy lần đầu thôi
-}, []);
-
-  const selectedVariant = data?.variants.find(
-    (v) => v.id === selectedVariantId
+  const selectedVariant = useMemo(
+    () => data?.variants.find((v) => v.id === selectedVariantId),
+    [data, selectedVariantId]
   );
 
-  const handleAddToCart = () => {
-    if (!selectedVariantId || cartQuantity <= 0) {
+  const handleAddToCart = async () => {
+    if (!selectedVariant || cartQuantity <= 0) {
       toast.warning("Vui lòng chọn sản phẩm và số lượng hợp lệ.");
       return;
     }
-
     const cartItem = {
       id: crypto.randomUUID(),
-      cartId: "local",
-      variantId: selectedVariant?.id || "",
-      variant: {
-        id: selectedVariant?.id || "",
-        product: data!,
-        variantId: selectedVariant?.variantId || BigInt(0),
-        VariantTitle: selectedVariant?.VariantTitle || "Default Title",
-        sku: selectedVariant?.sku ?? "Default SKU",
-        price: selectedVariant?.price ?? 0,
-        discountedPrice: selectedVariant?.discountedPrice ?? 0,
-        grams: selectedVariant?.grams ?? 0,
-        requiresShipping: selectedVariant?.requiresShipping ?? false,
-        taxable: selectedVariant?.taxable ?? false,
-        imageUrl: selectedVariant?.imageUrl ?? "",
-        productId: selectedVariant?.productId ?? "",
-      },
+      cartId: userCart?.id ?? "local",
+      variantId: selectedVariant.id,
+      variant: { ...selectedVariant, product: data as Product },
       quantity: cartQuantity,
       totalPrice:
-        (selectedVariant?.discountedPrice ?? selectedVariant?.price) *
+        (selectedVariant.discountedPrice ?? selectedVariant.price) *
         cartQuantity,
-      totalDiscount: selectedVariant?.discountedPrice,
-      imageUrl: selectedVariant?.imageUrl || "",
+      totalDiscount: selectedVariant.discountedPrice,
+      imageUrl: selectedVariant.imageUrl,
       customization: {},
     };
 
-    if (user?.cart.id) {
-      addToUserCart(cartItem);
-      fetchUserById();
+    if (userCart?.id) {
+      await AddToCartMutation.mutateAsync(cartItem);
     } else {
       addToCart(cartItem);
     }
@@ -96,6 +80,7 @@ useEffect(() => {
             className="object-cover w-full h-96 cursor-zoom-in"
             src={imageSrc}
             alt={data?.productTitle || ""}
+            onError={(e) => (e.currentTarget.src = "/images/banner.webp")}
             scaleAmount={1.5}
             translateAmount={200}
             strength="strong"
@@ -125,9 +110,7 @@ useEffect(() => {
           </div>
 
           <div className="w-full">
-            <Typography variant="subtitle1" fontWeight="bold">
-              SELECT
-            </Typography>
+            <p className="text-gray-600">SELECT</p>
             <FormControl fullWidth>
               <RadioGroup
                 row
@@ -203,12 +186,16 @@ useEffect(() => {
       </div>
 
       <div>
-        <h2 className="text-xl font-bold">Product Infomation</h2>
+        <h2 className="text-xl font-bold">Product Information</h2>
         <p className="text-gray-700 font-oxygen">{data?.description}</p>
       </div>
 
-      <ProductCarousel products={products} />
-      <ProductSpecs data={data!} selectedVariantId={selectedVariantId} />
+      {data && (
+        <>
+          <ProductCarousel products={products} />
+          <ProductSpecs data={data} selectedVariantId={selectedVariantId} />
+        </>
+      )}
     </div>
   );
 };

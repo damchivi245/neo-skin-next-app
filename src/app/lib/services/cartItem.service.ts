@@ -121,12 +121,12 @@ export const cartItemService = {
 
   async removeCartItem(id: string) {
     const item = await prisma.cartItem.findFirst({
-      where: { id },
+      where: { variantId: id },
     });
     if (!item) throw new Error("Cart item not found");
 
     await prisma.cartItem.delete({
-      where: { id },
+      where: { id: item.id },
     });
 
     // ✅ Sau khi xóa, cập nhật lại Cart tổng

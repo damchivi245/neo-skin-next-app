@@ -3,25 +3,32 @@
 import SwipeableTemporaryDrawer from "../sidebar";
 import { Button } from "@mui/material";
 import { formatCurrency } from "@/hooks/formatCurrency";
-import useCartStore from "@/store/cartStore";
-import { useUserStore } from "@/store/userStore";
 import CustomIconButton from "@/components/ui/icon-button";
 import SubCart from "@/components/Cart/SubCart";
 import { cartBtn } from "./navbar";
+import {
+  useClearUserCartMutation,
+  useRemoveUserCartItemMutation,
+  useUpdateUserCartItemMutation,
+  useUserCartQuery,
+} from "@/hooks/useUserCartQuery";
+import useCartStore from "@/store/cartStore";
+import { useSession } from "next-auth/react";
 
 export default function CartDrawer() {
-  const { user } = useUserStore();
-  const {
-    cart,
-    clearCart,
-    clearUserCart,
-    removeFromCart,
-    removeFromUserCart,
-    updateCartItem,
-    updateUserCartItem,
-  } = useCartStore();
+  const { data: session } = useSession();
+  const userId = session?.user.id;
 
-  const currentCart = user?.cart || cart;
+  const { cart, clearCart, removeFromCart, updateCartItem } = useCartStore();
+  const { data: userCart, isLoading } = useUserCartQuery(userId || "");
+  const updateCartItemMutation = useUpdateUserCartItemMutation();
+  const removeCartItemMutation = useRemoveUserCartItemMutation();
+  const clearCartMutation = useClearUserCartMutation();
+
+  if (isLoading) return null; // loading UI nếu cần
+
+  const currentCart = userCart || cart; // Nếu có userCart thì dùng, không thì lấy cartStore
+  console.log("currentCart", currentCart);
 
   return (
     <SwipeableTemporaryDrawer
@@ -38,26 +45,15 @@ export default function CartDrawer() {
       <div className="w-[100vw] relative md:w-[40vw] h-full flex flex-col">
         <div className="flex-1 px-2 overflow-y-auto">
           <SubCart
-            userData={user}
-            cartData={
-              currentCart || {
-                id: "",
-                currency: "USD",
-                totalDiscount: 0,
-                checkoutAmount: 0,
-                requiresShipping: false,
-                itemCount: 0,
-                totalPrice: 0,
-                items: [],
-              }
-            }
+            userData={session?.user || null}
+            cartData={currentCart}
             cartActions={{
               clearCart,
-              clearUserCart,
+              clearCartMutation,
               removeFromCart,
-              removeFromUserCart,
+              removeCartItemMutation,
               updateCartItem,
-              updateUserCartItem,
+              updateCartItemMutation,
             }}
           />
         </div>
@@ -75,7 +71,7 @@ export default function CartDrawer() {
               variant="contained"
               className="font-bold uppercase"
             >
-              proceed to checkout
+              Proceed to checkout
             </Button>
             <Button
               size="small"

@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { Cart, CartItem, Variant } from "@/app/types/dataType";
+import { Variant } from "@/app/types/dataType";
 import { toast } from "sonner";
 import { getAuthAxios } from "@/lib/axiosAuth";
 
@@ -31,7 +31,6 @@ type LocalCartItem = {
 
 interface CartStore {
   cart: LocalCart | null;
-  userCart: Cart | null;
   loading: boolean;
   error: boolean | null;
   isCartSynced: boolean;
@@ -42,15 +41,7 @@ interface CartStore {
   clearCart: () => void;
 
   syncCartAfterLogin: (userId: string) => Promise<void>;
-
-  addToUserCart: (item: CartItem) => Promise<void>;
-  removeFromUserCart: (itemId: string) => Promise<void>;
-  updateUserCartItem: (itemId: string, quantity: number) => Promise<void>;
-  clearUserCart: () => Promise<void>;
-
   fetchCart: () => void;
-  fetchUserCart: (id: string) => void;
-
   resetCartSync: () => void;
 }
 
@@ -68,24 +59,10 @@ const defaultCart: LocalCart = {
 const useCartStore = create<CartStore>()(
   persist(
     (set, get) => ({
-      cart: null,
-      userCart: null,
+      cart: defaultCart,
       loading: false,
       error: null,
       isCartSynced: false,
-
-      fetchUserCart: async (id: string) => {
-        set({ loading: true, error: null });
-        try {
-          const axios = await getAuthAxios();
-          const res = await axios.get(`/cart/${id}`);
-          set({ userCart: res.data.data });
-        } catch (err: any) {
-          set({ error: err?.response?.data?.message || "Lỗi khi tải địa chỉ" });
-        } finally {
-          set({ loading: false });
-        }
-      },
 
       fetchCart: () => {
         if (typeof window !== "undefined") {
@@ -101,7 +78,7 @@ const useCartStore = create<CartStore>()(
       addToCart: (item) =>
         set((state) => {
           const cart = state.cart || defaultCart;
-
+          console.log("Adding to cart", item);
           const existingItem = cart.items.find(
             (cartItem) => cartItem.variantId === item.variantId
           );
@@ -146,7 +123,9 @@ const useCartStore = create<CartStore>()(
         set((state) => {
           const cart = state.cart || defaultCart;
 
-          const updatedItems = cart.items.filter((item) => item.id !== itemId);
+          const updatedItems = cart.items.filter(
+            (item) => item.variantId !== itemId
+          );
 
           const updatedCart: LocalCart = {
             ...cart,
@@ -245,52 +224,7 @@ const useCartStore = create<CartStore>()(
         }
       },
       resetCartSync: () => set({ isCartSynced: false }),
-
-      addToUserCart: async (item) => {
-        try {
-          const axios = await getAuthAxios();
-          await axios.post("/cart-item", item);
-          toast.success("Added to cart!");
-        } catch (error) {
-          console.error(error);
-          toast.error("Failed to add to cart.");
-        }
-      },
-
-      removeFromUserCart: async (itemId: string) => {
-        try {
-          const axios = await getAuthAxios();
-          await axios.delete(`/cart-item/${itemId}`);
-          toast.success("Removed from cart!");
-        } catch (error) {
-          console.error(error);
-          toast.error("Failed to remove item.");
-        }
-      },
-
-      updateUserCartItem: async (itemId: string, quantity: number) => {
-        try {
-          const axios = await getAuthAxios();
-          await axios.put(`/cart-item/${itemId}`, { itemId, quantity });
-          toast.success("Cart updated!");
-        } catch (error) {
-          console.error(error);
-          toast.error("Failed to update cart.");
-        }
-      },
-
-      clearUserCart: async () => {
-        try {
-          const axios = await getAuthAxios();
-          await axios.delete("/cart-item/clear");
-          toast.success("Cart cleared!");
-        } catch (error) {
-          console.error(error);
-          toast.error("Failed to clear cart.");
-        }
-      },
     }),
-
     { name: "cart-storage" }
   )
 );
