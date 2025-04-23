@@ -168,11 +168,14 @@ const useCartStore = create<CartStore>()(
               ? {
                   ...item,
                   quantity,
-                  totalPrice: (item.totalPrice / item.quantity) * quantity,
+                  totalPrice:
+                    (item.variant.discountedPrice &&
+                    item.variant.discountedPrice > 0
+                      ? item.variant.discountedPrice
+                      : item.variant.price) * quantity,
                 }
               : item
           );
-
           const updatedCart: LocalCart = {
             ...cart,
             items: updatedItems,

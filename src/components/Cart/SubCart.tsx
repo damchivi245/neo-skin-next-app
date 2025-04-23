@@ -6,7 +6,6 @@ import { APIResponse, Cart } from "@/app/types/dataType";
 import Image from "next/image";
 import { useState } from "react";
 import { SaveIcon, Trash2Icon } from "lucide-react";
-import { useUserStore } from "@/store/userStore";
 import { UseMutationResult } from "@tanstack/react-query";
 import { SessionUser } from "@/app/types/session";
 import { toast } from "sonner";
@@ -49,40 +48,29 @@ const SubCart = ({ userData, cartData, cartActions }: SubCartProps) => {
   const [localQuantities, setLocalQuantities] = useState<{
     [key: string]: number;
   }>({});
-  const { fetchUserById } = useUserStore();
 
   const isGuest = !userData;
   const currentCartItems = cartData?.items;
 
   const handleClearAll = async () => {
-    try {
-      if (isGuest) {
-        clearCart(); // Xóa giỏ hàng nếu là khách
-      } else {
-        clearCart(); // Cập nhật UI trước
+    if (isGuest) {
+      clearCart(); // Xóa giỏ hàng nếu là khách
+    } else {
+      clearCart(); // Cập nhật UI trước
 
-        const res = await clearCartMutation.mutateAsync(); // Xóa giỏ hàng từ server
-        toast.success(res.message);
-      }
-    } catch (error) {
-      console.error("Failed to clear cart", error);
-      fetchUserById(); // Fetch lại khi gặp lỗi
+      const res = await clearCartMutation.mutateAsync(); // Xóa giỏ hàng từ server
+      toast.success(res.message);
     }
   };
 
   const handleRemove = async (id: string) => {
-    try {
-      if (isGuest) {
-        removeFromCart(id); // Xóa sản phẩm nếu là khách
-      } else {
-        removeFromCart(id); // Cập nhật UI trước
-        // Xóa sản phẩm từ server
-        const res = await removeCartItemMutation.mutateAsync({ id });
-        toast.success(res.message);
-      }
-    } catch (error) {
-      console.error("Failed to remove cart item", error);
-      fetchUserById(); // Fetch lại khi gặp lỗi
+    if (isGuest) {
+      removeFromCart(id); // Xóa sản phẩm nếu là khách
+    } else {
+      removeFromCart(id); // Cập nhật UI trước
+      // Xóa sản phẩm từ server
+      const res = await removeCartItemMutation.mutateAsync({ id });
+      toast.success(res.message);
     }
   };
 
@@ -93,19 +81,14 @@ const SubCart = ({ userData, cartData, cartActions }: SubCartProps) => {
   const handleUpdateQuantity = async (id: string) => {
     const quantity = localQuantities[id];
     if (quantity !== undefined) {
-      try {
-        if (isGuest) {
-          updateCartItem(id, quantity); // Cập nhật giỏ hàng của khách
-        } else {
-          const res = await updateCartItemMutation.mutateAsync({
-            id,
-            quantity,
-          }); // Cập nhật giỏ hàng từ server
-          toast.success(res.message);
-        }
-      } catch (error) {
-        console.error("Failed to update cart item", error);
-        fetchUserById(); // Fetch lại khi gặp lỗi
+      if (isGuest) {
+        updateCartItem(id, quantity); // Cập nhật giỏ hàng của khách
+      } else {
+        const res = await updateCartItemMutation.mutateAsync({
+          id,
+          quantity,
+        }); // Cập nhật giỏ hàng từ server
+        toast.success(res.message);
       }
     }
   };

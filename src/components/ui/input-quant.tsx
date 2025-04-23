@@ -1,7 +1,6 @@
 "use client";
 
-// components/QuantityInput.tsx
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 
 type QuantityInputProps = {
   value: number;
@@ -9,22 +8,29 @@ type QuantityInputProps = {
 };
 
 const QuantInput: React.FC<QuantityInputProps> = ({ value, onChange }) => {
-  const [quantity, setQuantity] = useState(value);
+  const [quantity, setQuantity] = useState<string>(String(value));
+
+  useEffect(() => {
+    setQuantity(String(value));
+  }, [value]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const newQuantity = Number(e.target.value);
-    setQuantity(newQuantity);
-    onChange(newQuantity); // Gửi giá trị mới lên parent component
+    const inputValue = e.target.value;
+    // Chỉ cho nhập số, không cho nhập chữ
+    if (/^\d*$/.test(inputValue)) {
+      setQuantity(inputValue);
+      onChange(Number(inputValue || 0)); // Nếu empty thì trả 0
+    }
   };
 
   return (
     <input
-      type="number"
+      type="text"
+      inputMode="numeric"
       value={quantity}
-      min={0}
-      max={99}
       onChange={handleChange}
       style={{ width: "100%", textAlign: "center" }}
+      maxLength={2} // Tối đa 2 số (00 -> 99)
     />
   );
 };

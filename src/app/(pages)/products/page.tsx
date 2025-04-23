@@ -61,9 +61,16 @@ const ProductsPage = () => {
           {/* Products list */}
           <div className="w-full md:col-span-3">
             <Suspense
-              fallback={
-                <Skeleton variant="rectangular" width="100%" height="100%" />
-              }
+              fallback={Array.from({ length: 9 }).map((_, index) => (
+                <Skeleton
+                  key={index}
+                  variant="rectangular"
+                  width="100%"
+                  height={350}
+                  animation="wave"
+                  className="rounded-md"
+                />
+              ))}
             >
               {isError ? (
                 <>{(error as any)?.message || "Lỗi tải sản phẩm"}</>

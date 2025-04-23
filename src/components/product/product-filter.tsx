@@ -57,13 +57,31 @@ const ProductFilter = ({ handleFilter }: FilterProps) => {
     debounced();
     return () => debounced.cancel();
   }, [selectedProductTypes, selectedBrands, handleFilter]);
+  const selectedProductTypeTitles = selectedProductTypes
+    .map((id) => productTypes?.data.find((t) => t.id === id)?.ProductTypeTitle)
+    .filter(Boolean) as string[];
+
+  const selectedBrandTitles = selectedBrands
+    .map((id) => brands?.data.find((b) => b.id === id)?.BrandsTitle)
+    .filter(Boolean) as string[];
 
   return (
     <Box className="space-y-4 text-gray-800 font-oxygen">
-      <CategoryContext />
+      <CategoryContext
+        selectedProductTypes={selectedProductTypeTitles}
+        selectedBrands={selectedBrandTitles}
+        loadingProductTypes={loadingProductTypes}
+        loadingBrands={loadingBrands}
+        clearFilters={clearFilters}
+      />
       <Box
         className="p-6 bg-zinc-200"
-        sx={{ display: "flex", flexDirection: "column", height: "80vh" }}
+        sx={{
+          display: "flex",
+          flexDirection: "column",
+          height: "80vh",
+          borderRadius: 2,
+        }}
       >
         <Box sx={{ flex: 1, overflowY: "auto", overscrollBehavior: "contain" }}>
           {/* Product Types */}
@@ -144,16 +162,6 @@ const ProductFilter = ({ handleFilter }: FilterProps) => {
                   ))}
             </FormGroup>
           </FormControl>
-        </Box>
-
-        <Box mt={3} display="flex" flexDirection="column" gap={1}>
-          <button
-            className="text-sm cursor-pointer hover:underline"
-            onClick={clearFilters}
-            disabled={loadingProductTypes || loadingBrands}
-          >
-            Clear All
-          </button>
         </Box>
       </Box>
     </Box>

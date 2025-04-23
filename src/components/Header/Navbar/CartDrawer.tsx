@@ -17,10 +17,11 @@ import { useSession } from "next-auth/react";
 
 export default function CartDrawer() {
   const { data: session } = useSession();
-  const userId = session?.user.id;
 
   const { cart, clearCart, removeFromCart, updateCartItem } = useCartStore();
-  const { data: userCart, isLoading } = useUserCartQuery(userId || "");
+  const { data: userCart, isLoading } = useUserCartQuery(
+    session?.user.id || ""
+  );
   const updateCartItemMutation = useUpdateUserCartItemMutation();
   const removeCartItemMutation = useRemoveUserCartItemMutation();
   const clearCartMutation = useClearUserCartMutation();

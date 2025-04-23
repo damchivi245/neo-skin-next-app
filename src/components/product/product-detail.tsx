@@ -62,7 +62,8 @@ const ProductDetail: React.FC<ProductProps> = ({ data }) => {
     };
 
     if (userCart?.id) {
-      await AddToCartMutation.mutateAsync(cartItem);
+      const res = await AddToCartMutation.mutateAsync(cartItem);
+      toast.success(res.message);
     } else {
       addToCart(cartItem);
     }
