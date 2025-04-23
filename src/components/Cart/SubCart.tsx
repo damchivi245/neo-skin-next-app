@@ -2,13 +2,12 @@ import { LocalCart } from "@/store/cartStore";
 import QuantityInput from "../ui/quantity-input";
 import { formatCurrency } from "@/hooks/formatCurrency";
 import Link from "next/link";
-import { Cart } from "@/app/types/dataType";
+import { APIResponse, Cart } from "@/app/types/dataType";
 import Image from "next/image";
 import { useState } from "react";
 import { SaveIcon, Trash2Icon } from "lucide-react";
 import { useUserStore } from "@/store/userStore";
 import { UseMutationResult } from "@tanstack/react-query";
-import { APIResponse } from "@/hooks/useUserCartQuery";
 import { SessionUser } from "@/app/types/session";
 import { toast } from "sonner";
 

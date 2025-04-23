@@ -1,4 +1,9 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+export type APIResponse<T> = {
+  message: string;
+  data: T;
+};
+
 export type Address = {
   id?: string | undefined;
   fullName?: string | undefined;

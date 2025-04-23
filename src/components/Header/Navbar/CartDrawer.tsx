@@ -28,7 +28,6 @@ export default function CartDrawer() {
   if (isLoading) return null; // loading UI nếu cần
 
   const currentCart = userCart || cart; // Nếu có userCart thì dùng, không thì lấy cartStore
-  console.log("currentCart", currentCart);
 
   return (
     <SwipeableTemporaryDrawer

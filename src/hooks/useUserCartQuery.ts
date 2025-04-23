@@ -1,13 +1,7 @@
-// types/api-response.ts
-export type APIResponse<T> = {
-  message: string;
-  data: T;
-};
-
 // hooks/useUserCartQuery.ts
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { getAuthAxios } from "@/lib/axiosAuth";
-import { Cart, CartItem } from "@/app/types/dataType";
+import { APIResponse, Cart, CartItem } from "@/app/types/dataType";
 import { LocalCart } from "@/store/cartStore";
 
 // Query lấy giỏ hàng của user

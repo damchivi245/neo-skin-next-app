@@ -1,19 +1,26 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { Divider, Button } from "@mui/material";
 import { toast } from "sonner";
+import { Skeleton } from "@mui/material"; // Thêm import
 
 import CustomBreadcrumbs from "@/components/Header/Breadcrumbs";
 import PromoBanner from "@/components/Hero/PromoBanner";
 import AddressTable from "@/components/table/AddressTable";
 import { withAuth } from "@/hoc/withAuth";
-import { useAddressStore } from "@/store/addressStore";
 import { Address } from "@/app/types/dataType";
+import {
+  useAddAddressMutation,
+  useRemoveAddressMutation,
+  useUpdateAddressMutation,
+  useUserAddressesQuery,
+} from "@/hooks/useAddressQuery";
+import { useSession } from "next-auth/react";
 
 const AddressForm = dynamic(() => import("@/components/form/AddressForm"), {
   ssr: false,
@@ -21,34 +28,28 @@ const AddressForm = dynamic(() => import("@/components/form/AddressForm"), {
 });
 
 const AddressPage = () => {
+  const { data: session } = useSession();
+
   const {
-    addresses,
-    fetchUserAddresses,
-    addAddress,
-    updateAddress,
-    removeAddress,
-  } = useAddressStore();
+    data: addresses = [],
+    isLoading,
+    refetch,
+  } = useUserAddressesQuery(session?.user.id || "");
+  console.log("addresses", addresses);
+  const addAddressMutation = useAddAddressMutation();
+  const updateAddressMutation = useUpdateAddressMutation();
+  const removeAddressMutation = useRemoveAddressMutation();
 
   const [openAddAddress, setOpenAddAddress] = useState(false);
-  const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    fetchUserAddresses();
-  }, [fetchUserAddresses]);
-  const userAddresses = addresses || [];
 
   const handleAddAddress = async (data: Address) => {
     try {
-      setLoading(true);
-      await addAddress(data);
-      const message = useAddressStore.getState().message;
-      toast.success(message);
+      const res = await addAddressMutation.mutateAsync(data);
+      toast.success(res.message);
       setOpenAddAddress(false);
-      await fetchUserAddresses();
+      refetch();
     } catch (error: any) {
-      toast.error(error.message || "Thêm địa chỉ thất bại");
-    } finally {
-      setLoading(false);
+      toast.error(error?.message || "Thêm địa chỉ thất bại");
     }
   };
 
@@ -57,31 +58,24 @@ const AddressPage = () => {
     updatedData: Address
   ) => {
     try {
-      setLoading(true);
-      await updateAddress(addressId, updatedData);
-      setOpenAddAddress(false);
-      const message = useAddressStore.getState().message;
-      toast.success(message);
-
-      await fetchUserAddresses();
+      const res = await updateAddressMutation.mutateAsync({
+        addressId,
+        updatedData,
+      });
+      toast.success(res.message);
+      refetch();
     } catch (error: any) {
-      toast.error(error.message || "Thêm địa chỉ thất bại");
-    } finally {
-      setLoading(false);
+      toast.error(error?.message || "Cập nhật địa chỉ thất bại");
     }
   };
 
   const handleDeleteAddress = async (addressId: string) => {
     try {
-      setLoading(true);
-      await removeAddress(addressId);
-      const message = useAddressStore.getState().message;
-      toast.success(message);
-      await fetchUserAddresses();
+      const res = await removeAddressMutation.mutateAsync(addressId);
+      toast.success(res.message);
+      refetch();
     } catch (error: any) {
-      toast.error(error.message || "Xóa địa chỉ thất bại");
-    } finally {
-      setLoading(false);
+      toast.error(error?.message || "Xóa địa chỉ thất bại");
     }
   };
 
@@ -98,7 +92,7 @@ const AddressPage = () => {
               onClick={() => setOpenAddAddress((prev) => !prev)}
               color="secondary"
               variant="outlined"
-              disabled={loading}
+              disabled={isLoading}
             >
               {openAddAddress ? "Close form" : "Add a new address"}
             </Button>
@@ -125,21 +119,37 @@ const AddressPage = () => {
                   <AddressForm
                     onCancel={() => setOpenAddAddress(false)}
                     onSubmitForm={handleAddAddress}
-                    loading={loading}
+                    loading={isLoading}
                   />
                 </motion.div>
               )}
             </AnimatePresence>
           </motion.div>
 
-          <div className="font-oxygen">
+          <div className="space-y-2 font-oxygen">
             <h1 className="text-xl uppercase">Your Addresses</h1>
-            <AddressTable
-              addressesData={userAddresses}
-              onEditAddress={handleUpdateAddress}
-              onRemoveAddress={handleDeleteAddress}
-              loading={loading}
-            />
+
+            {/* Loading Skeleton */}
+            {isLoading ? (
+              <div className="space-y-4">
+                {Array.from({ length: 3 }).map((_, i) => (
+                  <Skeleton
+                    key={i}
+                    variant="rectangular"
+                    height={80}
+                    className="rounded-lg"
+                    animation="wave"
+                  />
+                ))}
+              </div>
+            ) : (
+              <AddressTable
+                addressesData={Array.isArray(addresses) ? addresses : []}
+                onEditAddress={handleUpdateAddress}
+                onRemoveAddress={handleDeleteAddress}
+                loading={isLoading}
+              />
+            )}
           </div>
         </div>
       </div>
