@@ -148,15 +148,15 @@ const SubCart = ({ userData, cartData, cartActions }: SubCartProps) => {
 
               <div className="flex items-center justify-between mt-2">
                 <QuantityInput
-                  value={localQuantities[item.id] ?? item.quantity}
-                  onChange={(val) => handleQuantityChange(item.id, val)}
+                  value={localQuantities[item.variantId] ?? item.quantity}
+                  onChange={(val) => handleQuantityChange(item.variantId, val)}
                 />
                 <div className="flex items-center gap-3">
-                  {localQuantities[item.id] !== undefined &&
-                    localQuantities[item.id] !== item.quantity && (
+                  {localQuantities[item.variantId] !== undefined &&
+                    localQuantities[item.variantId] !== item.quantity && (
                       <button
                         className="flex items-center gap-1 text-xs cursor-pointer text-zinc-400 hover:underline"
-                        onClick={() => handleUpdateQuantity(item.id)}
+                        onClick={() => handleUpdateQuantity(item.variantId)}
                       >
                         <SaveIcon size={20} />
                       </button>

@@ -11,6 +11,8 @@ import useCartStore from "@/store/cartStore";
 import { formatCurrency } from "@/hooks/formatCurrency";
 import { useSession } from "next-auth/react";
 import {
+  useClearUserCartMutation,
+  useRemoveUserCartItemMutation,
   useUpdateUserCartItemMutation,
   useUserCartQuery,
 } from "@/hooks/useUserCartQuery";
@@ -22,12 +24,15 @@ const Cart = () => {
   const { data: session } = useSession();
   const isGuest = !session;
   const updateCartItemMutation = useUpdateUserCartItemMutation();
-  const { cart, updateCartItem } = useCartStore();
+  const removeCartItemMutation = useRemoveUserCartItemMutation();
+  const clearCartMutation = useClearUserCartMutation();
+  const { cart, clearCart, removeFromCart, updateCartItem } = useCartStore();
   const { data: userCart, isLoading } = useUserCartQuery(
     session?.user.id || ""
   );
   const currentCart = userCart || cart;
-
+  const [selectedRows, setSelectedRows] = useState<string[]>([]);
+  console.log("selectedRows", selectedRows);
   const [localQuantities, setLocalQuantities] = useState<
     Record<string, number>
   >({});
@@ -35,11 +40,14 @@ const Cart = () => {
   const rows = useMemo(() => {
     return (
       currentCart?.items?.map((item) => ({
-        id: item.id,
+        id: item.variantId,
         product: item.variant.product.productTitle,
         variant: item.variant.VariantTitle,
         image: item.variant.product.imageUrl || "/images/no-image.png",
-        price: item.variant.discountedPrice ?? item.variant.price,
+        price:
+          item.variant.discountedPrice && item.variant.discountedPrice > 0
+            ? item.variant.discountedPrice
+            : item.variant.price,
         quantity: item.quantity,
         total: item.totalPrice,
       })) || []
@@ -58,82 +66,134 @@ const Cart = () => {
       }
     }
   };
+  const handleRemove = async () => {
+    if (isGuest) {
+      selectedRows.forEach(removeFromCart);
+      setSelectedRows([]);
+      return;
+    }
 
-  const columns: GridColDef[] = [
-    {
-      field: "product",
-      headerName: "Product",
-      headerClassName: "font-fjalla-one",
-      sortable: false,
-      flex: 1,
-      minWidth: 350,
-      renderCell: (params) => (
-        <div className="flex items-center w-full gap-2">
-          <Image
-            src={params.row.image}
-            alt={params.value}
-            width={80}
-            height={80}
-            className="object-cover rounded"
-          />
-          <div className="w-fit">
-            <p className="text-[12px] font-bold font-oxygen">
-              {params.value} - {params.row.variant}
-            </p>
+    try {
+      await Promise.all(
+        selectedRows.map((id) =>
+          removeCartItemMutation
+            .mutateAsync({ id })
+            .catch(() => toast.error(`Failed to remove item ${id}`))
+        )
+      );
+      setSelectedRows([]);
+    } catch {
+      toast.error("Some items could not be removed");
+    }
+  };
+
+  const handleClear = async () => {
+    if (isGuest) {
+      clearCart();
+    } else {
+      try {
+        const res = await clearCartMutation.mutateAsync();
+        toast.success(res.message);
+      } catch (error: any) {
+        toast.error("Failed to update cart", error);
+      }
+    }
+  };
+
+  const columns: GridColDef[] = useMemo(
+    () => [
+      {
+        field: "product",
+        headerName: "Product",
+        headerClassName: "font-fjalla-one",
+        sortable: false,
+        flex: 1,
+        minWidth: 350,
+        renderCell: (params) => (
+          <div className="flex items-center w-full gap-2">
+            <Image
+              src={params.row.image}
+              alt={params.value}
+              width={80}
+              height={80}
+              className="object-cover rounded"
+            />
+            <div className="w-fit">
+              <p className="text-[12px] font-bold font-oxygen">
+                {params.value} - {params.row.variant}
+              </p>
+            </div>
           </div>
-        </div>
-      ),
-    },
-    {
-      field: "price",
-      headerName: "Price",
-      cellClassName: "text-center",
-      headerClassName: "font-fjalla-one",
-      maxWidth: 100,
-      renderCell: (params) => (
-        <p className="w-full text-sm text-center font-oxygen">
-          {formatCurrency(params.value)}
-        </p>
-      ),
-    },
-    {
-      field: "quantity",
-      headerName: "Quantity",
-      headerClassName: "font-fjalla-one",
-      maxWidth: 120,
-      type: "number",
-      renderCell: (params) => (
-        <QuantInput
-          value={localQuantities[params.id as string] ?? params.value}
-          onChange={(newValue) => {
-            setLocalQuantities((prev) => ({
-              ...prev,
-              [params.id as string]: newValue,
-            }));
-            handleUpdateQuantity(params.id as string, newValue);
-          }}
-        />
-      ),
-    },
-    {
-      field: "total",
-      headerName: "Total",
-      headerClassName: "font-fjalla-one",
-      maxWidth: 100,
-      renderCell: (params) => (
-        <p className="text-sm font-bold font-oxygen">
-          {formatCurrency(params.value)}
-        </p>
-      ),
-    },
-  ];
-  console.log("cart", currentCart);
+        ),
+      },
+      {
+        field: "price",
+        headerName: "Price",
+        cellClassName: "text-center",
+        headerClassName: "font-fjalla-one",
+        maxWidth: 100,
+        renderCell: (params) => (
+          <p className="w-full text-sm text-center font-oxygen">
+            {formatCurrency(params.value)}
+          </p>
+        ),
+      },
+      {
+        field: "quantity",
+        headerName: "Quantity",
+        headerClassName: "font-fjalla-one",
+        maxWidth: 150,
+        renderCell: (params) => {
+          const localValue =
+            localQuantities[params.id as string] ?? params.value;
+
+          return (
+            <div className="flex flex-col items-center gap-1">
+              <QuantInput
+                value={localValue}
+                onChange={(newValue) => {
+                  setLocalQuantities((prev) => ({
+                    ...prev,
+                    [params.id as string]: newValue,
+                  }));
+                }}
+              />
+            </div>
+          );
+        },
+      },
+
+      {
+        field: "total",
+        headerName: "Total",
+        headerClassName: "font-fjalla-one",
+        maxWidth: 100,
+        renderCell: (params) => (
+          <p className="text-sm font-bold font-oxygen">
+            {formatCurrency(params.value)}
+          </p>
+        ),
+      },
+    ],
+    [localQuantities]
+  );
+  const handleBulkUpdate = async () => {
+    const changedItems = Object.entries(localQuantities).filter(([id, qty]) => {
+      const original = currentCart?.items.find((item) => item.variantId === id);
+      return original && original.quantity !== qty;
+    });
+
+    await Promise.all(
+      changedItems.map(([id, qty]) => handleUpdateQuantity(id, qty))
+    );
+  };
+
   return (
-    <div className="w-full h-screen space-y-4">
+    <div className="w-full h-full space-y-4">
       <h3 className="text-4xl text-center">Shopping Cart</h3>
       <div className="flex flex-col gap-4 md:flex-row">
-        <div className="w-full space-y-4 bg-white shadow-md rounded-xl">
-          <Paper sx={{ height: "100%", width: "100%" }}>
+        <div className="w-full h-full space-y-4 bg-white shadow-md rounded-xl">
+          <Paper>
             <DataGrid
               rows={rows}
               columns={columns}
@@ -151,9 +211,41 @@ const Cart = () => {
                   alignItems: "center",
                 },
               }}
+              onRowSelectionModelChange={(newSelection) =>
+                setSelectedRows(newSelection as string[])
+              }
             />
+            <div className="flex flex-wrap justify-end gap-2 p-2">
+              <Button
+                variant="outlined"
+                size="small"
+                onClick={handleBulkUpdate}
+                disabled={Object.keys(localQuantities).length === 0}
+              >
+                Update Cart
+              </Button>
+              <Button
+                variant="outlined"
+                color="error"
+                size="small"
+                onClick={handleRemove}
+                disabled={selectedRows.length === 0}
+              >
+                Remove Selected
+              </Button>
+              <Button
+                variant="outlined"
+                color="error"
+                size="small"
+                onClick={handleClear}
+                disabled={!currentCart?.items?.length}
+              >
+                Clear All
+              </Button>
+            </div>
           </Paper>
         </div>
+
         <div className="w-full bg-white md:w-1/2">
           <div className="flex flex-col items-start w-full gap-4 p-2">
             <h5 className="text-lg font-semibold text-gray-800">

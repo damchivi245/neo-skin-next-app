@@ -7,8 +7,8 @@ import React from "react";
 
 const CartPage = () => {
   return (
-    <div className=" size-full space-y-4 text-gray-800 ">
-      <div className="mx-3 md:mx-4 space-y-3">
+    <div className="space-y-4 text-gray-800  size-full">
+      <div className="h-full mx-3 space-y-3 md:mx-4">
         <CustomBreadcrumbs />
         <Cart />
       </div>

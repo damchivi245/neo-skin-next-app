@@ -164,7 +164,7 @@ const useCartStore = create<CartStore>()(
           const cart = state.cart || defaultCart;
 
           const updatedItems = cart.items.map((item) =>
-            item.id === itemId
+            item.variantId === itemId
               ? {
                   ...item,
                   quantity,
