@@ -1,5 +1,5 @@
 "use client";
-import { Box, TextField, Autocomplete, Button } from "@mui/material";
+import { Box, TextField, Autocomplete } from "@mui/material";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -104,7 +104,7 @@ const UpdateAddressForm = ({ addressData, onCancel, onSubmitForm }: Props) => {
 
   const onSubmit = async (data: AddressForm) => onSubmitForm(data);
   return (
-    <div className="space-y-3">
+    <div className="space-y-3 font-oxygen">
       <h2 className="text-xl ">Update your address</h2>
       <form onSubmit={handleSubmit(onSubmit)}>
         <Box
@@ -217,12 +217,18 @@ const UpdateAddressForm = ({ addressData, onCancel, onSubmitForm }: Props) => {
         </Box>
 
         <div className="flex justify-end gap-4 mt-4">
-          <Button variant="contained" color="error" onClick={onCancel}>
+          <button
+            className="text-sm text-white rounded-md bg-black px-4 py-2 cursor-pointer transition duration-300 ease-in-out transform hover:bg-gray-800 active:scale-95"
+            onClick={onCancel}
+          >
             Cancel
-          </Button>
-          <Button type="submit" color="primary" variant="contained">
-            Edit Address
-          </Button>
+          </button>
+          <button
+            type="submit"
+            className="bg-emerald-500 text-white cursor-pointer px-4 py-2 rounded-md text-sm disabled:opacity-50 disabled:cursor-not-allowed transition duration-300 ease-in-out transform hover:bg-emerald-600 active:scale-95"
+          >
+            Edit
+          </button>
         </div>
       </form>
     </div>

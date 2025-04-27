@@ -20,7 +20,7 @@ export default function Navbar() {
   return (
     <nav className="hidden text-black shadow-md bg-primary-foreground md:block">
       <div className="flex items-center justify-between p-2 mx-8">
-        <NavLogo />
+        <NavLogo className="text-xl" />
         <div className="flex items-center justify-center gap-2">
           <UserDrawer />
           <CartDrawer />

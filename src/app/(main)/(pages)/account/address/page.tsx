@@ -35,7 +35,7 @@ const AddressPage = () => {
     isLoading,
     refetch,
   } = useUserAddressesQuery(session?.user.id || "");
-  console.log("addresses", addresses);
+
   const addAddressMutation = useAddAddressMutation();
   const updateAddressMutation = useUpdateAddressMutation();
   const removeAddressMutation = useRemoveAddressMutation();

@@ -2,7 +2,7 @@ import React, { useState, useMemo } from "react";
 import QuantityInput from "../ui/quantity-input";
 import Button from "@mui/material/Button";
 import ProductCarousel from "./products-carousel";
-import { products } from "@/app/page";
+import { products } from "@/app/(main)/page";
 import { Product } from "@/app/types/dataType";
 import {
   FormControl,

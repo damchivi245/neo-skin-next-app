@@ -1,3 +1,4 @@
+"use client";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Address } from "@/app/types/dataType";
 import {
@@ -8,7 +9,6 @@ import {
   TableRow,
   Paper,
   Typography,
-  Button,
 } from "@mui/material";
 import { toast } from "sonner";
 import AlertDialog from "../Popup/custom-dialog";
@@ -50,7 +50,7 @@ export default function AddressList({
   };
 
   return (
-    <div className="min-h-[60vh] space-y-4">
+    <div className="min-h-[100vh] space-y-4">
       {addressesData?.length ? (
         addressesData.map((address, index) => (
           <div key={address.id} className="space-y-2 text-sm">
@@ -100,7 +100,7 @@ export default function AddressList({
               </Table>
             </TableContainer>
 
-            <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center justify-end gap-3">
               <AlertDialog isOpen={open}>
                 <UpdateAddressForm
                   addressData={address}
@@ -111,23 +111,20 @@ export default function AddressList({
                 />
               </AlertDialog>
 
-              <Button
-                variant="contained"
-                color="primary"
-                onClick={handleDialogOpen}
-                disabled={loading}
-              >
-                Edit Address
-              </Button>
-
-              <Button
+              <button
                 onClick={() => address.id && onRemoveAddress?.(address.id)}
-                variant="contained"
-                color="error"
+                className="text-sm text-white rounded-md bg-black px-4 py-2 cursor-pointer transition duration-300 ease-in-out transform hover:bg-gray-800 active:scale-95"
                 disabled={loading}
               >
                 Delete
-              </Button>
+              </button>
+              <button
+                className="bg-emerald-500 text-white cursor-pointer px-4 py-2 rounded-md text-sm disabled:opacity-50 disabled:cursor-not-allowed transition duration-300 ease-in-out transform hover:bg-emerald-600 active:scale-95"
+                onClick={handleDialogOpen}
+                disabled={loading}
+              >
+                Edit
+              </button>
             </div>
           </div>
         ))

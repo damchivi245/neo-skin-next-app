@@ -5,8 +5,12 @@ import {
 } from "../validators/order.schema";
 import { ProductQuery } from "@/app/types/query";
 import { parseQuery } from "../helpers/parseQuery";
-
+import Stripe from "stripe";
 const prisma = new PrismaClient();
+
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
+  apiVersion: "2025-03-31.basil", // hoặc phiên bản bạn đang dùng
+});
 
 export const orderService = {
   async createOrder(rawData: unknown) {
@@ -28,6 +32,40 @@ export const orderService = {
       message: `Create order successfully`,
       data: order,
     };
+  },
+  async createOrderWithStripe(orderId: string) {
+    if (!orderId) {
+      return new Response("Missing orderId", { status: 400 });
+    }
+
+    // Lấy đơn hàng từ DB (giả sử có field totalAmount)
+    const order = await prisma.order.findUnique({
+      where: { id: orderId },
+    });
+
+    if (!order) {
+      return new Response("Order not found", { status: 404 });
+    }
+
+    try {
+      const paymentIntent = await stripe.paymentIntents.create({
+        amount: order.totalAmount * 100, // đơn vị là cent
+        currency: "usd",
+        metadata: {
+          orderId: order.id,
+        },
+      });
+
+      return new Response(
+        JSON.stringify({ clientSecret: paymentIntent.client_secret }),
+        {
+          status: 200,
+        }
+      );
+    } catch (error) {
+      console.error("Stripe Error:", error);
+      return new Response("Stripe error", { status: 500 });
+    }
   },
 
   async getAllOrders(query: ProductQuery) {

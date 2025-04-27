@@ -17,6 +17,7 @@ import {
   useUserCartQuery,
 } from "@/hooks/useUserCartQuery";
 import { toast } from "sonner";
+import Link from "next/link";
 
 const paginationModel = { page: 0, pageSize: 5 };
 
@@ -255,20 +256,25 @@ const Cart = () => {
             <div className="w-full space-y-2">
               <h6 className="text-sm text-gray-600">SUBTOTAL</h6>
               <p className="text-2xl font-bold text-gray-900 font-oxygen">
-                {formatCurrency(currentCart?.totalPrice || 0)}
+                {formatCurrency(
+                  (currentCart?.totalDiscount ?? currentCart?.totalPrice) || 0
+                )}
               </p>
               <p className="text-xs text-gray-500 font-oxygen">
                 Shipping calculated at checkout
               </p>
             </div>
-            <Button
-              variant="contained"
-              fullWidth
-              sx={{ fontWeight: "bold", color: "white" }}
-              size="large"
-            >
-              PROCEED TO CHECKOUT
-            </Button>
+
+            <Link href="/checkout" passHref legacyBehavior>
+              <Button
+                variant="contained"
+                fullWidth
+                sx={{ fontWeight: "bold", color: "white" }}
+                size="large"
+              >
+                PROCEED TO CHECKOUT
+              </Button>
+            </Link>
           </div>
         </div>
       </div>

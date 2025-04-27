@@ -1,8 +1,12 @@
 import Link from "next/link";
 
-export default function NavLogo() {
+interface NavLogoProps {
+  className?: string;
+}
+
+export default function NavLogo({ className }: NavLogoProps) {
   return (
-    <Link href={"/"} className="text-xl font-bold font-oxygen">
+    <Link href={"/"} className={`font-oxygen font-bold ${className}`}>
       NeoSkin
     </Link>
   );

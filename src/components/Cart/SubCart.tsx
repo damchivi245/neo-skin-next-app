@@ -92,7 +92,6 @@ const SubCart = ({ userData, cartData, cartActions }: SubCartProps) => {
       }
     }
   };
-
   return (
     <div className="w-full space-y-2 font-oxygen min-h-[65vh]">
       <button
@@ -123,7 +122,6 @@ const SubCart = ({ userData, cartData, cartActions }: SubCartProps) => {
                 />
               </div>
             </div>
-
             {/* Info */}
             <div className="flex flex-col justify-between col-span-4">
               <div className="space-y-1">
@@ -170,6 +168,7 @@ const SubCart = ({ userData, cartData, cartActions }: SubCartProps) => {
                 </div>
               </div>
             </div>
+           
           </div>
         ))
       )}

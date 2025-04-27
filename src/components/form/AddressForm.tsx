@@ -1,5 +1,5 @@
 "use client";
-import { Box, Button, TextField, Autocomplete } from "@mui/material";
+import { Box, TextField, Autocomplete } from "@mui/material";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -29,7 +29,7 @@ export const addressSchema = z.object({
 type AddressForm = z.infer<typeof addressSchema>;
 
 type Props = {
-  onCancel: () => void;
+  onCancel?: () => void;
   onSubmitForm: (data: AddressForm) => void;
   loading: boolean;
 };
@@ -88,20 +88,26 @@ const AddressForm = ({ onCancel, onSubmitForm, loading }: Props) => {
           helperText={errors.userId?.message}
           hidden
         />
-        <TextField
-          {...register("fullName")}
-          error={!!errors.fullName}
-          helperText={errors.fullName?.message}
-          size="small"
-          label="Full Name"
-        />
-        <TextField
-          {...register("phone")}
-          error={!!errors.phone}
-          helperText={errors.phone?.message}
-          size="small"
-          label="Phone"
-        />
+
+        <Box sx={{ display: "flex", flexDirection: "row", gap: 2 }}>
+          <TextField
+            fullWidth
+            {...register("fullName")}
+            error={!!errors.fullName}
+            helperText={errors.fullName?.message}
+            size="small"
+            label="Full Name"
+          />
+          <TextField
+            fullWidth
+            {...register("phone")}
+            error={!!errors.phone}
+            helperText={errors.phone?.message}
+            size="small"
+            label="Phone"
+          />
+        </Box>
+
         <TextField
           {...register("street")}
           error={!!errors.street}
@@ -117,85 +123,91 @@ const AddressForm = ({ onCancel, onSubmitForm, loading }: Props) => {
           label="Postal Code"
         />
 
-        {/* Country */}
-        <Autocomplete
-          options={countries}
-          getOptionLabel={(o) => o.name}
-          isOptionEqualToValue={(o, v) => o.name === v.name}
-          value={selectedCountry}
-          onChange={(_, val) => {
-            setSelectedCountry(val);
-            setSelectedState(null);
-            setSelectedCity(null);
-            setValue("country", val?.name || "");
-          }}
-          renderInput={(params) => (
-            <TextField
-              {...params}
-              label="Country"
-              size="small"
-              error={!!errors.country}
-              helperText={errors.country?.message}
-            />
-          )}
-        />
-
-        {/* State */}
-        <Autocomplete
-          options={states}
-          getOptionLabel={(o) => o.name}
-          isOptionEqualToValue={(o, v) => o.name === v.name}
-          value={selectedState}
-          onChange={(_, val) => {
-            setSelectedState(val);
-            setSelectedCity(null);
-            setValue("state", val?.name || "");
-          }}
-          renderInput={(params) => (
-            <TextField
-              {...params}
-              label="State"
-              size="small"
-              error={!!errors.state}
-              helperText={errors.state?.message}
-            />
-          )}
-        />
-
-        {/* City */}
-        <Autocomplete
-          options={cities}
-          getOptionLabel={(o) => o.name}
-          isOptionEqualToValue={(o, v) => o.name === v.name}
-          value={selectedCity}
-          onChange={(_, val) => {
-            setSelectedCity(val);
-            setValue("city", val?.name || "");
-          }}
-          renderInput={(params) => (
-            <TextField
-              {...params}
-              label="City / District"
-              size="small"
-              error={!!errors.city}
-              helperText={errors.city?.message}
-            />
-          )}
-        />
+        <Box sx={{ display: "flex", flexDirection: "row", gap: 2 }}>
+          {" "}
+          {/* Country */}
+          <Autocomplete
+            fullWidth
+            options={countries}
+            getOptionLabel={(o) => o.name}
+            isOptionEqualToValue={(o, v) => o.name === v.name}
+            value={selectedCountry}
+            onChange={(_, val) => {
+              setSelectedCountry(val);
+              setSelectedState(null);
+              setSelectedCity(null);
+              setValue("country", val?.name || "");
+            }}
+            renderInput={(params) => (
+              <TextField
+                {...params}
+                label="Country"
+                size="small"
+                error={!!errors.country}
+                helperText={errors.country?.message}
+              />
+            )}
+          />
+          {/* State */}
+          <Autocomplete
+            fullWidth
+            options={states}
+            getOptionLabel={(o) => o.name}
+            isOptionEqualToValue={(o, v) => o.name === v.name}
+            value={selectedState}
+            onChange={(_, val) => {
+              setSelectedState(val);
+              setSelectedCity(null);
+              setValue("state", val?.name || "");
+            }}
+            renderInput={(params) => (
+              <TextField
+                {...params}
+                label="State"
+                size="small"
+                error={!!errors.state}
+                helperText={errors.state?.message}
+              />
+            )}
+          />
+          {/* City */}
+          <Autocomplete
+            fullWidth
+            options={cities}
+            getOptionLabel={(o) => o.name}
+            isOptionEqualToValue={(o, v) => o.name === v.name}
+            value={selectedCity}
+            onChange={(_, val) => {
+              setSelectedCity(val);
+              setValue("city", val?.name || "");
+            }}
+            renderInput={(params) => (
+              <TextField
+                {...params}
+                label="City / District"
+                size="small"
+                error={!!errors.city}
+                helperText={errors.city?.message}
+              />
+            )}
+          />
+        </Box>
       </Box>
 
       <div className="flex justify-end gap-4 mt-4">
-        <Button variant="contained" color="error" onClick={onCancel}>
+        <button
+          className="text-sm text-white rounded-md bg-black px-4 py-2 cursor-pointer transition duration-300 ease-in-out transform hover:bg-gray-800 active:scale-95"
+          onClick={onCancel}
+        >
           Cancel
-        </Button>
-        <Button
+        </button>
+        <button
           type="submit"
           disabled={loading}
-          color="primary"
-          variant="contained"
+          className="bg-emerald-500 text-white cursor-pointer px-4 py-2 rounded-md text-sm disabled:opacity-50 disabled:cursor-not-allowed transition duration-300 ease-in-out transform hover:bg-emerald-600 active:scale-95"
         >
           {loading ? " Adding Address..." : " Add Address"}
-        </Button>
+        </button>
       </div>
     </form>
   );

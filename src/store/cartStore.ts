@@ -91,7 +91,8 @@ const useCartStore = create<CartStore>()(
                     ...cartItem,
                     quantity: cartItem.quantity + item.quantity,
                     totalPrice:
-                      (cartItem.totalPrice / cartItem.quantity) *
+                      ((cartItem.totalDiscount ?? cartItem.totalPrice) /
+                        cartItem.quantity) *
                       (cartItem.quantity + item.quantity),
                   }
                 : cartItem

@@ -14,6 +14,7 @@ import {
 } from "@/hooks/useUserCartQuery";
 import useCartStore from "@/store/cartStore";
 import { useSession } from "next-auth/react";
+import Link from "next/link";
 
 export default function CartDrawer() {
   const { data: session } = useSession();
@@ -29,7 +30,7 @@ export default function CartDrawer() {
   if (isLoading) return null; // loading UI nếu cần
 
   const currentCart = userCart || cart; // Nếu có userCart thì dùng, không thì lấy cartStore
-
+  console.log("currentCart", currentCart);
   return (
     <SwipeableTemporaryDrawer
       title="My Shopping Cart"
@@ -66,22 +67,25 @@ export default function CartDrawer() {
             </p>
           </div>
           <div className="flex flex-col w-full gap-2">
-            <Button
-              size="small"
-              variant="contained"
-              className="font-bold uppercase"
-            >
-              Proceed to checkout
-            </Button>
-            <Button
-              size="small"
-              variant="contained"
-              className="font-bold uppercase"
-              color="secondary"
-              href="/cart"
-            >
-              View Shopping Cart
-            </Button>
+            <Link href="/checkout" passHref legacyBehavior>
+              <Button
+                size="small"
+                variant="contained"
+                className="font-bold uppercase"
+              >
+                Proceed to checkout
+              </Button>
+            </Link>
+            <Link href="/cart" passHref legacyBehavior>
+              <Button
+                size="small"
+                variant="contained"
+                className="font-bold uppercase"
+                color="secondary"
+              >
+                View Shopping Cart
+              </Button>
+            </Link>
           </div>
         </div>
       </div>
