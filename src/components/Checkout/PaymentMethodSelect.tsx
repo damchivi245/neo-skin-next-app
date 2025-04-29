@@ -7,6 +7,9 @@ import { getAuthAxios } from "@/lib/axiosAuth";
 import { useUserCartQuery } from "@/hooks/useUserCartQuery";
 import { useSession } from "next-auth/react";
 import { CartItem } from "@/app/types/dataType";
+import { useShippingStore } from "@/store/shippingStore";
+import { toast } from "sonner";
+import { useLocalAddressStore } from "@/store/addressStore";
 
 const methods = [
   { id: "credit", label: "Credit Card", icon: "/images/credit-card.png" },
@@ -21,10 +24,14 @@ type Props = {
 export default function PaymentMethodSelect({ value, onChange }: Props) {
   const { data: session } = useSession();
   const { data: userCart } = useUserCartQuery(session?.user.id || "");
+  const { shippingPrice, selectedShippingMethod } = useShippingStore(); // Sử dụng Zustand store để lấy và set phương thức vận chuyển
+  const { LocalAddresses } = useLocalAddressStore();
+
+  const firstAddress = `${LocalAddresses[0].street}, ${LocalAddresses[0].city}, ${LocalAddresses[0].state}, ${LocalAddresses[0].country}`;
   const handlePayment = async () => {
     try {
       if (!userCart) {
-        console.error("Cart is empty");
+        toast.error("Cart is empty");
         return;
       }
       const axios = await getAuthAxios();
@@ -40,8 +47,10 @@ export default function PaymentMethodSelect({ value, onChange }: Props) {
       const response = await axios.post(endpoint, {
         currency: "usd",
         items,
+        shipping: shippingPrice,
+        shippingType: selectedShippingMethod,
+        shippingInfo: firstAddress,
       });
-      console.log("response", response.data);
 
       if (response.data?.url) {
         // Chuyển hướng người dùng đến trang thanh toán của bên thứ ba

@@ -16,7 +16,7 @@ export default function UserDrawer() {
       trigger={<CustomIconButton button={userBtn} />}
       anchor="right"
     >
-      <div className="w-[80vw] md:w-[35vw] p-2">
+      <div className="w-[80vw] md:w-[43vw] p-2 ">
         {session?.user ? <SubUser userData={session.user} /> : <Login />}
       </div>
     </SwipeableTemporaryDrawer>

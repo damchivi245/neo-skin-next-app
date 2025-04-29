@@ -5,6 +5,16 @@ import { orderService } from "@/app/lib/services/order.service";
 import { Params } from "@/app/types/query";
 import { NextRequest, NextResponse } from "next/server";
 
+// 📌 GET: /api/order/[id]
+const getUserOrdersHandler = async (req: NextRequest, userId: string) => {
+  try {
+    const result = await orderService.getOrderById(userId);
+    return NextResponse.json(safeJson(result), { status: 200 });
+  } catch (error) {
+    return errorHandler(error, "Fail to fetch orders");
+  }
+};
+
 // 📌 PUT: /api/order/[id]
 const updateOrderHandler = async (req: NextRequest, { params }: Params) => {
   try {
@@ -26,5 +36,6 @@ const deleteOrderHandler = async (_: NextRequest, { params }: Params) => {
   }
 };
 
+export const GET = withAuth(getUserOrdersHandler, "user");
 export const PUT = withAuth(updateOrderHandler, "user");
 export const DELETE = withAuth(deleteOrderHandler, "user");

@@ -37,7 +37,7 @@ export function withAuth(handler: Function, requiredRole: string) {
         { status: 403 }
       );
     }
-    const params = context.params || {};
+    const params = (await context.params) || {};
     // Truyền cả req, userId và context
     return handler(req, session.user.id, { params });
   };

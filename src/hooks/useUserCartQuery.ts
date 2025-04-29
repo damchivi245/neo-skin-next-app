@@ -5,7 +5,7 @@ import { APIResponse, Cart, CartItem } from "@/app/types/dataType";
 import { LocalCart } from "@/store/cartStore";
 
 // Query lấy giỏ hàng của user
-export const useUserCartQuery = (userId: string) => {
+export const useUserCartQuery = (userId: string, enabled = true) => {
   return useQuery({
     queryKey: ["user-cart", userId],
     queryFn: async () => {
@@ -15,7 +15,7 @@ export const useUserCartQuery = (userId: string) => {
       );
       return res.data.data;
     },
-    enabled: !!userId,
+    enabled: !!userId && enabled,
     refetchOnWindowFocus: false,
   });
 };

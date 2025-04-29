@@ -160,8 +160,8 @@ export const cartItemService = {
   },
 
   async updateCartItemQuantity(id: string, quantity: number) {
-    const item = await prisma.cartItem.findUnique({
-      where: { id },
+    const item = await prisma.cartItem.findFirst({
+      where: { variantId: id },
       include: { variant: true },
     });
     if (!item) throw new Error("Cart item not found");
@@ -172,7 +172,7 @@ export const cartItemService = {
     const totalDiscount = (item.variant.discountedPrice ?? 0) * quantity;
 
     await prisma.cartItem.update({
-      where: { id },
+      where: { id: item.id },
       data: {
         quantity,
         totalPrice,

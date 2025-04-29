@@ -5,7 +5,7 @@ import Link from "next/link";
 import { APIResponse, Cart } from "@/app/types/dataType";
 import Image from "next/image";
 import { useState } from "react";
-import { SaveIcon, Trash2Icon } from "lucide-react";
+import { RotateCcwIcon, XIcon } from "lucide-react";
 import { UseMutationResult } from "@tanstack/react-query";
 import { SessionUser } from "@/app/types/session";
 import { toast } from "sonner";
@@ -109,7 +109,7 @@ const SubCart = ({ userData, cartData, cartActions }: SubCartProps) => {
         currentCartItems?.map((item) => (
           <div
             key={item.id}
-            className="grid grid-cols-6 gap-3 p-3 transition border rounded-md hover:shadow-sm"
+            className=" grid grid-cols-6 gap-3 p-3 transition border rounded-md hover:shadow-sm"
           >
             {/* Image */}
             <div className="col-span-2">
@@ -149,26 +149,25 @@ const SubCart = ({ userData, cartData, cartActions }: SubCartProps) => {
                   value={localQuantities[item.variantId] ?? item.quantity}
                   onChange={(val) => handleQuantityChange(item.variantId, val)}
                 />
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-3 transition-opacity">
                   {localQuantities[item.variantId] !== undefined &&
                     localQuantities[item.variantId] !== item.quantity && (
                       <button
-                        className="flex items-center gap-1 text-xs cursor-pointer text-zinc-400 hover:underline"
+                        className="text-gray-500 hover:text-blue-600 transition cursor-pointer"
                         onClick={() => handleUpdateQuantity(item.variantId)}
                       >
-                        <SaveIcon size={20} />
+                        <RotateCcwIcon size={20} />
                       </button>
                     )}
                   <button
-                    className="flex items-center gap-1 text-xs text-red-500 cursor-pointer hover:underline"
+                    className="text-red-500 hover:text-red-600 transition cursor-pointer"
                     onClick={() => handleRemove(item.variantId)}
                   >
-                    <Trash2Icon size={20} />
+                    <XIcon size={20} />
                   </button>
                 </div>
               </div>
             </div>
-           
           </div>
         ))
       )}

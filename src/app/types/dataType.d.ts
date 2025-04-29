@@ -137,6 +137,10 @@ export type Order = {
   status: OrderStatus;
   currency: string;
   shippingInfo: string;
+  shippingType?: string;
+  paypalOrderId?: string;
+  stripePaymentIntentId?: string;
+
   address: Address;
   addressId: string;
   createdAt: DateTime;

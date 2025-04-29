@@ -18,7 +18,8 @@ const updateCartItemHandler = async (
   context: RouteContext
 ) => {
   try {
-    const { id } = context.params;
+    const { id } = await context.params;
+    console.log("check id update", id);
     const body = await req.json();
     const { quantity } = body;
 
@@ -40,8 +41,7 @@ const deleteCartItemHandler = async (
   context: { params: { id: string } }
 ) => {
   try {
-    const { id } = context.params;
-    console.log("id", id);
+    const { id } = await context.params;
     const result = await cartItemService.removeCartItem(id);
     return NextResponse.json(safeJson(result), { status: 200 });
   } catch (error) {

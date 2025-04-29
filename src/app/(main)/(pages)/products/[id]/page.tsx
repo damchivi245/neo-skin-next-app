@@ -38,7 +38,11 @@ const ProductDetailPage = () => {
       );
     }
 
-    return <ProductDetail data={data.data} />;
+    return (
+      <div className="container md:mx-auto mx-3 size-full">
+        <ProductDetail data={data.data} />
+      </div>
+    );
   };
 
   return (

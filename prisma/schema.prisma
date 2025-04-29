@@ -197,6 +197,7 @@ model Order {
   status         OrderStatus @default(pending)
   currency       String      @default("USD")
   shippingInfo   String?
+  shippingType  String?
   paypalOrderId String?
   stripePaymentIntentId String?
   

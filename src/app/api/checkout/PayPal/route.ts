@@ -11,9 +11,15 @@ const createOrderWithPayPalHandler = async (req: NextRequest) => {
 
   try {
     const body = await req.json();
-    const { items, currency } = body;
+    const { items, currency, shipping, shippingType, shippingInfo } = body;
 
-    const order = await createPayPalOrder(items, currency);
+    const order = await createPayPalOrder(
+      items,
+      currency,
+      shipping,
+      shippingType,
+      shippingInfo
+    );
 
     return new Response(JSON.stringify({ url: order.approvalUrl }), {
       status: 200,

@@ -16,10 +16,12 @@ const createCaptureHandler = async (req: NextRequest, userId: string) => {
   try {
     const body = await req.json();
     const { orderId } = body;
-    console.log("orderId", orderId);
 
     if (!orderId) {
-      return NextResponse.json({ message: "Missing orderId" }, { status: 400 });
+      return NextResponse.json(
+        { message: "Missing orderId or shippingType" },
+        { status: 400 }
+      );
     }
 
     // Capture PayPal order
@@ -29,13 +31,16 @@ const createCaptureHandler = async (req: NextRequest, userId: string) => {
       captureResult.purchase_units[0].payments.captures[0].amount.value;
     const currency =
       captureResult.purchase_units[0].payments.captures[0].amount.currency_code;
-
+    const shippingType = captureResult.purchase_units[0].custom_id;
+    const shippingInfo = captureResult.purchase_units[0].description;
     // Ghi đơn hàng vào DB
     const result = await orderService.createOrderWithPayPal({
       userId: userId,
       totalAmount: parseInt(amount),
       currency,
       paypalOrderId: orderId,
+      shippingType,
+      shippingInfo,
     });
 
     return NextResponse.json(safeJson(result), { status: 200 });

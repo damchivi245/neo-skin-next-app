@@ -20,17 +20,18 @@ export default function CartDrawer() {
   const { data: session } = useSession();
 
   const { cart, clearCart, removeFromCart, updateCartItem } = useCartStore();
-  const { data: userCart, isLoading } = useUserCartQuery(
-    session?.user.id || ""
-  );
+
   const updateCartItemMutation = useUpdateUserCartItemMutation();
   const removeCartItemMutation = useRemoveUserCartItemMutation();
   const clearCartMutation = useClearUserCartMutation();
+  const isCartSynced = useCartStore((state) => state.isCartSynced);
+  const { data: userCart, isLoading } = useUserCartQuery(
+    session?.user.id || "",
+    isCartSynced
+  );
+  if (isLoading) return null;
 
-  if (isLoading) return null; // loading UI nếu cần
-
-  const currentCart = userCart || cart; // Nếu có userCart thì dùng, không thì lấy cartStore
-  console.log("currentCart", currentCart);
+  const currentCart = userCart || cart;
   return (
     <SwipeableTemporaryDrawer
       title="My Shopping Cart"
@@ -72,6 +73,7 @@ export default function CartDrawer() {
                 size="small"
                 variant="contained"
                 className="font-bold uppercase"
+                disabled={!session || !currentCart?.itemCount}
               >
                 Proceed to checkout
               </Button>

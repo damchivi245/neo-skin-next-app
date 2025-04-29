@@ -270,6 +270,7 @@ const Cart = () => {
                 fullWidth
                 sx={{ fontWeight: "bold", color: "white" }}
                 size="large"
+                disabled={!session || !currentCart?.itemCount}
               >
                 PROCEED TO CHECKOUT
               </Button>

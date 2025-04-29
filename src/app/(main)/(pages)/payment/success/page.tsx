@@ -1,17 +1,25 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { getAuthAxios } from "@/lib/axiosAuth";
+import useCartStore from "@/store/cartStore";
+import { useClearUserCartMutation } from "@/hooks/useUserCartQuery";
+import { toast } from "sonner";
+import { CheckCircle } from "lucide-react";
+import { motion } from "framer-motion";
 
 export default function PaymentSuccess() {
   const router = useRouter();
+  const { clearCart } = useCartStore();
+  const clearCartMutation = useClearUserCartMutation();
 
   useEffect(() => {
     const capturePayment = async () => {
       const url = new URL(window.location.href);
-      const paypalToken = url.searchParams.get("token"); // PayPal
-      const stripeSessionId = url.searchParams.get("session_id"); // Stripe
+      const paypalToken = url.searchParams.get("token");
+      const stripeSessionId = url.searchParams.get("session_id");
 
       if (!paypalToken && !stripeSessionId) {
         console.error("Không tìm thấy token thanh toán (PayPal hoặc Stripe)");
@@ -21,35 +29,55 @@ export default function PaymentSuccess() {
       try {
         const axios = await getAuthAxios();
 
-        // Xử lý PayPal payment capture
+        const requests = [];
+
         if (paypalToken) {
-          const response = await axios.post("/checkout/PayPal/capture", {
-            orderId: paypalToken,
-          });
-          console.log("PayPal Capture thành công", response.data);
+          requests.push(
+            axios.post("/checkout/PayPal/capture", {
+              orderId: paypalToken,
+            })
+          );
         }
 
-        // Xử lý Stripe payment capture
         if (stripeSessionId) {
-          const response = await axios.post("/checkout/stripe/capture", {
-            sessionId: stripeSessionId,
-          });
-          console.log("Stripe Capture thành công", response.data);
+          requests.push(
+            axios.post("/checkout/stripe/capture", {
+              sessionId: stripeSessionId,
+            })
+          );
         }
 
-        // Nếu cả hai đều thành công hoặc không có lỗi, chuyển hướng về tài khoản
+        // Thêm xoá giỏ hàng song song luôn
+        requests.push(clearCartMutation.mutateAsync());
+
+        await Promise.all(requests);
+
+        clearCart(); // clear local store sau khi API xoá thành công
         router.push("/account");
-      } catch (error) {
-        console.error("Lỗi khi capture thanh toán:", error);
+      } catch (error: any) {
+        toast.error(error?.message || "Payment failed");
       }
     };
 
     capturePayment();
-  }, [router]);
+  }, [router, clearCart, clearCartMutation]);
 
   return (
-    <div className="w-full h-screen p-6 text-xl text-center">
-      Đang xác nhận thanh toán...
+    <div className="w-full h-screen flex items-center justify-center ">
+      <motion.div
+        initial={{ scale: 0.8, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        transition={{ duration: 0.4 }}
+        className="text-center p-6 bg-white rounded-2xl shadow-xl max-w-sm w-full"
+      >
+        <motion.div className="flex justify-center mb-4">
+          <CheckCircle className="text-emerald-500" size={64} />
+        </motion.div>
+        <h2 className="text-2xl font-semibold text-gray-800 mb-2">
+          Payment Successful!
+        </h2>
+        <p className="text-gray-600">Redirecting to your account...</p>
+      </motion.div>
     </div>
   );
 }

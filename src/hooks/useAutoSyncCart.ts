@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/exhaustive-deps */
 "use client";
 
 import { useLocalAddressStore } from "@/store/addressStore";
@@ -20,18 +21,13 @@ export default function SyncCart() {
       syncCartAfterLogin(session.user.id);
       useLocalAddressStore.getState().clearAddresses();
     }
+  }, [session?.user?.id, isCartSynced]); // chỉ phụ thuộc session id & cờ đã đồng bộ
+  useEffect(() => {
     if (status === "unauthenticated") {
       resetCartSync();
       resetAddressesSync();
     }
-  }, [
-    session,
-    status,
-    isCartSynced,
-    syncCartAfterLogin,
-    resetCartSync,
-    resetAddressesSync,
-  ]);
+  }, [status]); // không liên quan đến login nên không để chung
 
   return null;
 }

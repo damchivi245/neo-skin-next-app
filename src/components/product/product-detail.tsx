@@ -2,7 +2,6 @@ import React, { useState, useMemo } from "react";
 import QuantityInput from "../ui/quantity-input";
 import Button from "@mui/material/Button";
 import ProductCarousel from "./products-carousel";
-import { products } from "@/app/(main)/page";
 import { Product } from "@/app/types/dataType";
 import {
   FormControl,
@@ -21,6 +20,7 @@ import {
   useAddToUserCartMutation,
   useUserCartQuery,
 } from "@/hooks/useUserCartQuery";
+import { useProductsQuery } from "@/hooks/useProductsQuery";
 
 type ProductProps = {
   data: Product | null;
@@ -29,7 +29,11 @@ type ProductProps = {
 const ProductDetail: React.FC<ProductProps> = ({ data }) => {
   const { data: session } = useSession();
   const { data: userCart } = useUserCartQuery(session?.user.id || "");
-
+  const { data: productsData } = useProductsQuery({
+    filter: data
+      ? { brandId: data.brand.id, productTypeId: data.productTypeId }
+      : undefined,
+  });
   const [selectedVariantId, setSelectedVariantId] = useState(
     data?.variants?.[0]?.id || ""
   );
@@ -156,7 +160,7 @@ const ProductDetail: React.FC<ProductProps> = ({ data }) => {
             </FormControl>
           </div>
 
-          <div className="flex items-center gap-3 justify-baseline">
+          <div className="flex items-center gap-3 justify-between w-full">
             <QuantityInput
               value={cartQuantity}
               onChange={(val) => setCartQuantity(val)}
@@ -166,6 +170,7 @@ const ProductDetail: React.FC<ProductProps> = ({ data }) => {
               disabled={!selectedVariant}
               className="w-full text-white uppercase"
               size="small"
+              fullWidth
               variant="contained"
               sx={{ font: "inherit", color: "white" }}
             >
@@ -192,10 +197,10 @@ const ProductDetail: React.FC<ProductProps> = ({ data }) => {
       </div>
 
       {data && (
-        <>
-          <ProductCarousel products={products} />
+        <div className="w-full flex flex-col gap-4">
+          <ProductCarousel products={productsData?.data} />
           <ProductSpecs data={data} selectedVariantId={selectedVariantId} />
-        </>
+        </div>
       )}
     </div>
   );

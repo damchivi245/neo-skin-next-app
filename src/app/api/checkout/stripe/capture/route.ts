@@ -38,12 +38,18 @@ const createStripeCaptureHandler = async (req: NextRequest, userId: string) => {
     const amount = paymentIntent.amount; // Đã ở đơn vị cents
     const currency = paymentIntent.currency;
 
+    // Define shippingType (example: 'standard' or any appropriate value)
+    const shippingType = session?.metadata?.shippingType;
+    const shippingInfo = session?.metadata?.shippingInfo;
+
     // Ghi đơn hàng vào database
     const result = await orderService.createOrderWithStripe({
       userId,
       totalAmount: amount / 100,
       currency,
       stripePaymentIntentId: paymentIntentId,
+      shippingType: shippingType ? String(shippingType) : undefined,
+      shippingInfo: shippingInfo ? String(shippingInfo) : undefined,
     });
 
     return NextResponse.json(safeJson(result), { status: 200 });

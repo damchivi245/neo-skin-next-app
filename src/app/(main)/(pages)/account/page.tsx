@@ -17,7 +17,6 @@ const UserProfilePage = () => {
   const { data: userDetail, isLoading } = useFetchUserById(
     session?.user.id || ""
   );
-  console.log("user", userDetail);
   if (isLoading) {
     return (
       <div className="flex items-center justify-center w-full h-screen bg-white">
@@ -40,6 +39,7 @@ const UserProfilePage = () => {
                 variant="outlined"
                 color={!viewAccountDetails ? "primary" : "secondary"}
                 onClick={() => setViewAccountDetails(false)}
+                size="small"
               >
                 Order History
               </Button>
@@ -47,6 +47,7 @@ const UserProfilePage = () => {
                 variant="outlined"
                 color={viewAccountDetails ? "primary" : "secondary"}
                 onClick={() => setViewAccountDetails(true)}
+                size="small"
               >
                 Account Details
               </Button>

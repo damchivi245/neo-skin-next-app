@@ -12,6 +12,7 @@ async function clear() {
   await prisma.cart.deleteMany();
   await prisma.variant.deleteMany();
   await prisma.product.deleteMany();
+  await prisma.color.deleteMany();
   await prisma.post.deleteMany();
   await prisma.user.deleteMany();
 

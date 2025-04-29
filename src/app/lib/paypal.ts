@@ -3,18 +3,25 @@ import { PayPalClient } from "./paypalClient";
 import * as PayPal from "@paypal/checkout-server-sdk";
 import { Category } from "@paypal/checkout-server-sdk/lib/orders/lib";
 
-export async function createPayPalOrder(items: any[], currency: string) {
+export async function createPayPalOrder(
+  items: any[],
+  currency: string,
+  shipping: number,
+  shippingType: string,
+  shippingInfo: string
+) {
   const baseUrl = process.env.NEXT_PUBLIC_URL;
   const request = new PayPal.orders.OrdersCreateRequest();
   request.prefer("return=representation");
 
   // Tính tổng giá trị giỏ hàng
-  const totalAmount = items.reduce((sum, item) => {
-    const price = item.amount;
-
-    return sum + price * item.quantity;
+  const itemTotal = items.reduce((sum, item) => {
+    return sum + item.amount * item.quantity;
   }, 0);
 
+  const shippingFee = parseFloat(shipping.toFixed(2)); // ví dụ: 5.00
+
+  const totalAmount = itemTotal + shippingFee;
   // Kiểm tra nếu tổng giỏ hàng là 0 hoặc âm
   if (totalAmount <= 0) {
     throw new Error(
@@ -25,17 +32,19 @@ export async function createPayPalOrder(items: any[], currency: string) {
   // Tạo một purchaseUnit duy nhất cho toàn bộ giỏ hàng
   const purchaseUnit = {
     reference_id: "purchase_unit_1",
+    custom_id: shippingType,
+    description: shippingInfo,
     amount: {
       currency_code: currency,
       value: totalAmount.toFixed(2), // Tổng giá trị của giỏ hàng
       breakdown: {
         item_total: {
           currency_code: currency,
-          value: totalAmount.toFixed(2),
+          value: itemTotal.toFixed(2),
         },
         shipping: {
           currency_code: currency,
-          value: "0.00", // Nếu không có phí vận chuyển
+          value: shippingFee.toFixed(2), // Nếu không có phí vận chuyển
         },
         handling: {
           currency_code: currency,
@@ -101,7 +110,6 @@ export async function capturePaypalOrder(orderId: string) {
 
   try {
     const response = await PayPalClient.execute(request);
-    console.log("Capture result:", response);
 
     // Kiểm tra trạng thái 'COMPLETED' thay vì mã trạng thái HTTP
     if (response.result.status !== "COMPLETED") {

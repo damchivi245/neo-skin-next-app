@@ -11,7 +11,7 @@ const ProductSpecs: React.FC<ProductSpecsProps> = ({
   data,
   selectedVariantId,
 }) => (
-  <div>
+  <div className="space-y-3 size-full">
     <h5 className="text-xl font-bold text-center">Product Specifications</h5>
     <div className="overflow-x-auto text-sm">
       <table className="min-w-full border border-collapse border-gray-300 table-auto">

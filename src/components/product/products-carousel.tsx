@@ -5,12 +5,7 @@ import "swiper/css/scrollbar";
 
 import { Pagination, Scrollbar, A11y, Autoplay } from "swiper/modules";
 import Image from "next/image";
-
-type Product = {
-  name: string;
-  price: number;
-  image: string;
-};
+import { Product } from "@/app/types/dataType";
 
 type ProductCarouselProps = {
   products?: Product[];
@@ -21,9 +16,10 @@ const ProductCarousel: React.FC<ProductCarouselProps> = ({
   products,
   slidesPerView,
 }) => {
+  console.log("products", products);
   return (
-    <div>
-      <h4 className="text-3xl font-bold uppercase">Title</h4>
+    <div className="size-full">
+      <h4 className="text-3xl font-bold uppercase">Similar products</h4>
       <Swiper
         loop
         spaceBetween={20}
@@ -46,13 +42,15 @@ const ProductCarousel: React.FC<ProductCarouselProps> = ({
               <Image
                 height={400}
                 width={400}
-                src={product.image}
-                alt={product.name}
+                src={product.imageUrl || "/images/no-image.png"}
+                alt={product.productTitle}
                 className="w-full h-72 object-cover"
               />
-              <div className="text-start space-y-2">
-                <h3 className="text-lg font-semibold">{product.name}</h3>
-                <p className="text-gray-500">{product.price}</p>
+              <div className="text-start space-y-2 px-4 py-2">
+                <h3 className="text-lg font-semibold">
+                  {product.productTitle}
+                </h3>
+                {/* <p className="text-gray-500">{product.variants.}</p> */}
               </div>
             </div>
           </SwiperSlide>
