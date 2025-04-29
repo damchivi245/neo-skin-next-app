@@ -4,11 +4,13 @@ import { Box, Typography, Card, CardActionArea, Button } from "@mui/material";
 import { motion } from "framer-motion";
 import Image from "next/image";
 import { getAuthAxios } from "@/lib/axiosAuth";
+import { useUserCartQuery } from "@/hooks/useUserCartQuery";
+import { useSession } from "next-auth/react";
+import { CartItem } from "@/app/types/dataType";
 
 const methods = [
   { id: "credit", label: "Credit Card", icon: "/images/credit-card.png" },
   { id: "paypal", label: "PayPal", icon: "/images/PayPal.png" },
-  { id: "zalo", label: "ZaloPay", icon: "/images/ZaloPay.png" },
 ];
 
 type Props = {
@@ -17,22 +19,38 @@ type Props = {
 };
 
 export default function PaymentMethodSelect({ value, onChange }: Props) {
+  const { data: session } = useSession();
+  const { data: userCart } = useUserCartQuery(session?.user.id || "");
   const handlePayment = async () => {
     try {
+      if (!userCart) {
+        console.error("Cart is empty");
+        return;
+      }
       const axios = await getAuthAxios();
 
-      let endpoint = "/checkout";
-      if (value === "paypal") endpoint = "/api/payment/paypal";
-      if (value === "zalo") endpoint = "/api/payment/zalo";
+      let endpoint = "/checkout/stripe";
+      if (value === "paypal") endpoint = "/checkout/PayPal";
+      const items = userCart?.items.map((item: CartItem) => ({
+        name: item.variant?.product?.productTitle || "No-product-name",
+        amount: item.variant?.discountedPrice ?? item.variant?.price ?? 0,
+        quantity: item.quantity,
+      }));
 
       const response = await axios.post(endpoint, {
         currency: "usd",
-        items: [{ name: "Sản phẩm A", amount: 5000, quantity: 2 }],
+        items,
       });
+      console.log("response", response.data);
 
-      window.location.href = response.data.url;
+      if (response.data?.url) {
+        // Chuyển hướng người dùng đến trang thanh toán của bên thứ ba
+        window.location.href = response.data.url;
+      } else {
+        console.error("Không nhận được URL để chuyển hướng");
+      }
     } catch (error) {
-      console.error("Lỗi khi thanh toán:", error);
+      console.error("Error:", error);
     }
   };
 
@@ -79,7 +97,9 @@ export default function PaymentMethodSelect({ value, onChange }: Props) {
 
       {/* Nút thanh toán */}
       <Button variant="contained" disabled={!value} onClick={handlePayment}>
-        Pay with {value === "credit" ? "Credit Card" : value}
+        {value === "credit"
+          ? "Pay with Credit Card"
+          : `Pay with ${value === "paypal" ? "PayPal" : "ZaloPay"}`}
       </Button>
     </Box>
   );

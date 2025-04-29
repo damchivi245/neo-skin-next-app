@@ -36,7 +36,7 @@ const ContactInput = React.memo(
 
     return (
       <>
-        <h4 className="text-2xl font-bold">Your contact</h4>
+        <h4 className="text-xl font-bold">Your contact</h4>
         <TextField
           value={internalValue}
           onChange={(e) => setInternalValue(e.target.value)}

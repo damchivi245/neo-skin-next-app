@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import {
   Box,
   Button,
+  Divider,
   FormControl,
   InputLabel,
   MenuItem,
@@ -16,7 +17,6 @@ import {
 } from "@mui/material";
 
 import AddressForm from "../form/AddressForm";
-import AddressTable from "@/components/table/AddressTable";
 import { useUserAddressesQuery } from "@/hooks/useAddressQuery";
 import { useLocalAddressStore } from "@/store/addressStore";
 import { Address } from "@/app/types/dataType";
@@ -50,8 +50,7 @@ const Checkout = () => {
   const [openAddAddress, setOpenAddAddress] = useState(false);
   const [selectedAddressId, setSelectedAddressId] = useState("");
 
-  const { LocalAddresses, addAddress, updateAddress, removeAddress } =
-    useLocalAddressStore();
+  const { addAddress } = useLocalAddressStore();
 
   const { data: addresses = [] as Address[], isLoading } =
     useUserAddressesQuery(session?.user.id || "");
@@ -86,24 +85,6 @@ const Checkout = () => {
     }
   };
 
-  const handleUpdateAddress = async (
-    addressId: string,
-    updatedData: Address
-  ) => {
-    try {
-      updateAddress(addressId, updatedData);
-    } catch (error: any) {
-      toast.error(error?.message || "Cập nhật địa chỉ thất bại");
-    }
-  };
-
-  const handleDeleteAddress = async (addressId: string) => {
-    try {
-      removeAddress(addressId);
-    } catch (error: any) {
-      toast.error(error?.message || "Xóa địa chỉ thất bại");
-    }
-  };
   useEffect(() => {
     if (typeof window !== "undefined") {
       const savedAddress = localStorage.getItem("selectedAddress");
@@ -114,86 +95,76 @@ const Checkout = () => {
     }
   }, []);
   return (
-    <div className="flex flex-col gap-3 h-full">
+    <div className="flex flex-col h-full gap-3">
       {/* ContactInput component cho phép nhập thông tin liên lạc */}
       <ContactInput
         value={currentContact}
         onDebounceChange={handleDebounceChange}
       />
 
-      <h4 className="text-xl font-bold">Shipping Address</h4>
+      <h4 className="text-lg font-bold">Shipping Address</h4>
 
       <AnimatePresence mode="wait">
-        {!isGuest ? (
-          <motion.div
-            key="user"
-            initial={{ opacity: 0, x: 10 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -10 }}
-            transition={{ duration: 0.3 }}
-          >
-            <FormControl fullWidth size="small">
-              <InputLabel id="address-select-label">Select Address</InputLabel>
-              <Select
-                labelId="address-select-label"
-                value={selectedAddressId}
-                label="Select Address"
-                onChange={handleSelectChange}
-              >
-                {Array.isArray(addresses) &&
-                  addresses.map((addr) => (
-                    <MenuItem key={addr.id} value={addr.id}>
-                      {`${addr.fullName}, ${addr.street}, ${addr.city}, ${addr.state}, ${addr.country}`}
-                    </MenuItem>
-                  ))}
-              </Select>
-            </FormControl>
-          </motion.div>
-        ) : (
-          <motion.div
-            key="guest"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.3 }}
-          >
-            <Box display="flex" flexDirection="column" gap={2}>
-              <Button
-                onClick={() => setOpenAddAddress((prev) => !prev)}
-                color="secondary"
-                variant="outlined"
-                disabled={isLoading}
-              >
-                {openAddAddress ? "Close form" : "Add a new address"}
-              </Button>
+        <motion.div
+          key="user"
+          initial={{ opacity: 0, x: 10 }}
+          animate={{ opacity: 1, x: 0 }}
+          exit={{ opacity: 0, x: -10 }}
+          transition={{ duration: 0.3 }}
+        >
+          <FormControl fullWidth size="small">
+            <InputLabel id="address-select-label">Select Address</InputLabel>
+            <Select
+              labelId="address-select-label"
+              value={selectedAddressId}
+              label="Select Address"
+              onChange={handleSelectChange}
+            >
+              {Array.isArray(addresses) &&
+                addresses.map((addr) => (
+                  <MenuItem key={addr.id} value={addr.id}>
+                    {`${addr.fullName}, ${addr.street}, ${addr.city}, ${addr.state}, ${addr.country}`}
+                  </MenuItem>
+                ))}
+            </Select>
+          </FormControl>
+          <Divider>Or</Divider>
+          <Box display="flex" flexDirection="column" gap={2}>
+            <Button
+              onClick={() => setOpenAddAddress((prev) => !prev)}
+              color="secondary"
+              variant="outlined"
+              disabled={isLoading}
+            >
+              {openAddAddress ? "Close form" : "Add a new address"}
+            </Button>
 
-              <AnimatePresence>
-                {openAddAddress && (
-                  <motion.div
-                    key="address-form"
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: "auto" }}
-                    exit={{ opacity: 0, height: 0 }}
-                    transition={{ duration: 0.3 }}
-                  >
-                    <AddressForm
-                      onCancel={() => setOpenAddAddress(false)}
-                      onSubmitForm={handleAddAddress}
-                      loading={isLoading}
-                    />
-                  </motion.div>
-                )}
-              </AnimatePresence>
+            <AnimatePresence>
+              {openAddAddress && (
+                <motion.div
+                  key="address-form"
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: "auto" }}
+                  exit={{ opacity: 0, height: 0 }}
+                  transition={{ duration: 0.3 }}
+                >
+                  <AddressForm
+                    onCancel={() => setOpenAddAddress(false)}
+                    onSubmitForm={handleAddAddress}
+                    loading={isLoading}
+                  />
+                </motion.div>
+              )}
+            </AnimatePresence>
 
-              <AddressTable
+            {/* <AddressTable
                 addressesData={LocalAddresses || []}
                 onEditAddress={handleUpdateAddress}
                 onRemoveAddress={handleDeleteAddress}
                 loading={isLoading}
-              />
-            </Box>
-          </motion.div>
-        )}
+              /> */}
+          </Box>
+        </motion.div>
       </AnimatePresence>
     </div>
   );

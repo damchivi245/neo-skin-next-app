@@ -33,7 +33,6 @@ const Cart = () => {
   );
   const currentCart = userCart || cart;
   const [selectedRows, setSelectedRows] = useState<string[]>([]);
-  console.log("selectedRows", selectedRows);
   const [localQuantities, setLocalQuantities] = useState<
     Record<string, number>
   >({});

@@ -1,9 +1,8 @@
+/* eslint-disable @typescript-eslint/no-unused-expressions */
 "use client";
 
-/* eslint-disable @typescript-eslint/no-empty-object-type */
-import React, {
+import {
   useState,
-  Children,
   useRef,
   useLayoutEffect,
   HTMLAttributes,
@@ -12,26 +11,12 @@ import React, {
 import { motion, AnimatePresence, Variants } from "framer-motion";
 
 interface StepperProps extends HTMLAttributes<HTMLDivElement> {
-  children: ReactNode;
-  initialStep?: number;
-  onStepChange?: (step: number) => void;
-  onFinalStepCompleted?: () => void;
-  stepCircleContainerClassName?: string;
-  stepContainerClassName?: string;
-  contentClassName?: string;
-  footerClassName?: string;
-  backButtonProps?: React.ButtonHTMLAttributes<HTMLButtonElement>;
-  nextButtonProps?: React.ButtonHTMLAttributes<HTMLButtonElement>;
+  children: React.ReactNode;
+  initialStep: number;
+  onStepChange: (step: number) => void;
+  onFinalStepCompleted: () => void;
   backButtonText?: string;
   nextButtonText?: string;
-  disableStepIndicators?: boolean;
-  disableNextStep?: (step: number) => boolean; // Added the missing property
-
-  renderStepIndicator?: (props: {
-    step: number;
-    currentStep: number;
-    onStepClick: (clicked: number) => void;
-  }) => ReactNode;
 }
 
 export default function Stepper({
@@ -39,220 +24,163 @@ export default function Stepper({
   initialStep = 1,
   onStepChange = () => {},
   onFinalStepCompleted = () => {},
-  stepCircleContainerClassName = "",
-  stepContainerClassName = "",
-  contentClassName = "",
-  footerClassName = "",
-  backButtonProps = {},
-  nextButtonProps = {},
-  backButtonText = "Back",
-  nextButtonText = "Continue",
-  disableStepIndicators = false,
-  renderStepIndicator,
   ...rest
 }: StepperProps) {
-  const [currentStep, setCurrentStep] = useState<number>(initialStep);
-  const [direction, setDirection] = useState<number>(0);
-  const stepsArray = Children.toArray(children);
+  const [currentStep, setCurrentStep] = useState(initialStep);
+  const [direction, setDirection] = useState(0);
+
+  const stepsArray = Array.isArray(children) ? children : [children];
   const totalSteps = stepsArray.length;
   const isCompleted = currentStep > totalSteps;
-  const isLastStep = currentStep === totalSteps;
 
   const updateStep = (newStep: number) => {
     setCurrentStep(newStep);
-    if (newStep > totalSteps) {
-      onFinalStepCompleted();
-    } else {
-      onStepChange(newStep);
-    }
-  };
-
-  const handleBack = () => {
-    if (currentStep > 1) {
-      setDirection(-1);
-      updateStep(currentStep - 1);
-    }
-  };
-
-  const handleNext = () => {
-    if (!isLastStep) {
-      setDirection(1);
-      updateStep(currentStep + 1);
-    }
-  };
-
-  const handleComplete = () => {
-    setDirection(1);
-    updateStep(totalSteps + 1);
+    newStep > totalSteps ? onFinalStepCompleted() : onStepChange(newStep);
   };
 
   return (
-    <div
-      className="flex h-auto w-full flex-1 flex-col items-start justify-start"
-      {...rest}
-    >
-      <div
-        className={` w-full rounded-4xl shadow-xl ${stepCircleContainerClassName}`}
-        style={{ border: "1px solid #10B981" }}
-      >
-        <div
-          className={`${stepContainerClassName} flex w-full items-center p-8`}
-        >
-          {stepsArray.map((_, index) => {
-            const stepNumber = index + 1;
-            const isNotLastStep = index < totalSteps - 1;
-            return (
-              <React.Fragment key={stepNumber}>
-                {renderStepIndicator ? (
-                  renderStepIndicator({
-                    step: stepNumber,
-                    currentStep,
-                    onStepClick: (clicked) => {
-                      setDirection(clicked > currentStep ? 1 : -1);
-                      updateStep(clicked);
-                    },
-                  })
-                ) : (
-                  <StepIndicator
-                    step={stepNumber}
-                    disableStepIndicators={disableStepIndicators}
-                    currentStep={currentStep}
-                    onClickStep={(clicked) => {
-                      setDirection(clicked > currentStep ? 1 : -1);
-                      updateStep(clicked);
-                    }}
-                  />
-                )}
-                {isNotLastStep && (
-                  <StepConnector isComplete={currentStep > stepNumber} />
-                )}
-              </React.Fragment>
-            );
-          })}
-        </div>
-
-        <StepContentWrapper
-          isCompleted={isCompleted}
-          currentStep={currentStep}
-          direction={direction}
-          className={`space-y-2 px-8 ${contentClassName}`}
-        >
-          {stepsArray[currentStep - 1]}
-        </StepContentWrapper>
-
-        {!isCompleted && (
-          <div className={`px-8 pb-8 ${footerClassName}`}>
-            <div
-              className={`mt-10 flex ${
-                currentStep !== 1 ? "justify-between" : "justify-end"
-              }`}
-            >
-              {currentStep !== 1 && (
-                <button
-                  onClick={handleBack}
-                  className={`duration-350 rounded px-2 py-1 transition ${
-                    currentStep === 1
-                      ? "pointer-events-none opacity-50 text-black"
-                      : "text-black "
-                  }`}
-                  {...backButtonProps}
-                >
-                  {backButtonText}
-                </button>
-              )}
-              <button
-                onClick={isLastStep ? handleComplete : handleNext}
-                className="duration-350 flex items-center justify-center rounded-full bg-emerald-500 py-1.5 px-3.5 font-medium tracking-tight text-white transition hover:bg-emerald-600 active:bg-emerald-700"
-                {...nextButtonProps}
-              >
-                {isLastStep ? "Complete" : nextButtonText}
-              </button>
-            </div>
-          </div>
-        )}
+    <div {...rest}>
+      {/* Step Indicators */}
+      <div className="flex justify-center gap-4 mb-6">
+        {stepsArray.map((_, idx) => (
+          <StepCircle
+            key={idx}
+            step={idx + 1}
+            currentStep={currentStep}
+            onClick={(clicked) => {
+              setDirection(clicked > currentStep ? 1 : -1);
+              updateStep(clicked);
+            }}
+          />
+        ))}
       </div>
+
+      {/* Step Content */}
+      <ContentWrapper
+        isCompleted={isCompleted}
+        currentStep={currentStep}
+        direction={direction}
+      >
+        {stepsArray[currentStep - 1]}
+      </ContentWrapper>
+
+      {/* Footer */}
+      {!isCompleted && (
+        <div className="flex justify-between mt-8">
+          <button
+            onClick={() => {
+              if (currentStep > 1) {
+                setDirection(-1);
+                updateStep(currentStep - 1);
+              }
+            }}
+            disabled={currentStep === 1}
+            className="px-4 py-2 bg-gray-300 rounded hover:bg-gray-400 disabled:opacity-50"
+          >
+            Back
+          </button>
+
+          <button
+            onClick={() => {
+              setDirection(1);
+              updateStep(
+                currentStep === totalSteps ? totalSteps + 1 : currentStep + 1
+              );
+            }}
+            className="px-6 py-2 text-white rounded bg-emerald-500 hover:bg-emerald-600"
+          >
+            {currentStep === totalSteps ? "Finish" : "Next"}
+          </button>
+        </div>
+      )}
     </div>
   );
 }
 
-interface StepContentWrapperProps {
-  isCompleted: boolean;
+function StepCircle({
+  step,
+  currentStep,
+  onClick,
+}: {
+  step: number;
   currentStep: number;
-  direction: number;
-  children: ReactNode;
-  className?: string;
+  onClick: (step: number) => void;
+}) {
+  const isActive = currentStep === step;
+  const isCompleted = currentStep > step;
+
+  return (
+    <div
+      onClick={() => onClick(step)}
+      className={`w-8 h-8 flex items-center justify-center rounded-full cursor-pointer
+        ${
+          isActive
+            ? "bg-emerald-500 text-white"
+            : isCompleted
+            ? "bg-emerald-300 text-white"
+            : "bg-gray-300 text-black"
+        }
+      `}
+    >
+      {isCompleted ? "✓" : step}
+    </div>
+  );
 }
 
-function StepContentWrapper({
+function ContentWrapper({
   isCompleted,
   currentStep,
   direction,
   children,
-  className = "",
-}: StepContentWrapperProps) {
-  const [parentHeight, setParentHeight] = useState<number>(0);
+}: {
+  isCompleted: boolean;
+  currentStep: number;
+  direction: number;
+  children: ReactNode;
+}) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [height, setHeight] = useState(0);
+
+  useLayoutEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const observer = new ResizeObserver(() => {
+      setHeight(el.offsetHeight);
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [children]);
 
   return (
     <motion.div
-      style={{ position: "relative", overflow: "hidden" }}
-      animate={{ height: isCompleted ? 0 : parentHeight }}
+      animate={{ height: isCompleted ? 0 : height }}
       transition={{ type: "spring", duration: 0.4 }}
-      className={className}
-      layout
+      style={{ overflow: "hidden", position: "relative" }}
     >
-      <AnimatePresence initial={false} mode="sync" custom={direction}>
+      <AnimatePresence mode="sync" custom={direction}>
         {!isCompleted && (
-          <SlideTransition
-            key={currentStep} // Thêm key để giúp React nhận diện các bước
-            direction={direction}
-            onHeightReady={(h) => setParentHeight(h)}
+          <motion.div
+            key={currentStep}
+            custom={direction}
+            initial="enter"
+            animate="center"
+            exit="exit"
+            variants={slideVariants}
+            transition={{ duration: 0.4 }}
+            ref={containerRef}
+            className="absolute top-0 left-0 right-0"
           >
             {children}
-          </SlideTransition>
+          </motion.div>
         )}
       </AnimatePresence>
     </motion.div>
   );
 }
 
-interface SlideTransitionProps {
-  children: ReactNode;
-  direction: number;
-  onHeightReady: (height: number) => void;
-}
-
-function SlideTransition({
-  children,
-  direction,
-  onHeightReady,
-}: SlideTransitionProps) {
-  const containerRef = useRef<HTMLDivElement | null>(null);
-
-  useLayoutEffect(() => {
-    if (containerRef.current) {
-      onHeightReady(containerRef.current.offsetHeight);
-    }
-  }, [children, onHeightReady]);
-
-  return (
-    <motion.div
-      ref={containerRef}
-      custom={direction}
-      variants={stepVariants}
-      initial="enter"
-      animate="center"
-      exit="exit"
-      transition={{ duration: 0.4 }}
-      style={{ position: "absolute", left: 0, right: 0, top: 0 }}
-    >
-      {children}
-    </motion.div>
-  );
-}
-
-const stepVariants: Variants = {
+const slideVariants: Variants = {
   enter: (dir: number) => ({
-    x: dir >= 0 ? "-100%" : "100%",
+    x: dir >= 0 ? "100%" : "-100%",
     opacity: 0,
   }),
   center: {
@@ -260,132 +188,7 @@ const stepVariants: Variants = {
     opacity: 1,
   },
   exit: (dir: number) => ({
-    x: dir >= 0 ? "50%" : "-50%",
+    x: dir >= 0 ? "-50%" : "50%",
     opacity: 0,
   }),
 };
-
-interface StepProps {
-  children: ReactNode;
-}
-
-export function Step({ children }: StepProps) {
-  return <div className="px-8">{children}</div>;
-}
-
-interface StepIndicatorProps {
-  step: number;
-  currentStep: number;
-  onClickStep: (clicked: number) => void;
-  disableStepIndicators?: boolean;
-}
-
-function StepIndicator({
-  step,
-  currentStep,
-  onClickStep,
-  disableStepIndicators = false,
-}: StepIndicatorProps) {
-  const status =
-    currentStep === step
-      ? "active"
-      : currentStep < step
-      ? "inactive"
-      : "complete";
-
-  const handleClick = () => {
-    if (step !== currentStep && !disableStepIndicators) {
-      onClickStep(step);
-    }
-  };
-
-  return (
-    <motion.div
-      onClick={handleClick}
-      className="relative outline-none cursor-pointer focus:outline-none"
-      animate={status}
-      initial={false}
-    >
-      <motion.div
-        variants={{
-          inactive: {
-            scale: 1,
-            backgroundColor: "#1e293b", // slate-800
-            color: "#9ca3af", // zinc-400
-          },
-          active: {
-            scale: 1,
-            backgroundColor: "#10b981", // emerald-500
-            color: "#10b981", // emerald-500
-          },
-          complete: {
-            scale: 1,
-            backgroundColor: "#10b981", // emerald-500
-            color: "#6ee7b7", // emerald-300
-          },
-        }}
-        transition={{ duration: 0.3 }}
-        className="flex items-center justify-center w-8 h-8 font-semibold rounded-full"
-      >
-        {status === "complete" ? (
-          <CheckIcon className="size-4 text-white" />
-        ) : status === "active" ? (
-          <div className="size-4 rounded-full bg-white" />
-        ) : (
-          <span className="text-sm">{step}</span>
-        )}
-      </motion.div>
-    </motion.div>
-  );
-}
-
-interface StepConnectorProps {
-  isComplete: boolean;
-}
-
-function StepConnector({ isComplete }: StepConnectorProps) {
-  const lineVariants: Variants = {
-    incomplete: { width: 0, backgroundColor: "transparent" },
-    complete: { width: "100%", backgroundColor: "#10b981" },
-  };
-
-  return (
-    <div className="relative mx-2 h-0.5 flex-1 overflow-hidden rounded bg-black">
-      <motion.div
-        className="absolute top-0 left-0 h-full"
-        variants={lineVariants}
-        initial={false}
-        animate={isComplete ? "complete" : "incomplete"}
-        transition={{ duration: 0.4 }}
-      />
-    </div>
-  );
-}
-
-interface CheckIconProps extends React.SVGProps<SVGSVGElement> {}
-
-function CheckIcon(props: CheckIconProps) {
-  return (
-    <svg
-      {...props}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      viewBox="0 0 24 24"
-    >
-      <motion.path
-        initial={{ pathLength: 0 }}
-        animate={{ pathLength: 1 }}
-        transition={{
-          delay: 0.1,
-          type: "tween",
-          ease: "easeOut",
-          duration: 0.3,
-        }}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M5 13l4 4L19 7"
-      />
-    </svg>
-  );
-}

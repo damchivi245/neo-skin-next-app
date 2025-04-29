@@ -10,7 +10,7 @@ interface LocalAddressState {
   updateAddress: (addressId: string, updatedData: Address) => void;
   removeAddress: (addressId: string) => void;
   setAddresses: (addresses: Address[]) => void;
-
+  clearAddresses: () => void;
   resetAddressesSync: () => void;
 }
 
@@ -21,7 +21,7 @@ export const useLocalAddressStore = create<LocalAddressState>()(
       isAddressesSynced: false,
       addAddress: (address) =>
         set((state) => ({
-          LocalAddresses: [...state.LocalAddresses, address],
+          LocalAddresses: [address, ...state.LocalAddresses],
         })),
 
       updateAddress: (addressId, updatedData) =>
@@ -40,7 +40,9 @@ export const useLocalAddressStore = create<LocalAddressState>()(
 
       setAddresses: (LocalAddresses) => set({ LocalAddresses }),
       resetAddressesSync: () => set({ isAddressesSynced: false }),
+      clearAddresses: () => set({ LocalAddresses: [] }),
     }),
+
     {
       name: "local-address-store",
     }

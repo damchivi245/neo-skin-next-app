@@ -3,6 +3,8 @@
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { ComponentType, JSX, useEffect } from "react";
+import { toast } from "sonner";
+import { CircularProgress } from "@mui/material";
 
 export function withAuth<T extends JSX.IntrinsicAttributes>(
   Component: ComponentType<T>,
@@ -16,18 +18,24 @@ export function withAuth<T extends JSX.IntrinsicAttributes>(
       if (status === "loading") return;
 
       if (!session) {
+        toast.error("Please login to continue.");
         router.replace("/account");
         return;
       }
 
       if (allowedRoles && !allowedRoles.includes(session.user.role)) {
+        toast.error("You don't have permission.");
         router.replace("/");
         return;
       }
     }, [session, status, router]);
 
     if (status === "loading" || !session) {
-      return <div>Loading...</div>;
+      return (
+        <div className="flex items-center justify-center w-full h-screen">
+          <CircularProgress size={54} />
+        </div>
+      );
     }
 
     return <Component {...props} />;

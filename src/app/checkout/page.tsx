@@ -3,7 +3,8 @@
 import Checkout from "@/components/Checkout/Checkout";
 import Payment from "@/components/Checkout/Payment";
 import Shipping from "@/components/Checkout/Shipping";
-import Stepper, { Step } from "@/components/Checkout/Stepper";
+import Stepper from "@/components/Checkout/Stepper";
+import { withAuth } from "@/hoc/withAuth";
 import React from "react";
 
 const CheckoutPage = () => {
@@ -12,38 +13,26 @@ const CheckoutPage = () => {
       <Stepper
         initialStep={1}
         onStepChange={(step) => {
-          console.log(step);
+          console.log("Step changed to:", step);
         }}
         onFinalStepCompleted={() => console.log("All steps completed!")}
         backButtonText="Previous"
         nextButtonText="Next"
       >
-        <Step key="checkout-step">
+        <div key="checkout-step">
           <Checkout />
-        </Step>
+        </div>
 
-        <Step key="shipping-step">
+        <div key="shipping-step">
           <Shipping />
-        </Step>
+        </div>
 
-        <Step key="payment-step">
+        <div key="payment-step">
           <Payment />
-        </Step>
-
-        {/* <Step key="thank-you-step">
-          <h2>Thank for shopping</h2>
-          <Image
-            width={80}
-            height={80}
-            className="object-cover h-24 rounded-lg"
-            src="/images/no-image.png"
-            alt=""
-          />
-          <p>Custom step content!</p>
-        </Step> */}
+        </div>
       </Stepper>
     </div>
   );
 };
 
-export default CheckoutPage;
+export default withAuth(CheckoutPage, ["user"]);

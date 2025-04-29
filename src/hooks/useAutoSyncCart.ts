@@ -18,6 +18,7 @@ export default function SyncCart() {
   useEffect(() => {
     if (session?.user?.id && !isCartSynced) {
       syncCartAfterLogin(session.user.id);
+      useLocalAddressStore.getState().clearAddresses();
     }
     if (status === "unauthenticated") {
       resetCartSync();

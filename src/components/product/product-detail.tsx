@@ -69,7 +69,7 @@ const ProductDetail: React.FC<ProductProps> = ({ data }) => {
     }
   };
 
-  const imageSrc = data?.imageUrl || "/images/banner.webp";
+  const imageSrc = data?.imageUrl || "/images/no-image.png";
 
   return (
     <div className="space-y-6 size-full">

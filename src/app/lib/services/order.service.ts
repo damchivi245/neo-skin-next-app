@@ -5,14 +5,50 @@ import {
 } from "../validators/order.schema";
 import { ProductQuery } from "@/app/types/query";
 import { parseQuery } from "../helpers/parseQuery";
-import Stripe from "stripe";
 const prisma = new PrismaClient();
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-  apiVersion: "2025-03-31.basil", // hoặc phiên bản bạn đang dùng
-});
-
+type CreateOrderParams = {
+  userId: string;
+  totalAmount: number;
+  currency: string;
+  paypalOrderId?: string;
+};
+interface CreateOrderStripePayload {
+  userId: string;
+  totalAmount: number;
+  currency: string;
+  stripePaymentIntentId: string;
+}
 export const orderService = {
+  async createOrderWithPayPal({
+    userId,
+    totalAmount,
+    currency,
+    paypalOrderId,
+  }: CreateOrderParams) {
+    // Check nếu đã có order với paypalOrderId
+    const existingOrder = await prisma.order.findFirst({
+      where: { paypalOrderId: paypalOrderId ?? undefined },
+    });
+
+    if (existingOrder) {
+      return existingOrder; // Nếu có rồi thì trả về luôn
+    }
+
+    return prisma.order.create({
+      data: {
+        user: {
+          connect: { id: userId },
+        },
+        totalDiscount: 0,
+        totalAmount,
+        currency,
+        status: "paid",
+        paypalOrderId,
+      },
+    });
+  },
+
   async createOrder(rawData: unknown) {
     const data = createOrderSchema.parse(rawData);
 
@@ -33,41 +69,28 @@ export const orderService = {
       data: order,
     };
   },
-  async createOrderWithStripe(orderId: string) {
-    if (!orderId) {
-      return new Response("Missing orderId", { status: 400 });
-    }
 
-    // Lấy đơn hàng từ DB (giả sử có field totalAmount)
-    const order = await prisma.order.findUnique({
-      where: { id: orderId },
+  async createOrderWithStripe(payload: CreateOrderStripePayload) {
+    const existingOrder = await prisma.order.findFirst({
+      where: { stripePaymentIntentId: payload.stripePaymentIntentId },
     });
 
-    if (!order) {
-      return new Response("Order not found", { status: 404 });
+    if (existingOrder) {
+      return existingOrder; // Nếu đã tồn tại thì trả về luôn
     }
-
-    try {
-      const paymentIntent = await stripe.paymentIntents.create({
-        amount: order.totalAmount * 100, // đơn vị là cent
-        currency: "usd",
-        metadata: {
-          orderId: order.id,
+    return prisma.order.create({
+      data: {
+        user: {
+          connect: { id: payload.userId },
         },
-      });
-
-      return new Response(
-        JSON.stringify({ clientSecret: paymentIntent.client_secret }),
-        {
-          status: 200,
-        }
-      );
-    } catch (error) {
-      console.error("Stripe Error:", error);
-      return new Response("Stripe error", { status: 500 });
-    }
+        totalAmount: payload.totalAmount,
+        totalDiscount: 0,
+        currency: payload.currency,
+        stripePaymentIntentId: payload.stripePaymentIntentId,
+        status: "paid",
+      },
+    });
   },
-
   async getAllOrders(query: ProductQuery) {
     const { where, orderBy, skip, take, include } = parseQuery(query);
     const orders = await prisma.order.findMany({

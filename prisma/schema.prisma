@@ -197,6 +197,9 @@ model Order {
   status         OrderStatus @default(pending)
   currency       String      @default("USD")
   shippingInfo   String?
+  paypalOrderId String?
+  stripePaymentIntentId String?
+  
   address        Address?    @relation(fields: [addressId], references: [id])
   addressId      String?
   createdAt      DateTime    @default(now())
