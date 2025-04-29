@@ -37,8 +37,8 @@ const blogs = [
 const BlogList = () => {
   return (
     <div className="size-full space-y-4">
-      <h4 className="text-xl md:text-lg font-semibold text-center">
-        POPULAR PRODUCTS
+      <h4 className="text-xl md:text-3xl font-semibold text-center uppercase">
+        Discover new trending
       </h4>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-6xl mx-auto">
         {blogs.map((value) => (

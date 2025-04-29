@@ -21,12 +21,15 @@ import {
   useUserCartQuery,
 } from "@/hooks/useUserCartQuery";
 import { useProductsQuery } from "@/hooks/useProductsQuery";
+import { motion } from "framer-motion";
 
-type ProductProps = {
-  data: Product | null;
+const fadeInUp = {
+  initial: { opacity: 0, y: 40 },
+  animate: { opacity: 1, y: 0 },
+  transition: { duration: 0.5 },
 };
 
-const ProductDetail: React.FC<ProductProps> = ({ data }) => {
+const ProductDetail = ({ data }: { data: Product }) => {
   const { data: session } = useSession();
   const { data: userCart } = useUserCartQuery(session?.user.id || "");
   const { data: productsData } = useProductsQuery({
@@ -37,7 +40,7 @@ const ProductDetail: React.FC<ProductProps> = ({ data }) => {
   const [selectedVariantId, setSelectedVariantId] = useState(
     data?.variants?.[0]?.id || ""
   );
-  const [cartQuantity, setCartQuantity] = useState<number>(1);
+  const [cartQuantity, setCartQuantity] = useState(1);
   const addToCart = useCartStore((state) => state.addToCart);
   const AddToCartMutation = useAddToUserCartMutation();
 
@@ -55,7 +58,7 @@ const ProductDetail: React.FC<ProductProps> = ({ data }) => {
       id: crypto.randomUUID(),
       cartId: userCart?.id ?? "local",
       variantId: selectedVariant.id,
-      variant: { ...selectedVariant, product: data as Product },
+      variant: { ...selectedVariant, product: data },
       quantity: cartQuantity,
       totalPrice:
         (selectedVariant.discountedPrice ?? selectedVariant.price) *
@@ -77,8 +80,15 @@ const ProductDetail: React.FC<ProductProps> = ({ data }) => {
 
   return (
     <div className="space-y-6 size-full">
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-7">
-        <div className="col-span-3">
+      <motion.div
+        {...fadeInUp}
+        className="grid grid-cols-1 gap-6 md:grid-cols-7"
+        initial={{ opacity: 0, y: 40 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6 }}
+        viewport={{ once: true }}
+      >
+        <motion.div {...fadeInUp} className="col-span-3">
           <HoverZoomImage
             width={1000}
             height={1000}
@@ -91,9 +101,9 @@ const ProductDetail: React.FC<ProductProps> = ({ data }) => {
             strength="strong"
             loading="lazy"
           />
-        </div>
+        </motion.div>
 
-        <div className="col-span-4 space-y-4">
+        <motion.div {...fadeInUp} className="col-span-4 space-y-4">
           <h1 className="text-2xl font-bold font-oxygen">
             {data?.productTitle}
           </h1>
@@ -188,19 +198,34 @@ const ProductDetail: React.FC<ProductProps> = ({ data }) => {
               <li>International shipping takes 10-14 business days.</li>
             </ul>
           </div>
-        </div>
-      </div>
+        </motion.div>
+      </motion.div>
 
-      <div>
+      <motion.div
+        initial={{ opacity: 0, y: 40 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6, delay: 0.2 }}
+        viewport={{ once: true }}
+      >
         <h2 className="text-xl font-bold">Product Information</h2>
         <p className="text-gray-700 font-oxygen">{data?.description}</p>
-      </div>
+      </motion.div>
 
       {data && (
-        <div className="w-full flex flex-col gap-4">
-          <ProductCarousel products={productsData?.data} />
+        <motion.div
+          initial={{ opacity: 0, y: 40 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.4 }}
+          viewport={{ once: true }}
+          className="w-full flex flex-col gap-4"
+        >
+          <div className="flex flex-col gap-2 items-center ">
+            <h4 className="text-3xl font-bold uppercase">Similar products</h4>
+            <ProductCarousel products={productsData?.data} />
+          </div>
+
           <ProductSpecs data={data} selectedVariantId={selectedVariantId} />
-        </div>
+        </motion.div>
       )}
     </div>
   );

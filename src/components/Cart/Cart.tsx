@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useState, useCallback } from "react";
 import { DataGrid, GridColDef } from "@mui/x-data-grid";
 import Paper from "@mui/material/Paper";
 import Image from "next/image";
@@ -18,6 +18,8 @@ import {
 } from "@/hooks/useUserCartQuery";
 import { toast } from "sonner";
 import Link from "next/link";
+import { motion } from "framer-motion";
+import isEqual from "lodash/isEqual";
 
 const paginationModel = { page: 0, pageSize: 5 };
 
@@ -37,8 +39,8 @@ const Cart = () => {
     Record<string, number>
   >({});
 
-  const rows = useMemo(() => {
-    return (
+  const rows = useMemo(
+    () =>
       currentCart?.items?.map((item) => ({
         id: item.variantId,
         product: item.variant.product.productTitle,
@@ -50,29 +52,35 @@ const Cart = () => {
             : item.variant.price,
         quantity: item.quantity,
         total: item.totalPrice,
-      })) || []
-    );
-  }, [currentCart]);
+      })) || [],
+    [currentCart]
+  );
 
-  const handleUpdateQuantity = async (id: string, quantity: number) => {
-    if (isGuest) {
-      updateCartItem(id, quantity);
-    } else {
-      try {
-        const res = await updateCartItemMutation.mutateAsync({ id, quantity });
-        toast.success(res.message);
-      } catch (error: any) {
-        toast.error("Failed to update cart", error);
+  const handleUpdateQuantity = useCallback(
+    async (id: string, quantity: number) => {
+      if (isGuest) {
+        updateCartItem(id, quantity);
+      } else {
+        try {
+          const res = await updateCartItemMutation.mutateAsync({
+            id,
+            quantity,
+          });
+          toast.success(res.message);
+        } catch (error: any) {
+          toast.error("Failed to update cart", error);
+        }
       }
-    }
-  };
-  const handleRemove = async () => {
+    },
+    [isGuest, updateCartItem, updateCartItemMutation]
+  );
+
+  const handleRemove = useCallback(async () => {
     if (isGuest) {
       selectedRows.forEach(removeFromCart);
       setSelectedRows([]);
       return;
     }
-
     try {
       await Promise.all(
         selectedRows.map((id) =>
@@ -85,9 +93,9 @@ const Cart = () => {
     } catch {
       toast.error("Some items could not be removed");
     }
-  };
+  }, [selectedRows, isGuest, removeFromCart, removeCartItemMutation]);
 
-  const handleClear = async () => {
+  const handleClear = useCallback(async () => {
     if (isGuest) {
       clearCart();
     } else {
@@ -98,7 +106,7 @@ const Cart = () => {
         toast.error("Failed to update cart", error);
       }
     }
-  };
+  }, [isGuest, clearCart, clearCartMutation]);
 
   const columns: GridColDef[] = useMemo(
     () => [
@@ -118,22 +126,18 @@ const Cart = () => {
               height={80}
               className="object-cover rounded"
             />
-            <div className="w-fit">
-              <p className="text-[12px] font-bold font-oxygen">
-                {params.value} - {params.row.variant}
-              </p>
-            </div>
+            <p className="text-[12px] font-bold font-oxygen">
+              {params.value} - {params.row.variant}
+            </p>
           </div>
         ),
       },
       {
         field: "price",
         headerName: "Price",
-        cellClassName: "text-center",
-        headerClassName: "font-fjalla-one",
         maxWidth: 100,
         renderCell: (params) => (
-          <p className="w-full text-sm text-center font-oxygen">
+          <p className="text-sm text-center font-oxygen w-full">
             {formatCurrency(params.value)}
           </p>
         ),
@@ -141,32 +145,26 @@ const Cart = () => {
       {
         field: "quantity",
         headerName: "Quantity",
-        headerClassName: "font-fjalla-one",
         maxWidth: 150,
         renderCell: (params) => {
           const localValue =
             localQuantities[params.id as string] ?? params.value;
-
           return (
-            <div className="flex flex-col items-center gap-1">
-              <QuantInput
-                value={localValue}
-                onChange={(newValue) => {
-                  setLocalQuantities((prev) => ({
-                    ...prev,
-                    [params.id as string]: newValue,
-                  }));
-                }}
-              />
-            </div>
+            <QuantInput
+              value={localValue}
+              onChange={(newValue) =>
+                setLocalQuantities((prev) => ({
+                  ...prev,
+                  [params.id as string]: newValue,
+                }))
+              }
+            />
           );
         },
       },
-
       {
         field: "total",
         headerName: "Total",
-        headerClassName: "font-fjalla-one",
         maxWidth: 100,
         renderCell: (params) => (
           <p className="text-sm font-bold font-oxygen">
@@ -177,19 +175,25 @@ const Cart = () => {
     ],
     [localQuantities]
   );
-  const handleBulkUpdate = async () => {
+
+  const handleBulkUpdate = useCallback(async () => {
     const changedItems = Object.entries(localQuantities).filter(([id, qty]) => {
       const original = currentCart?.items.find((item) => item.variantId === id);
-      return original && original.quantity !== qty;
+      return original && !isEqual(original.quantity, qty);
     });
 
     await Promise.all(
       changedItems.map(([id, qty]) => handleUpdateQuantity(id, qty))
     );
-  };
+  }, [localQuantities, currentCart, handleUpdateQuantity]);
 
   return (
-    <div className="w-full h-full space-y-4">
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4 }}
+      className="w-full h-full space-y-4"
+    >
       <h3 className="text-4xl text-center">Shopping Cart</h3>
       <div className="flex flex-col gap-4 md:flex-row">
         <div className="w-full h-full space-y-4 bg-white shadow-md rounded-xl">
@@ -216,37 +220,47 @@ const Cart = () => {
               }
             />
             <div className="flex flex-wrap justify-end gap-2 p-2">
-              <Button
-                variant="outlined"
-                size="small"
-                onClick={handleBulkUpdate}
-                disabled={Object.keys(localQuantities).length === 0}
-              >
-                Update Cart
-              </Button>
-              <Button
-                variant="outlined"
-                color="error"
-                size="small"
-                onClick={handleRemove}
-                disabled={selectedRows.length === 0}
-              >
-                Remove Selected
-              </Button>
-              <Button
-                variant="outlined"
-                color="error"
-                size="small"
-                onClick={handleClear}
-                disabled={!currentCart?.items?.length}
-              >
-                Clear All
-              </Button>
+              <motion.div whileHover={{ scale: 1.05 }}>
+                <Button
+                  variant="outlined"
+                  size="small"
+                  onClick={handleBulkUpdate}
+                  disabled={Object.keys(localQuantities).length === 0}
+                >
+                  Update Cart
+                </Button>
+              </motion.div>
+              <motion.div whileHover={{ scale: 1.05 }}>
+                <Button
+                  variant="outlined"
+                  color="error"
+                  size="small"
+                  onClick={handleRemove}
+                  disabled={selectedRows.length === 0}
+                >
+                  Remove Selected
+                </Button>
+              </motion.div>
+              <motion.div whileHover={{ scale: 1.05 }}>
+                <Button
+                  variant="outlined"
+                  color="error"
+                  size="small"
+                  onClick={handleClear}
+                  disabled={!currentCart?.items?.length}
+                >
+                  Clear All
+                </Button>
+              </motion.div>
             </div>
           </Paper>
         </div>
-
-        <div className="w-full bg-white md:w-1/2">
+        <motion.div
+          initial={{ opacity: 0, x: 20 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.5 }}
+          className="w-full bg-white md:w-1/2"
+        >
           <div className="flex flex-col items-start w-full gap-4 p-2">
             <h5 className="text-lg font-semibold text-gray-800">
               Cart Total <span>({currentCart?.itemCount})</span>
@@ -276,9 +290,10 @@ const Cart = () => {
               </Button>
             </Link>
           </div>
-        </div>
+        </motion.div>
+        <PaymentIcons />
       </div>
-    </div>
+    </motion.div>
   );
 };
 

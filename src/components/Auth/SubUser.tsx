@@ -7,6 +7,7 @@ import { Order } from "@/app/types/dataType";
 import { formatCurrency } from "@/hooks/formatCurrency";
 import { useUserOrdersQuery } from "@/hooks/useOrderQuery";
 import Link from "next/link";
+import { Skeleton } from "@mui/material";
 
 interface SubUserProps {
   userData: SessionUser;
@@ -23,7 +24,9 @@ const columns = [
 
 const SubUser = ({ userData }: SubUserProps) => {
   const { data: session } = useSession();
-  const { data: orders = [] } = useUserOrdersQuery(session?.user.id || "");
+  const { data: orders = [], isLoading } = useUserOrdersQuery(
+    session?.user.id || ""
+  );
   const userOrders: Order[] = Array.isArray(orders) ? orders : [];
 
   return (
@@ -58,16 +61,32 @@ const SubUser = ({ userData }: SubUserProps) => {
         <Divider className="text-lg font-semibold text-center w-full">
           Order History
         </Divider>
-        {orders ? (
-          <Link
-            className="text-xs hover:underline cursor-pointer text-start w-full"
-            href="/account"
-          >
-            View detail
-          </Link>
-        ) : null}
-
-        <OrderTable data={userOrders} columns={columns} />
+        {isLoading ? (
+          <div className="w-full space-y-2">
+            {[...Array(3)].map((_, idx) => (
+              <div key={idx} className="flex gap-2">
+                <Skeleton
+                  variant="rectangular"
+                  width="100%"
+                  height={32}
+                  className="flex-1"
+                />
+              </div>
+            ))}
+          </div>
+        ) : (
+          <>
+            {orders?.length > 0 && (
+              <Link
+                className="text-xs hover:underline cursor-pointer text-start w-full"
+                href="/account"
+              >
+                View detail
+              </Link>
+            )}
+            <OrderTable data={userOrders} columns={columns} />
+          </>
+        )}
       </div>
     </div>
   );

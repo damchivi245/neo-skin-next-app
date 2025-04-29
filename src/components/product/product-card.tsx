@@ -4,6 +4,7 @@ import { Box } from "@mui/material";
 import { EyeIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { motion } from "framer-motion";
 
 type ProductCardProps = {
   product: Product;
@@ -14,29 +15,37 @@ export const ProductCard = ({ product, onPreview }: ProductCardProps) => {
   const firstVariant = product.variants?.[0];
 
   return (
-    <Box className="overflow-hidden transition-shadow bg-white border shadow-md hover:border-emerald-400">
+    <motion.div
+      initial={{ opacity: 0, y: 30 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4, ease: "easeOut" }}
+      viewport={{ once: true, amount: 0.2 }}
+      whileHover={{ scale: 1.02 }}
+      className="overflow-hidden transition-shadow duration-400 bg-white border shadow-md hover:border-emerald-400 rounded"
+    >
       <div className="relative overflow-hidden group">
         <Link href={`/products/${product.handle}`} className="block">
           <Image
+            width={400}
+            height={400}
             src={product.imageUrl || "/images/no-image.png"}
             alt={product.productTitle}
-            width={600}
-            height={600}
-            className="object-cover w-full transition-transform h-60 group-hover:scale-105"
+            className="object-cover w-full h-60 transition-transform group-hover:scale-105"
           />
         </Link>
-        <button
+        <motion.button
+          whileHover={{ scale: 1.1 }}
           onClick={() => onPreview(product)}
-          className="absolute z-10 flex items-center justify-center p-1 transition-opacity bg-white rounded-full opacity-0 cursor-pointer inset-2 size-fit group-hover:opacity-100 hover:bg-emerald-400 hover:scale-110"
+          className="absolute z-10 flex items-center justify-center p-1 transition-opacity bg-white rounded-full opacity-0 cursor-pointer inset-2 size-fit group-hover:opacity-100 hover:bg-emerald-400"
         >
           <EyeIcon size={20} />
-        </button>
+        </motion.button>
       </div>
 
       <Box p={3} className="space-y-1">
         <Link
           href={`/products/${product.handle}`}
-          className="block text-base font-semibold text-gray-800 truncate"
+          className="block text-base font-semibold text-gray-800 truncate hover:text-emerald-600 transition-colors"
         >
           {product.productTitle}
         </Link>
@@ -49,6 +58,6 @@ export const ProductCard = ({ product, onPreview }: ProductCardProps) => {
           </p>
         </div>
       </Box>
-    </Box>
+    </motion.div>
   );
 };

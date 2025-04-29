@@ -27,8 +27,15 @@ export default function PaymentMethodSelect({ value, onChange }: Props) {
   const { shippingPrice, selectedShippingMethod } = useShippingStore(); // Sử dụng Zustand store để lấy và set phương thức vận chuyển
   const { LocalAddresses } = useLocalAddressStore();
 
-  const firstAddress = `${LocalAddresses[0].street}, ${LocalAddresses[0].city}, ${LocalAddresses[0].state}, ${LocalAddresses[0].country}`;
+  const firstAddress = LocalAddresses[0]
+    ? `${LocalAddresses[0].street}, ${LocalAddresses[0].city}, ${LocalAddresses[0].state}, ${LocalAddresses[0].country}`
+    : "No address";
+
   const handlePayment = async () => {
+    if (!firstAddress) {
+      toast.error("Shipping address not found");
+      return;
+    }
     try {
       if (!userCart) {
         toast.error("Cart is empty");
@@ -105,11 +112,20 @@ export default function PaymentMethodSelect({ value, onChange }: Props) {
       })}
 
       {/* Nút thanh toán */}
-      <Button variant="contained" disabled={!value} onClick={handlePayment}>
+      <Button
+        variant="contained"
+        onClick={handlePayment}
+        disabled={!value || LocalAddresses.length === 0}
+      >
         {value === "credit"
           ? "Pay with Credit Card"
           : `Pay with ${value === "paypal" ? "PayPal" : "ZaloPay"}`}
       </Button>
+      {LocalAddresses.length === 0 && (
+        <Typography color="error" fontSize={14}>
+          * Please adding address before checkout to continue.
+        </Typography>
+      )}
     </Box>
   );
 }
