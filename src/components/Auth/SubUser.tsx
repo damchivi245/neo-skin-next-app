@@ -53,7 +53,7 @@ const SubUser = ({ userData }: SubUserProps) => {
       </Button>
 
       <Divider>NEWSLETTER</Divider>
-      <div className="flex gap-1 items-center justify-center flex-col">
+      <div className="flex gap-1 items-center justify-center flex-col w-full ">
         <p className="text-xs">
           Sign up for Shella updates to receive information about new arrivals,
           future events and special.

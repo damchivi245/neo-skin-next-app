@@ -291,7 +291,6 @@ const Cart = () => {
             </Link>
           </div>
         </motion.div>
-        <PaymentIcons />
       </div>
     </motion.div>
   );

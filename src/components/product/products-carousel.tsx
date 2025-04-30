@@ -20,7 +20,6 @@ const ProductCarousel: React.FC<ProductCarouselProps> = ({
   products,
   slidesPerView,
 }) => {
-  console.log("products", products);
   const firstVariant: Variant | undefined = products?.[0]?.variants?.[0];
 
   return (

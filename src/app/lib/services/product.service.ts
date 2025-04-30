@@ -57,6 +57,7 @@ export const productService = {
         brand: true,
         productType: true,
         variants: true,
+
         ...include,
       },
     });

@@ -57,7 +57,13 @@ function fixNestedFilter(filter: Record<string, any>) {
     if (value === "" || value === null || value === undefined) {
       continue;
     }
-
+    if (key === "productTitle" && typeof value === "string") {
+      fixed[key] = {
+        contains: value,
+        mode: "insensitive",
+      };
+      continue;
+    }
     // Nếu value là object, replace $in thành in
     if (typeof value === "object" && value !== null) {
       const replaced: Record<string, any> = {};

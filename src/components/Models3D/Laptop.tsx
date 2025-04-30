@@ -1,9 +1,8 @@
 import * as THREE from "three";
-import React from "react";
-import { useGLTF } from "@react-three/drei";
+import React, { useMemo } from "react";
+import { useGLTF, useTexture } from "@react-three/drei";
 import { GLTF } from "three-stdlib";
-
-type LaptopProps = {};
+import { customProps } from "./iPhone15";
 
 type GLTFResult = GLTF & {
   nodes: {
@@ -113,13 +112,34 @@ type GLTFResult = GLTF & {
   };
 };
 
-export function Laptop({}: LaptopProps) {
+const Laptop = ({ backPhoneTextureURL, backPhoneTextureURLs }: customProps) => {
   const { nodes, materials } = useGLTF(
     "/models/Laptop/scene.gltf"
   ) as unknown as GLTFResult;
+  // Tải tất cả các texture từ các URL
+  const backPhoneTextures = useTexture(backPhoneTextureURLs);
 
-  console.log(nodes);
-  console.log(materials);
+  // Cấu hình lại texture
+  backPhoneTextures.forEach((texture) => {
+    texture.flipY = false; // Đảm bảo texture không bị lật
+    texture.colorSpace = THREE.SRGBColorSpace; // Cài đặt màu chuẩn
+  });
+
+  // Tìm texture mà bạn muốn sử dụng
+  const backPhoneTextureIndex = backPhoneTextureURLs.findIndex(
+    (url) => url === backPhoneTextureURL
+  );
+
+  // Chọn texture cần sử dụng
+  const backPhoneTexture = backPhoneTextures[backPhoneTextureIndex];
+
+  const backMaterial = useMemo(() => {
+    return new THREE.MeshStandardMaterial({
+      map: backPhoneTexture,
+      roughness: 0.8,
+    });
+  }, [backPhoneTexture]);
+
   Object.values(materials).forEach((material) => {
     console.log(material.name, material.opacity, material.map);
   });
@@ -181,7 +201,7 @@ export function Laptop({}: LaptopProps) {
                               castShadow
                               receiveShadow
                               geometry={nodes.Object_18.geometry}
-                              material={materials.zCLdUynNQOzVMqx}
+                              material={backMaterial}
                             />
                           </group>
                           <group name="DXClxamwHRBRJcJ_5">
@@ -190,7 +210,7 @@ export function Laptop({}: LaptopProps) {
                               castShadow
                               receiveShadow
                               geometry={nodes.Object_20.geometry}
-                              material={materials.jwuTsnFxKtBUxpK}
+                              material={backMaterial}
                             />
                           </group>
                           <group name="eEDJDQDQQpAlFLR_6">
@@ -199,7 +219,7 @@ export function Laptop({}: LaptopProps) {
                               castShadow
                               receiveShadow
                               geometry={nodes.Object_22.geometry}
-                              material={materials.lmWQsEjxpsebDlK}
+                              material={backMaterial}
                             />
                           </group>
                           <group name="EkEhIUqwYBQVZUT_7">
@@ -208,7 +228,7 @@ export function Laptop({}: LaptopProps) {
                               castShadow
                               receiveShadow
                               geometry={nodes.Object_24.geometry}
-                              material={materials.jwuTsnFxKtBUxpK}
+                              material={backMaterial}
                             />
                           </group>
                           <group name="EkfKXxkPaSHjDtP_8">
@@ -217,7 +237,7 @@ export function Laptop({}: LaptopProps) {
                               castShadow
                               receiveShadow
                               geometry={nodes.Object_26.geometry}
-                              material={materials.MycfwscjQZRVSoj}
+                              material={backMaterial}
                             />
                           </group>
                           <group name="FoxumPUtvMVSIQz_9">
@@ -226,7 +246,7 @@ export function Laptop({}: LaptopProps) {
                               castShadow
                               receiveShadow
                               geometry={nodes.Object_28.geometry}
-                              material={materials.bsmYIMHYRqMuLqz}
+                              material={backMaterial}
                             />
                           </group>
                           <group name="FYHusgfNSPjDjSu_10">
@@ -235,7 +255,7 @@ export function Laptop({}: LaptopProps) {
                               castShadow
                               receiveShadow
                               geometry={nodes.Object_30.geometry}
-                              material={materials.LtEafgAVRolQqRw}
+                              material={backMaterial}
                             />
                           </group>
                           <group name="gBoAkeTtukenhWq_11">
@@ -244,7 +264,7 @@ export function Laptop({}: LaptopProps) {
                               castShadow
                               receiveShadow
                               geometry={nodes.Object_32.geometry}
-                              material={materials.iyDJFXmHelnMTbD}
+                              material={backMaterial}
                             />
                           </group>
                           <group name="HgNMqanjwlZZAOv_12">
@@ -253,7 +273,7 @@ export function Laptop({}: LaptopProps) {
                               castShadow
                               receiveShadow
                               geometry={nodes.Object_34.geometry}
-                              material={materials.eJObPwhgFzvfaoZ}
+                              material={backMaterial}
                             />
                           </group>
                           <group name="HKglYOjqEuUiDcK_13">
@@ -561,7 +581,7 @@ export function Laptop({}: LaptopProps) {
                               castShadow
                               receiveShadow
                               geometry={nodes.Object_103.geometry}
-                              material={materials.RyKTMHTpkkwQkvB}
+                              material={backMaterial} /// Back Laptop --------------------------------------
                             />
                           </group>
                           <group name="fPdibardHSJwjJd_48">
@@ -703,6 +723,7 @@ export function Laptop({}: LaptopProps) {
       </group>
     </group>
   );
-}
+};
 
 useGLTF.preload("/models/Laptop/scene.gltf");
+export default Laptop;
