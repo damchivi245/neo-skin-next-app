@@ -140,9 +140,6 @@ const Laptop = ({ backPhoneTextureURL, backPhoneTextureURLs }: customProps) => {
     });
   }, [backPhoneTexture]);
 
-  Object.values(materials).forEach((material) => {
-    console.log(material.name, material.opacity, material.map);
-  });
   return (
     // <group {...props} dispose={null}>
     <group dispose={null}>

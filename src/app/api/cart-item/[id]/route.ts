@@ -19,7 +19,6 @@ const updateCartItemHandler = async (
 ) => {
   try {
     const { id } = await context.params;
-    console.log("check id update", id);
     const body = await req.json();
     const { quantity } = body;
 

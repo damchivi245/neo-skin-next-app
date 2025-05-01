@@ -10,7 +10,7 @@ import {
 } from "@react-three/drei";
 import IPhone15Model from "../Models3D/iPhone15";
 import Laptop from "../Models3D/Laptop";
-import { ModelType } from "@/app/(main)/(pages)/products/custom-product/page";
+import { ModelType } from "@/constant/data";
 
 type Props = {
   backPhoneTextureURL: string;
@@ -37,7 +37,7 @@ function Scene({ backPhoneTextureURL, selectedModel }: Props) {
   return (
     <Bounds fit clip observe margin={1}>
       <OrbitControls makeDefault />
-      <Environment background={false} preset="forest" />
+      <Environment preset="sunset" background={false} />
 
       {selectedModel === "iPhone" && (
         <IPhone15Model

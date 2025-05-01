@@ -16,20 +16,16 @@ type SubCartProps = {
   cartData: Cart | LocalCart | null;
   cartActions: {
     clearCart: () => void;
-    clearCartMutation: UseMutationResult<
-      APIResponse<null>, // 🛠️ chỗ này API clear trả về { message, data: null }
-      Error,
-      void
-    >;
+    clearCartMutation: UseMutationResult<APIResponse<null>, Error, void>;
     removeFromCart: (id: string) => void;
     removeCartItemMutation: UseMutationResult<
-      APIResponse<{ id: string }>, // 🛠️ xóa item xong trả về id đã xóa
+      APIResponse<{ id: string }>,
       Error,
       { id: string }
     >;
     updateCartItem: (id: string, quantity: number) => void;
     updateCartItemMutation: UseMutationResult<
-      APIResponse<{ id: string; quantity: number }>, // 🛠️ update số lượng xong trả về id + quantity
+      APIResponse<{ id: string; quantity: number }>,
       Error,
       { id: string; quantity: number }
     >;
@@ -45,32 +41,28 @@ const SubCart = ({ userData, cartData, cartActions }: SubCartProps) => {
     updateCartItem,
     updateCartItemMutation,
   } = cartActions;
+
   const [localQuantities, setLocalQuantities] = useState<{
     [key: string]: number;
   }>({});
-
   const isGuest = !userData;
   const currentCartItems = cartData?.items;
-
+  console.log("currentCartItems", currentCartItems);
   const handleClearAll = async () => {
     if (isGuest) {
-      clearCart(); // Xóa giỏ hàng nếu là khách
+      clearCart();
     } else {
-      clearCart(); // Cập nhật UI trước
-
-      const res = await clearCartMutation.mutateAsync(); // Xóa giỏ hàng từ server
-      toast.success(res.message);
+      await clearCartMutation.mutateAsync();
+      toast.success("Clear completely.");
     }
   };
 
   const handleRemove = async (id: string) => {
     if (isGuest) {
-      removeFromCart(id); // Xóa sản phẩm nếu là khách
+      removeFromCart(id);
     } else {
-      removeFromCart(id); // Cập nhật UI trước
-      // Xóa sản phẩm từ server
-      const res = await removeCartItemMutation.mutateAsync({ id });
-      toast.success(res.message);
+      await removeCartItemMutation.mutateAsync({ id });
+      toast.success("Product has been remove.");
     }
   };
 
@@ -82,18 +74,14 @@ const SubCart = ({ userData, cartData, cartActions }: SubCartProps) => {
     const quantity = localQuantities[id];
     if (quantity !== undefined) {
       if (isGuest) {
-        updateCartItem(id, quantity); // Cập nhật giỏ hàng của khách
+        updateCartItem(id, quantity);
       } else {
-        const res = await updateCartItemMutation.mutateAsync({
-          id,
-          quantity,
-        }); // Cập nhật giỏ hàng từ server
-        toast.success(res.message);
+        await updateCartItemMutation.mutateAsync({ id, quantity });
+        toast.success("Update quantity.");
       }
     }
   };
 
-  console.log("currentCartItems", currentCartItems);
   return (
     <div className="w-full space-y-2 font-oxygen min-h-[65vh]">
       <button
@@ -150,7 +138,7 @@ const SubCart = ({ userData, cartData, cartActions }: SubCartProps) => {
                   {item.quantity} x{" "}
                   <span className="font-bold text-black">
                     {formatCurrency(
-                      item?.totalDiscount ||
+                      item?.totalPrice ||
                         item.variant.discountedPrice ||
                         item.variant.price
                     )}
@@ -160,22 +148,22 @@ const SubCart = ({ userData, cartData, cartActions }: SubCartProps) => {
 
               <div className="flex items-center justify-between mt-2">
                 <QuantityInput
-                  value={localQuantities[item.variantId] ?? item.quantity}
-                  onChange={(val) => handleQuantityChange(item.variantId, val)}
+                  value={localQuantities[item.id] ?? item.quantity}
+                  onChange={(val) => handleQuantityChange(item.id, val)}
                 />
                 <div className="flex items-center gap-3 transition-opacity">
-                  {localQuantities[item.variantId] !== undefined &&
-                    localQuantities[item.variantId] !== item.quantity && (
+                  {localQuantities[item.id] !== undefined &&
+                    localQuantities[item.id] !== item.quantity && (
                       <button
                         className="text-gray-500 transition cursor-pointer hover:text-blue-600"
-                        onClick={() => handleUpdateQuantity(item.variantId)}
+                        onClick={() => handleUpdateQuantity(item.id)}
                       >
                         <RotateCcwIcon size={20} />
                       </button>
                     )}
                   <button
                     className="text-red-500 transition cursor-pointer hover:text-red-600"
-                    onClick={() => handleRemove(item.variantId)}
+                    onClick={() => handleRemove(item.id)}
                   >
                     <XIcon size={20} />
                   </button>

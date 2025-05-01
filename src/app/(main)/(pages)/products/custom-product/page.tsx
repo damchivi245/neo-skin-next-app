@@ -1,19 +1,8 @@
 "use client";
 import { useCallback, useState } from "react";
 import CustomBreadcrumbs from "@/components/Header/Breadcrumbs";
-import { Interactive } from "@/components/Hero/Interactive";
-import {
-  Box,
-  Button,
-  Card,
-  CardContent,
-  FormControl,
-  InputLabel,
-  MenuItem,
-  Select,
-  SelectChangeEvent,
-  Typography,
-} from "@mui/material";
+import dynamic from "next/dynamic";
+import { Card, CardContent, Button, Typography } from "@mui/material";
 import {
   useAddToUserCartMutation,
   useUserCartQuery,
@@ -22,48 +11,24 @@ import useCartStore from "@/store/cartStore";
 import { toast } from "sonner";
 import { useSession } from "next-auth/react";
 import { Brand, ProductType } from "@/app/types/dataType";
-import Image from "next/image";
 import { formatCurrency } from "@/hooks/formatCurrency";
+import { backImages, ModelType } from "@/constant/data";
 
-type BackImage = {
-  id: string;
-  name: string;
-  imageUrl: string;
-  price: number;
-  productId: string;
-};
-
-export type ModelType = "iPhone" | "Macbook";
-const backImages: BackImage[] = [
+// Dynamic import các component
+const InteractivePreview = dynamic(
+  () => import("@/components/product/InteractivePreview"),
+  { ssr: false }
+);
+const ModelSelector = dynamic(
+  () => import("@/components/product/ModelSelector"),
   {
-    id: "11111111",
-    name: "Tattoo Girl",
-    imageUrl: "/images/tatoo.jpg",
-    price: 120000,
-    productId: "896552",
-  },
-  {
-    id: "2222222",
-    name: "White hair girl",
-    imageUrl: "/images/white-hair-girl.jpg",
-    price: 150000,
-    productId: "224464",
-  },
-  {
-    id: "33333333",
-    name: "Demon girl",
-    imageUrl: "/images/demon-girl.jpg",
-    price: 135000,
-    productId: "58542",
-  },
-  {
-    id: "44444444",
-    name: "Evil girl",
-    imageUrl: "/images/evil-nun.jpg",
-    price: 110000,
-    productId: "125825",
-  },
-];
+    ssr: false,
+  }
+);
+const BackImageSelector = dynamic(
+  () => import("@/components/product/BackImageSelector"),
+  { ssr: false }
+);
 
 const ProductPage = () => {
   const { data: session } = useSession();
@@ -72,14 +37,11 @@ const ProductPage = () => {
   const [selectedModel, setSelectedModel] = useState<ModelType>("iPhone");
   const addToCart = useCartStore((state) => state.addToCart);
   const AddToCartMutation = useAddToUserCartMutation();
-  console.log("userCart", userCart);
+
   const handleAddToCart = useCallback(
     async (variantId: string, quantity: number) => {
       const variant = backImages.find((v) => v.id === variantId);
-      if (!variant) {
-        toast.warning("Vui lòng chọn sản phẩm hợp lệ.");
-        return;
-      }
+      if (!variant) return toast.warning("Vui lòng chọn sản phẩm hợp lệ.");
 
       const cartItem = {
         id: crypto.randomUUID(),
@@ -140,9 +102,9 @@ const ProductPage = () => {
       <CustomBreadcrumbs />
       <div className="flex flex-col gap-4 md:flex-row">
         <div className="relative transition-all duration-300 border rounded-lg shadow-md aspect-square shrink-0 lg:aspect-auto lg:grow border-emerald-500 hover:shadow-xl">
-          <Interactive
+          <InteractivePreview
             selectedModel={selectedModel}
-            backPhoneTextureURL={selectedBack}
+            selectedBack={selectedBack}
           />
         </div>
 
@@ -158,50 +120,16 @@ const ProductPage = () => {
               Customize product
             </Typography>
 
-            <FormControl fullWidth>
-              <InputLabel id="model-select-label">Type</InputLabel>
-              <Select
-                labelId="model-select-label"
-                value={selectedModel}
-                label="Chọn thiết bị"
-                onChange={(e: SelectChangeEvent) =>
-                  setSelectedModel(e.target.value as ModelType)
-                }
-              >
-                <MenuItem value="iPhone">📱 iPhone</MenuItem>
-                <MenuItem value="Macbook">💻 MacBook</MenuItem>
-              </Select>
-            </FormControl>
-
-            <FormControl fullWidth>
-              <InputLabel id="back-select-label">Style</InputLabel>
-              <Select
-                labelId="back-select-label"
-                value={selectedBack}
-                label="Chọn layout"
-                onChange={(e) => setSelectedBack(e.target.value)}
-              >
-                {backImages.map((img) => (
-                  <MenuItem key={img.id} value={img.imageUrl}>
-                    <Box display="flex" alignItems="center" gap={2}>
-                      <Image
-                        width={80}
-                        height={80}
-                        src={img.imageUrl}
-                        alt={img.name}
-                        className="object-cover rounded size-18"
-                      />
-                      <Box>
-                        <Typography>{img.name}</Typography>
-                        <Typography variant="body2" color="text.secondary">
-                          {formatCurrency(img.price)}
-                        </Typography>
-                      </Box>
-                    </Box>
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
+            <ModelSelector
+              selectedModel={selectedModel}
+              setSelectedModel={setSelectedModel}
+            />
+            <BackImageSelector
+              selectedBack={selectedBack}
+              setSelectedBack={setSelectedBack}
+              backImages={backImages}
+              formatCurrency={formatCurrency}
+            />
 
             <Button
               variant="contained"
@@ -211,9 +139,7 @@ const ProductPage = () => {
                 const variant = backImages.find(
                   (v) => v.imageUrl === selectedBack
                 );
-                if (variant) {
-                  handleAddToCart(variant.id, 1);
-                }
+                if (variant) handleAddToCart(variant.id, 1);
               }}
             >
               Add to cart

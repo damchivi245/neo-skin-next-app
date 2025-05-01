@@ -34,7 +34,6 @@ const OrderHistory = () => {
     session?.user.id || ""
   );
   const userOrders: Order[] = Array.isArray(orders) ? orders : [];
-  console.log("userOrders", userOrders);
   if (isLoading) {
     return (
       <div className="space-y-4 text-center">

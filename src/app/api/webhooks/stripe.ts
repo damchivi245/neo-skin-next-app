@@ -41,7 +41,6 @@ export default async function handler(
     const session = event.data.object as Stripe.Checkout.Session;
 
     // 👉 Ở đây bạn xử lý lưu vào database
-    console.log("Thanh toán thành công:", session.id);
 
     // Ví dụ lưu Order vào DB
     await prisma.order.create({
@@ -51,8 +50,6 @@ export default async function handler(
         totalDiscount: 0, // Provide a default value or calculate as needed
       },
     });
-
-    console.log("Đã lưu đơn hàng vào database!");
   }
 
   res.json({ received: true });

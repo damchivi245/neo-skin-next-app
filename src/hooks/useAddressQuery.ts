@@ -9,7 +9,7 @@ export const useUserAddressesQuery = (userId: string) => {
     queryFn: async () => {
       const axios = await getAuthAxios();
       const res = await axios.get<APIResponse<Address[]>>(`/address/${userId}`);
-      return res.data;
+      return res.data.data;
     },
     enabled: !!userId,
     refetchOnWindowFocus: false,
@@ -17,7 +17,7 @@ export const useUserAddressesQuery = (userId: string) => {
 };
 
 // Mutation thêm địa chỉ
-export const useAddAddressMutation = () => {
+export const useAddAddressMutation = (userId: string) => {
   const queryClient = useQueryClient();
   return useMutation<APIResponse<Address>, Error, Address>({
     mutationFn: async (newAddress) => {
@@ -29,13 +29,13 @@ export const useAddAddressMutation = () => {
       return res.data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["user-addresses"] });
+      queryClient.invalidateQueries({ queryKey: ["user-addresses", userId] });
     },
   });
 };
 
 // Mutation cập nhật địa chỉ
-export const useUpdateAddressMutation = () => {
+export const useUpdateAddressMutation = (userId: string) => {
   const queryClient = useQueryClient();
   return useMutation<
     APIResponse<Address>,
@@ -51,13 +51,13 @@ export const useUpdateAddressMutation = () => {
       return res.data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["user-addresses"] });
+      queryClient.invalidateQueries({ queryKey: ["user-addresses", userId] });
     },
   });
 };
 
 // Mutation xoá địa chỉ
-export const useRemoveAddressMutation = () => {
+export const useRemoveAddressMutation = (userId: string) => {
   const queryClient = useQueryClient();
   return useMutation<APIResponse<null>, Error, string>({
     mutationFn: async (addressId) => {
@@ -68,7 +68,7 @@ export const useRemoveAddressMutation = () => {
       return res.data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["user-addresses"] });
+      queryClient.invalidateQueries({ queryKey: ["user-addresses", userId] });
     },
   });
 };

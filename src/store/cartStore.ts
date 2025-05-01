@@ -78,7 +78,6 @@ const useCartStore = create<CartStore>()(
       addToCart: (item) =>
         set((state) => {
           const cart = state.cart || defaultCart;
-          console.log("Adding to cart", item);
           const existingItem = cart.items.find(
             (cartItem) => cartItem.variantId === item.variantId
           );

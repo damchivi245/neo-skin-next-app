@@ -5,9 +5,8 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { Divider, Button } from "@mui/material";
+import { Divider, Button, Skeleton } from "@mui/material";
 import { toast } from "sonner";
-import { Skeleton } from "@mui/material"; // Thêm import
 
 import CustomBreadcrumbs from "@/components/Header/Breadcrumbs";
 import PromoBanner from "@/components/Hero/PromoBanner";
@@ -29,16 +28,13 @@ const AddressForm = dynamic(() => import("@/components/form/AddressForm"), {
 
 const AddressPage = () => {
   const { data: session } = useSession();
+  const userId = session?.user.id || "";
 
-  const {
-    data: addresses = [],
-    isLoading,
-    refetch,
-  } = useUserAddressesQuery(session?.user.id || "");
+  const { data: addresses = [], isLoading } = useUserAddressesQuery(userId);
 
-  const addAddressMutation = useAddAddressMutation();
-  const updateAddressMutation = useUpdateAddressMutation();
-  const removeAddressMutation = useRemoveAddressMutation();
+  const addAddressMutation = useAddAddressMutation(userId);
+  const updateAddressMutation = useUpdateAddressMutation(userId);
+  const removeAddressMutation = useRemoveAddressMutation(userId);
 
   const [openAddAddress, setOpenAddAddress] = useState(false);
 
@@ -47,7 +43,6 @@ const AddressPage = () => {
       const res = await addAddressMutation.mutateAsync(data);
       toast.success(res.message);
       setOpenAddAddress(false);
-      refetch();
     } catch (error: any) {
       toast.error(error?.message || "Thêm địa chỉ thất bại");
     }
@@ -63,7 +58,6 @@ const AddressPage = () => {
         updatedData,
       });
       toast.success(res.message);
-      refetch();
     } catch (error: any) {
       toast.error(error?.message || "Cập nhật địa chỉ thất bại");
     }
@@ -73,7 +67,6 @@ const AddressPage = () => {
     try {
       const res = await removeAddressMutation.mutateAsync(addressId);
       toast.success(res.message);
-      refetch();
     } catch (error: any) {
       toast.error(error?.message || "Xóa địa chỉ thất bại");
     }
@@ -119,7 +112,7 @@ const AddressPage = () => {
                   <AddressForm
                     onCancel={() => setOpenAddAddress(false)}
                     onSubmitForm={handleAddAddress}
-                    loading={isLoading}
+                    loading={addAddressMutation.isPending}
                   />
                 </motion.div>
               )}
@@ -129,7 +122,6 @@ const AddressPage = () => {
           <div className="space-y-2 font-oxygen">
             <h1 className="text-xl uppercase">Your Addresses</h1>
 
-            {/* Loading Skeleton */}
             {isLoading ? (
               <div className="space-y-4">
                 {Array.from({ length: 3 }).map((_, i) => (
