@@ -96,7 +96,7 @@ model Post {
 
 model Product {
   id          String    @id @default(cuid())
-  productId   BigInt    @unique
+  productId   String    @unique
   productTitle String
   description String?
   productType ProductType? @relation(fields: [productTypeId], references: [id],onDelete: SetNull)
@@ -143,7 +143,8 @@ model ProductType{
 
 model Variant {
   id               String      @id @default(cuid())
-  variantId        BigInt      @unique
+  variantId        String      @unique
+  isCustom         Boolean     @default(false)
   VariantTitle     String?
   sku              String?
   price            Int
@@ -178,8 +179,8 @@ model CartItem {
   id            String   @id @default(cuid())
   cart          Cart     @relation(fields: [cartId], references: [id], onDelete: Cascade)
   cartId        String
-  variant       Variant  @relation(fields: [variantId], references: [id], onDelete: Cascade)
-  variantId     String
+  variant       Variant? @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  variantId     String?
   quantity      Int
   totalPrice    Int
   totalDiscount Int

@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 export type APIResponse<T> = {
   message: string;
   data: T;
@@ -22,7 +21,7 @@ export type AddressesData = {
 
 export type Product = {
   id: string;
-  productId: bigint;
+  productId: string;
   productTitle: string;
   description?: string;
   brandId?: string;
@@ -69,10 +68,11 @@ export type Color = {
 
 export type Variant = {
   id: string;
-  variantId: bigint;
+  variantId: string;
   VariantTitle: string;
   sku: string;
   price: Int;
+  isCustom: boolean;
   discountedPrice: Int;
   grams: Int;
   requiresShipping: boolean;
@@ -110,7 +110,7 @@ export type CartItem = {
   quantity: number;
   totalPrice: number;
   totalDiscount: number;
-  customization?: Record<string, any>;
+  customization?: Json;
 };
 
 export type User = {

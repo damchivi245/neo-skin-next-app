@@ -1,4 +1,4 @@
-import { CartItem, Prisma, PrismaClient } from "@prisma/client";
+import { CartItem, PrismaClient } from "@prisma/client";
 import { createCartSchema, updateCartSchema } from "../validators/cart.schema";
 import { ProductQuery } from "@/app/types/query";
 import { parseQuery } from "../helpers/parseQuery";
@@ -102,30 +102,17 @@ export const cartService = {
   },
 
   syncCartAfterLogin: async (userId: string, localCartItems: CartItem[]) => {
-    // 1. Lấy user + cartItems
     const user = await prisma.user.findUnique({
       where: { id: userId },
-      include: {
-        cart: {
-          include: {
-            items: true,
-          },
-        },
-      },
+      include: { cart: { include: { items: true } } },
     });
+    if (!user) throw new Error("User not found");
 
-    if (!user) {
-      throw new Error("User not found");
-    }
-
-    const cartItemsInDB = user.cart?.items || [];
-
-    // 2. Nếu chưa có cart => tạo cart mới
     let cartId = user.cart?.id;
     if (!cartId) {
       const newCart = await prisma.cart.create({
         data: {
-          userId: userId,
+          userId,
           currency: "USD",
           totalPrice: 0,
           totalDiscount: 0,
@@ -137,54 +124,70 @@ export const cartService = {
       cartId = newCart.id;
     }
 
-    // 3. Gộp cart local + cart trên DB
-    const mergedCartItems = [...cartItemsInDB];
+    const cartItemsInDB = user.cart?.items || [];
+    const mergedCartItems: Omit<CartItem, "id">[] = [];
 
-    localCartItems.forEach((localItem) => {
-      const existingItem = mergedCartItems.find(
-        (item) => item.variantId === localItem.variantId
-      );
+    for (const localItem of localCartItems) {
+      const isCustom = !!localItem.customization;
+
+      const existingItem = cartItemsInDB.find((item) => {
+        if (isCustom) {
+          const localCustomization = localItem.customization as {
+            image?: string;
+            type?: string;
+          };
+          const dbCustomization = item.customization as {
+            image?: string;
+            type?: string;
+          };
+          return (
+            dbCustomization?.image === localCustomization?.image &&
+            dbCustomization?.type === localCustomization?.type
+          );
+        }
+        return item.variantId === localItem.variantId;
+      });
+
       if (existingItem) {
-        // Nếu variant đã có trong DB → cộng dồn
         existingItem.quantity += localItem.quantity;
         existingItem.totalPrice += localItem.totalPrice;
         existingItem.totalDiscount += localItem.totalDiscount;
       } else {
-        // Nếu chưa có → thêm mới
         mergedCartItems.push({
-          ...localItem,
-          cartId: cartId!,
-          id: "", // Prisma sẽ tự tạo ID
+          cartId,
+          variantId: isCustom ? null : localItem.variantId ?? null,
+          quantity: localItem.quantity,
+          totalPrice: localItem.totalPrice,
+          totalDiscount: localItem.totalDiscount,
+          customization: localItem.customization ?? null,
           createdAt: new Date(),
-          customization: localItem.customization || ({} as Prisma.JsonValue),
         });
       }
-    });
+    }
 
-    // 4. Xóa hết cartItem cũ, tạo lại mới
+    // Gộp lại cả những item đã được cộng dồn
+    const allItemsToSave = [
+      ...cartItemsInDB.map(({ ...rest }) => rest),
+      ...mergedCartItems,
+    ];
+
     await prisma.cartItem.deleteMany({ where: { cartId } });
-
     await prisma.cartItem.createMany({
-      data: mergedCartItems.map((item) => ({
-        cartId: cartId!,
-        variantId: item.variantId,
-        quantity: item.quantity,
-        totalPrice: item.totalPrice,
-        totalDiscount: item.totalDiscount,
+      data: allItemsToSave.map((item) => ({
+        ...item,
         customization: item.customization ?? undefined,
       })),
     });
 
-    // 5. Cập nhật lại tổng cart
-    const totalPrice = mergedCartItems.reduce(
+    const totalPrice = allItemsToSave.reduce(
       (sum, item) => sum + item.totalPrice,
       0
     );
-    const totalDiscount = mergedCartItems.reduce(
+    const totalDiscount = allItemsToSave.reduce(
       (sum, item) => sum + item.totalDiscount,
       0
     );
-    const itemCount = mergedCartItems.reduce(
+    const itemCount = allItemsToSave.reduce(
       (sum, item) => sum + item.quantity,
       0
     );

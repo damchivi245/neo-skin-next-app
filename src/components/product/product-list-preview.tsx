@@ -197,29 +197,37 @@ const AnimatedList: React.FC<AnimatedListProps> = ({
                     <Image
                       width={200}
                       height={200}
-                      className="object-cover size-20 rounded-lg"
+                      className="object-cover rounded-lg size-20"
                       src={
-                        item.variant.product.imageUrl || "/images/no-image.png"
+                        item.customization.image ||
+                        item.variant.product.imageUrl ||
+                        "/images/no-image.png"
                       }
                       layout="intrinsic"
                       loading="lazy"
-                      alt={item.variant.product.productTitle || "Product Image"}
+                      alt={
+                        item.customization.productTitle ||
+                        item.variant.product.productTitle ||
+                        "Product Image"
+                      }
                       sizes="(max-width: 768px) 100vw, 200px"
                     />
                   </div>
 
                   <div className="flex flex-col items-start gap-2">
-                    <p className="text-black text-xs m-0">
-                      {item.variant.product.productTitle}
+                    <p className="m-0 text-xs text-black">
+                      {item.customization.productTitle ||
+                        item.variant.product.productTitle}
                     </p>
-                    <p className="text-neutral-500 text-xs m-0">
-                      {item.variant.VariantTitle}
+                    <p className="m-0 text-xs text-neutral-500">
+                      {item.customization.type || item.variant.VariantTitle}
                     </p>
                   </div>
                 </div>
                 <p>
                   {formatCurrency(
-                    item?.variant.discountedPrice ?? (item?.variant.price || 0)
+                    (item?.totalDiscount || item?.variant.discountedPrice) ??
+                      (item?.totalDiscount || item?.variant.price || 0)
                   )}
                 </p>
               </div>

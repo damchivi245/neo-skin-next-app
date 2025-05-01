@@ -46,8 +46,14 @@ export default function PaymentMethodSelect({ value, onChange }: Props) {
       let endpoint = "/checkout/stripe";
       if (value === "paypal") endpoint = "/checkout/PayPal";
       const items = userCart?.items.map((item: CartItem) => ({
-        name: item.variant?.product?.productTitle || "No-product-name",
-        amount: item.variant?.discountedPrice ?? item.variant?.price ?? 0,
+        name:
+          item.customization.productTitle ||
+          item.variant?.product?.productTitle ||
+          "No-product-name",
+        amount:
+          (item.totalPrice || item.variant?.discountedPrice) ??
+          item.variant?.price ??
+          0,
         quantity: item.quantity,
       }));
 

@@ -92,6 +92,8 @@ const SubCart = ({ userData, cartData, cartActions }: SubCartProps) => {
       }
     }
   };
+
+  console.log("currentCartItems", currentCartItems);
   return (
     <div className="w-full space-y-2 font-oxygen min-h-[65vh]">
       <button
@@ -109,14 +111,22 @@ const SubCart = ({ userData, cartData, cartActions }: SubCartProps) => {
         currentCartItems?.map((item) => (
           <div
             key={item.id}
-            className=" grid grid-cols-6 gap-3 p-3 transition border rounded-md hover:shadow-sm"
+            className="grid grid-cols-6 gap-3 p-3 transition border rounded-md hover:shadow-sm"
           >
             {/* Image */}
             <div className="col-span-2">
               <div className="relative flex items-center justify-center w-full overflow-hidden bg-gray-100 rounded-md aspect-square">
                 <Image
-                  src={item.variant.imageUrl || "/images/no-image.png"}
-                  alt={item.variant.VariantTitle || "Product Image"}
+                  src={
+                    item?.customization?.image ||
+                    item.variant.imageUrl ||
+                    "/images/no-image.png"
+                  }
+                  alt={
+                    item?.customization?.productTitle ||
+                    item.variant.VariantTitle ||
+                    "Product Image"
+                  }
                   fill
                   className="object-cover"
                 />
@@ -129,7 +139,9 @@ const SubCart = ({ userData, cartData, cartActions }: SubCartProps) => {
                   href={`/products/${item.variant?.product.handle}`}
                   className="text-sm font-semibold truncate"
                 >
-                  {item.variant?.product?.productTitle || "Unknown Product"}
+                  {item.customization.productTitle ||
+                    item.variant?.product?.productTitle ||
+                    "Unknown Product"}
                 </Link>
                 <p className="text-xs text-gray-500 truncate">
                   {item.variant?.VariantTitle || "Unknown Variant"}
@@ -138,7 +150,9 @@ const SubCart = ({ userData, cartData, cartActions }: SubCartProps) => {
                   {item.quantity} x{" "}
                   <span className="font-bold text-black">
                     {formatCurrency(
-                      item.variant.discountedPrice || item.variant.price
+                      item?.totalDiscount ||
+                        item.variant.discountedPrice ||
+                        item.variant.price
                     )}
                   </span>
                 </p>
@@ -153,14 +167,14 @@ const SubCart = ({ userData, cartData, cartActions }: SubCartProps) => {
                   {localQuantities[item.variantId] !== undefined &&
                     localQuantities[item.variantId] !== item.quantity && (
                       <button
-                        className="text-gray-500 hover:text-blue-600 transition cursor-pointer"
+                        className="text-gray-500 transition cursor-pointer hover:text-blue-600"
                         onClick={() => handleUpdateQuantity(item.variantId)}
                       >
                         <RotateCcwIcon size={20} />
                       </button>
                     )}
                   <button
-                    className="text-red-500 hover:text-red-600 transition cursor-pointer"
+                    className="text-red-500 transition cursor-pointer hover:text-red-600"
                     onClick={() => handleRemove(item.variantId)}
                   >
                     <XIcon size={20} />

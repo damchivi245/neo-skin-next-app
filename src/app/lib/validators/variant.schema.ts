@@ -1,8 +1,9 @@
 import { z } from "zod";
 
 export const createVariantSchema = z.object({
-  variantId: z.number().int().nonnegative(),
+  variantId: z.string(),
   VariantTitle: z.string().optional(),
+  isCustom: z.boolean(),
   sku: z.string().optional(),
   price: z.number().int(),
   discountedPrice: z.number().int().optional(),

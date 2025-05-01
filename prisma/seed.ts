@@ -68,7 +68,7 @@ async function main() {
 
   // Tạo Products
   const products = [];
-  for (let i = 0; i < 100; i++) {
+  for (let i = 0; i < 1000; i++) {
     const productTypeTitle = faker.helpers.arrayElement(productTypes);
     const brandName = faker.helpers.arrayElement(brands);
 
@@ -80,18 +80,21 @@ async function main() {
       where: { BrandsTitle: brandName },
     });
 
+    const productTitle = `${faker.commerce.productAdjective()} ${faker.commerce.product()}`;
+    const randomSuffix = faker.string.alphanumeric(5).toLowerCase(); // hoặc Date.now().toString()
+    const handle = `${faker.helpers.slugify(
+      productTitle
+    )}-${randomSuffix}`.toLowerCase();
+
     const product = await prisma.product.create({
       data: {
-        productId: BigInt(faker.number.int({ min: 10000, max: 99999 })),
-        productTitle: `${faker.commerce.productAdjective()} ${faker.commerce.product()}`,
+        productId: faker.string.uuid(),
+        productTitle,
         description: faker.commerce.productDescription(),
         productTypeId: productType?.id,
         brandId: brand?.id,
         vendor: faker.company.name(),
-        handle: faker.helpers
-          .slugify(faker.commerce.productName())
-          .toLowerCase(),
-        // imageUrl: faker.image.url(),
+        handle,
       },
     });
 
@@ -103,7 +106,7 @@ async function main() {
     await prisma.variant.createMany({
       data: [
         {
-          variantId: BigInt(faker.number.int({ min: 100000, max: 999999 })),
+          variantId: faker.string.uuid(),
           VariantTitle: "Variant 1",
           sku: faker.string.uuid(),
           price: faker.number.int({ min: 10000, max: 100000 }),
@@ -115,7 +118,7 @@ async function main() {
           productId: product.id,
         },
         {
-          variantId: BigInt(faker.number.int({ min: 100000, max: 999999 })),
+          variantId: faker.string.uuid(),
           VariantTitle: "Variant 2",
           sku: faker.string.uuid(),
           price: faker.number.int({ min: 10000, max: 100000 }),
@@ -127,7 +130,7 @@ async function main() {
           productId: product.id,
         },
         {
-          variantId: BigInt(faker.number.int({ min: 100000, max: 999999 })),
+          variantId: faker.string.uuid(),
           VariantTitle: "Variant 3",
           sku: faker.string.uuid(),
           price: faker.number.int({ min: 10000, max: 100000 }),
@@ -147,26 +150,34 @@ async function main() {
     const colorCount = faker.number.int({ min: 1, max: 3 }); // Mỗi sản phẩm có từ 1 đến 3 màu
 
     for (let i = 0; i < colorCount; i++) {
-      const color = faker.helpers.arrayElement(colors);
+      const colorTitle = faker.helpers.arrayElement(colors);
 
-      await prisma.color.create({
-        data: {
-          ColorTitle: color,
-          color: faker.internet.color(),
-          productId: product.id,
-        },
+      const existing = await prisma.color.findUnique({
+        where: { ColorTitle: colorTitle },
       });
+
+      if (!existing) {
+        await prisma.color.create({
+          data: {
+            ColorTitle: colorTitle,
+            color: faker.color.human(), // Replace with appropriate value
+            product: { connect: { id: product.id } }, // Replace with appropriate product connection
+          },
+        });
+      }
     }
+
+    console.log("Seeder completed!");
   }
 
-  console.log("Seeder completed!");
+  main()
+    .catch((e) => {
+      console.error(e);
+      process.exit(1);
+    })
+    .finally(async () => {
+      await prisma.$disconnect();
+    });
 }
 
-main()
-  .catch((e) => {
-    console.error(e);
-    process.exit(1);
-  })
-  .finally(async () => {
-    await prisma.$disconnect();
-  });
+main(); // Invoke the main function

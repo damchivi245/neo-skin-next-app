@@ -39,13 +39,13 @@ function Scene({ backPhoneTextureURL, selectedModel }: Props) {
       <OrbitControls makeDefault />
       <Environment background={false} preset="forest" />
 
-      {selectedModel === "iphone" && (
+      {selectedModel === "iPhone" && (
         <IPhone15Model
           backPhoneTextureURL={backPhoneTextureURL}
           backPhoneTextureURLs={[backPhoneTextureURL]}
         />
       )}
-      {selectedModel === "macbook" && (
+      {selectedModel === "Macbook" && (
         <Laptop
           backPhoneTextureURL={backPhoneTextureURL}
           backPhoneTextureURLs={[backPhoneTextureURL]}

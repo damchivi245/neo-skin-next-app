@@ -42,14 +42,22 @@ const Cart = () => {
   const rows = useMemo(
     () =>
       currentCart?.items?.map((item) => ({
-        id: item.variantId,
-        product: item.variant.product.productTitle,
-        variant: item.variant.VariantTitle,
-        image: item.variant.product.imageUrl || "/images/no-image.png",
+        id: item.id || item.variantId,
+        product:
+          item.customization.productTitle || item.variant.product.productTitle,
+        variant:
+          item.customization.productTitle ||
+          item.variant.VariantTitle ||
+          "Unknown Product",
+        image:
+          item.customization.image ||
+          item.variant.product.imageUrl ||
+          "/images/no-image.png",
         price:
-          item.variant.discountedPrice && item.variant.discountedPrice > 0
-            ? item.variant.discountedPrice
-            : item.variant.price,
+          (item.totalDiscount || item.variant.discountedPrice) &&
+          (item.totalPrice || item.variant.discountedPrice) > 0
+            ? item.totalDiscount || item.variant.discountedPrice
+            : item.totalPrice || item.variant.price,
         quantity: item.quantity,
         total: item.totalPrice,
       })) || [],
@@ -137,7 +145,7 @@ const Cart = () => {
         headerName: "Price",
         maxWidth: 100,
         renderCell: (params) => (
-          <p className="text-sm text-center font-oxygen w-full">
+          <p className="w-full text-sm text-center font-oxygen">
             {formatCurrency(params.value)}
           </p>
         ),

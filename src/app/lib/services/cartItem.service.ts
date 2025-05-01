@@ -15,10 +15,15 @@ export const cartItemService = {
     });
     if (!cart) throw new Error("Cart not found");
 
-    const variant = await prisma.variant.findUnique({
-      where: { id: data.variantId },
-    });
-    if (!variant) throw new Error("Variant not found");
+    // Kiểm tra variant nếu KHÔNG phải là custom product
+    const isCustom = !!data.customization;
+    let variant = null;
+    if (!isCustom) {
+      variant = await prisma.variant.findUnique({
+        where: { id: data.variantId },
+      });
+      if (!variant) throw new Error("Variant not found");
+    }
 
     const existingItem = cart.items.find(
       (item) => item.variantId === data.variantId
@@ -27,7 +32,7 @@ export const cartItemService = {
     let item;
 
     if (existingItem) {
-      // Update item đã có
+      // Cập nhật item đã có
       item = await prisma.cartItem.update({
         where: { id: existingItem.id },
         data: {
@@ -36,15 +41,17 @@ export const cartItemService = {
           totalDiscount:
             existingItem.totalDiscount +
             (data.totalDiscount ?? 0) * data.quantity,
-          customization: data.customization, // optional: update nếu cần
+          customization: data.customization,
         },
       });
     } else {
-      // Create mới nếu chưa có
+      // Tạo mới
       item = await prisma.cartItem.create({
         data: {
           cartId: data.cartId,
-          variantId: data.variantId,
+          variantId: isCustom ? undefined : data.variantId,
+          // variantId: data.variantId,
+
           quantity: data.quantity,
           totalPrice: data.totalPrice * data.quantity,
           totalDiscount: (data.totalDiscount ?? 0) * data.quantity,
@@ -53,7 +60,7 @@ export const cartItemService = {
       });
     }
 
-    // Sau khi add xong thì update tổng lại
+    // Update lại tổng giỏ hàng
     const allItems = await prisma.cartItem.findMany({
       where: { cartId: data.cartId },
     });
@@ -81,6 +88,7 @@ export const cartItemService = {
       data: item,
     };
   },
+
   async getAllCartItems(query: ProductQuery) {
     const { where, orderBy, skip, take, include } = parseQuery(query);
     const items = await prisma.cartItem.findMany({

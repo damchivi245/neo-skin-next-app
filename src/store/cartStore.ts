@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { Variant } from "@/app/types/dataType";
@@ -25,12 +26,7 @@ type LocalCartItem = {
   quantity: number;
   totalPrice: number;
   totalDiscount: number;
-  customization?: {
-    image?: File | null;
-    position?: number[];
-    scale?: number[];
-    rotation?: number[];
-  };
+  customization?: any;
 };
 
 interface CartStore {
