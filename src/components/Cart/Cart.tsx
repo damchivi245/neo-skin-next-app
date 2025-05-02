@@ -54,16 +54,15 @@ const Cart = () => {
           item.variant.product.imageUrl ||
           "/images/no-image.png",
         price:
-          (item.totalDiscount || item.variant.discountedPrice) &&
           (item.totalPrice || item.variant.discountedPrice) > 0
-            ? item.totalDiscount || item.variant.discountedPrice
+            ? item.totalPrice || item.variant.discountedPrice
             : item.totalPrice || item.variant.price,
         quantity: item.quantity,
         total: item.totalPrice,
       })) || [],
     [currentCart]
   );
-
+  console.log("currentCart", currentCart);
   const handleUpdateQuantity = useCallback(
     async (id: string, quantity: number) => {
       if (isGuest) {
@@ -186,7 +185,7 @@ const Cart = () => {
 
   const handleBulkUpdate = useCallback(async () => {
     const changedItems = Object.entries(localQuantities).filter(([id, qty]) => {
-      const original = currentCart?.items.find((item) => item.variantId === id);
+      const original = currentCart?.items.find((item) => item.id === id);
       return original && !isEqual(original.quantity, qty);
     });
 
@@ -277,9 +276,7 @@ const Cart = () => {
             <div className="w-full space-y-2">
               <h6 className="text-sm text-gray-600">SUBTOTAL</h6>
               <p className="text-2xl font-bold text-gray-900 font-oxygen">
-                {formatCurrency(
-                  (currentCart?.totalDiscount ?? currentCart?.totalPrice) || 0
-                )}
+                {formatCurrency(currentCart?.totalPrice || 0)}
               </p>
               <p className="text-xs text-gray-500 font-oxygen">
                 Shipping calculated at checkout

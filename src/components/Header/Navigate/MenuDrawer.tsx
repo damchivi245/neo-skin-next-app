@@ -28,17 +28,17 @@ export default function MenuDrawer() {
         transition={{ duration: 0.3, ease: "easeOut" }}
       >
         <ul className="p-4 space-y-4 text-lg font-medium">
-          <li className="flex items-center gap-3 hover:text-emerald-500 hover:scale-105 transition-all">
+          <li className="flex items-center gap-3 transition-all hover:text-emerald-500 hover:scale-105">
             <Heart size={20} />
-            <Link href="/products">Create your own</Link>
+            <Link href="/products/custom-product">Create your own</Link>
           </li>
-          <li className="flex items-center gap-3 hover:text-emerald-500 hover:scale-105 transition-all">
+          <li className="flex items-center gap-3 transition-all hover:text-emerald-500 hover:scale-105">
             <Tag size={20} />
-            <Link href="/collections">Collections</Link>
+            <Link href="/products">Collections</Link>
           </li>
-          <li className="flex items-center gap-3 hover:text-emerald-500 hover:scale-105 transition-all">
+          <li className="flex items-center gap-3 transition-all hover:text-emerald-500 hover:scale-105">
             <ShoppingCart size={20} />
-            <Link href="/brands">Brands</Link>
+            <Link href="/products">Brands</Link>
           </li>
         </ul>
       </motion.div>
