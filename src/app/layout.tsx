@@ -1,5 +1,6 @@
 import { Oxygen, Fjalla_One } from "next/font/google";
 import "./globals.css";
+import { Analytics } from "@vercel/analytics/react";
 
 const OxygenFont = Oxygen({
   variable: "--font-oxygen",
@@ -25,6 +26,7 @@ export default function RootLayout({
       <body
         className={`${OxygenFont.variable} ${FjallaOne.variable} font-fjalla-one font-medium antialiased`}
       >
+        <Analytics />
         {children}
       </body>
     </html>
