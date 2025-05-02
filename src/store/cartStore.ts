@@ -79,13 +79,13 @@ const useCartStore = create<CartStore>()(
         set((state) => {
           const cart = state.cart || defaultCart;
           const existingItem = cart.items.find(
-            (cartItem) => cartItem.variantId === item.variantId
+            (cartItem) => cartItem.id === item.id
           );
 
           let updatedItems: LocalCartItem[] = [];
           if (existingItem) {
             updatedItems = cart.items.map((cartItem) =>
-              cartItem.variantId === item.variantId
+              cartItem.id === item.id
                 ? {
                     ...cartItem,
                     quantity: cartItem.quantity + item.quantity,
@@ -123,9 +123,7 @@ const useCartStore = create<CartStore>()(
         set((state) => {
           const cart = state.cart || defaultCart;
 
-          const updatedItems = cart.items.filter(
-            (item) => item.variantId !== itemId
-          );
+          const updatedItems = cart.items.filter((item) => item.id !== itemId);
 
           const updatedCart: LocalCart = {
             ...cart,
@@ -164,7 +162,7 @@ const useCartStore = create<CartStore>()(
           const cart = state.cart || defaultCart;
 
           const updatedItems = cart.items.map((item) =>
-            item.variantId === itemId
+            item.id === itemId
               ? {
                   ...item,
                   quantity,
