@@ -29,9 +29,7 @@ const AddressForm = dynamic(() => import("@/components/form/AddressForm"), {
 const AddressComponent = () => {
   const { data: session } = useSession();
   const userId = session?.user.id || "";
-
   const { data: addresses = [], isLoading } = useUserAddressesQuery(userId);
-
   const addAddressMutation = useAddAddressMutation(userId);
   const updateAddressMutation = useUpdateAddressMutation(userId);
   const removeAddressMutation = useRemoveAddressMutation(userId);

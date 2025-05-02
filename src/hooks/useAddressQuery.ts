@@ -9,7 +9,7 @@ export const useUserAddressesQuery = (userId: string) => {
     queryFn: async () => {
       const axios = await getAuthAxios();
       const res = await axios.get<APIResponse<Address[]>>(`/address/${userId}`);
-      return res.data.data;
+      return res.data;
     },
     enabled: !!userId,
     refetchOnWindowFocus: false,
