@@ -78,12 +78,7 @@ const AnimatedList: React.FC<AnimatedListProps> = ({
   const [selectedIndex, setSelectedIndex] =
     useState<number>(initialSelectedIndex);
   const [keyboardNav, setKeyboardNav] = useState<boolean>(false);
-
-  // const handleScroll = (e: UIEvent<HTMLDivElement>) => {
-  //   const { scrollTop, scrollHeight, clientHeight } =
-  //     e.target as HTMLDivElement;
-  // };
-
+  console.log("items", items);
   // Keyboard navigation: arrow keys, tab, and enter selection
   useEffect(() => {
     if (!enableArrowNavigation) return;
@@ -226,8 +221,8 @@ const AnimatedList: React.FC<AnimatedListProps> = ({
                 </div>
                 <p>
                   {formatCurrency(
-                    (item?.totalDiscount || item?.variant.discountedPrice) ??
-                      (item?.totalDiscount || item?.variant.price || 0)
+                    (item?.totalPrice || item?.variant.discountedPrice) ??
+                      (item?.totalPrice || item?.variant.price || 0)
                   )}
                 </p>
               </div>
