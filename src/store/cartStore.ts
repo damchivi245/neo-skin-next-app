@@ -78,21 +78,18 @@ const useCartStore = create<CartStore>()(
       addToCart: (item) =>
         set((state) => {
           const cart = state.cart || defaultCart;
+          console.log("cart", cart);
           const existingItem = cart.items.find(
-            (cartItem) => cartItem.id === item.id
+            (cartItem) => cartItem.variantId === item.variantId
           );
 
           let updatedItems: LocalCartItem[] = [];
           if (existingItem) {
             updatedItems = cart.items.map((cartItem) =>
-              cartItem.id === item.id
+              cartItem.variantId === item.variantId
                 ? {
                     ...cartItem,
                     quantity: cartItem.quantity + item.quantity,
-                    totalPrice:
-                      ((cartItem.totalDiscount ?? cartItem.totalPrice) /
-                        cartItem.quantity) *
-                      (cartItem.quantity + item.quantity),
                   }
                 : cartItem
             );

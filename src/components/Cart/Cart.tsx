@@ -62,7 +62,6 @@ const Cart = () => {
       })) || [],
     [currentCart]
   );
-  console.log("currentCart", currentCart);
   const handleUpdateQuantity = useCallback(
     async (id: string, quantity: number) => {
       if (isGuest) {
