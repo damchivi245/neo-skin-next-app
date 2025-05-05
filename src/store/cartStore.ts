@@ -90,6 +90,11 @@ const useCartStore = create<CartStore>()(
                 ? {
                     ...cartItem,
                     quantity: cartItem.quantity + item.quantity,
+                    totalPrice:
+                      cartItem.totalPrice +
+                      (item.totalPrice ?? 0 * item.quantity),
+                    totalDiscount:
+                      (cartItem.totalDiscount ?? 0) + (item.totalDiscount ?? 0),
                   }
                 : cartItem
             );
@@ -103,11 +108,11 @@ const useCartStore = create<CartStore>()(
             itemCount: updatedItems.reduce((sum, i) => sum + i.quantity, 0),
             totalPrice: updatedItems.reduce((sum, i) => sum + i.totalPrice, 0),
             totalDiscount: updatedItems.reduce(
-              (sum, i) => sum + i.totalDiscount,
+              (sum, i) => sum + (i.totalDiscount ?? 0),
               0
             ),
             checkoutAmount: updatedItems.reduce(
-              (sum, i) => sum + i.totalPrice - i.totalDiscount,
+              (sum, i) => sum + i.totalPrice - (i.totalDiscount ?? 0),
               0
             ),
           };
