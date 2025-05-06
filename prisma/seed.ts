@@ -68,7 +68,7 @@ async function main() {
 
   // Tạo Products
   const products = [];
-  for (let i = 0; i < 1000; i++) {
+  for (let i = 0; i < 10000; i++) {
     const productTypeTitle = faker.helpers.arrayElement(productTypes);
     const brandName = faker.helpers.arrayElement(brands);
 
@@ -81,7 +81,7 @@ async function main() {
     });
 
     const productTitle = `${faker.commerce.productAdjective()} ${faker.commerce.product()}`;
-    const randomSuffix = faker.string.alphanumeric(5).toLowerCase(); // hoặc Date.now().toString()
+    const randomSuffix = faker.string.alphanumeric(10).toLowerCase(); // hoặc Date.now().toString()
     const handle = `${faker.helpers.slugify(
       productTitle
     )}-${randomSuffix}`.toLowerCase();
@@ -160,8 +160,8 @@ async function main() {
         await prisma.color.create({
           data: {
             ColorTitle: colorTitle,
-            color: faker.color.human(), // Replace with appropriate value
-            product: { connect: { id: product.id } }, // Replace with appropriate product connection
+            color: faker.color.human(),
+            product: { connect: { id: product.id } },
           },
         });
       }

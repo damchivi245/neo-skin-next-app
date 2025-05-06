@@ -138,9 +138,9 @@ const SubCart = ({ userData, cartData, cartActions }: SubCartProps) => {
                   {item.quantity} x{" "}
                   <span className="font-bold text-black">
                     {formatCurrency(
-                      item.variant.discountedPrice ||
+                      item?.totalPrice ||
                         item.variant.price ||
-                        item?.totalPrice
+                        item.variant.discountedPrice
                     )}
                   </span>
                 </p>
