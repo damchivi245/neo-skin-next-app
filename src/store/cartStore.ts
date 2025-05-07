@@ -208,6 +208,7 @@ const useCartStore = create<CartStore>()(
             quantity: item.quantity,
             totalPrice: item.totalPrice,
             totalDiscount: item.totalDiscount,
+            variant: item.variant,
             customization: item.customization ?? {},
           }));
 
@@ -220,8 +221,10 @@ const useCartStore = create<CartStore>()(
           if (res.status !== 200) {
             throw new Error("Sync cart failed");
           }
-          set({ isCartSynced: true });
-          set({ cart: defaultCart });
+          set({
+            isCartSynced: true,
+            cart: defaultCart,
+          });
         } catch (error) {
           console.error(error);
         }

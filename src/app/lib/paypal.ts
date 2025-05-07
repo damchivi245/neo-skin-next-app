@@ -19,7 +19,7 @@ export async function createPayPalOrder(
     return sum + item.amount * item.quantity;
   }, 0);
 
-  const shippingFee = parseFloat(shipping.toFixed(2)); // ví dụ: 5.00
+  const shippingFee = parseFloat(shipping.toFixed(2));
 
   const totalAmount = itemTotal + shippingFee;
   // Kiểm tra nếu tổng giỏ hàng là 0 hoặc âm

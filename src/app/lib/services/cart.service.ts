@@ -1,7 +1,8 @@
-import { CartItem, PrismaClient } from "@prisma/client";
+import { PrismaClient } from "@prisma/client";
 import { createCartSchema, updateCartSchema } from "../validators/cart.schema";
 import { ProductQuery } from "@/app/types/query";
 import { parseQuery } from "../helpers/parseQuery";
+import { CartItem } from "@/app/types/dataType";
 
 const prisma = new PrismaClient();
 
@@ -128,7 +129,7 @@ export const cartService = {
     const mergedCartItems: Omit<CartItem, "id">[] = [];
 
     for (const localItem of localCartItems) {
-      const isCustom = !!localItem.customization;
+      const isCustom = !!localItem.customization.type;
 
       const existingItem = cartItemsInDB.find((item) => {
         if (isCustom) {
@@ -155,30 +156,40 @@ export const cartService = {
       } else {
         mergedCartItems.push({
           cartId,
-          variantId: isCustom ? null : localItem.variantId ?? null,
+          variantId: isCustom ? undefined : localItem.variantId,
+          imageUrl: localItem.imageUrl,
           quantity: localItem.quantity,
           totalPrice: localItem.totalPrice,
           totalDiscount: localItem.totalDiscount,
           customization: localItem.customization ?? null,
-          createdAt: new Date(),
+          variant: localItem.variant,
         });
       }
     }
 
-    // Gộp lại cả những item đã được cộng dồn
+    // Gộp toàn bộ
     const allItemsToSave = [
       ...cartItemsInDB.map(({ ...rest }) => rest),
       ...mergedCartItems,
     ];
 
+    // Xóa cũ
     await prisma.cartItem.deleteMany({ where: { cartId } });
-    await prisma.cartItem.createMany({
-      data: allItemsToSave.map((item) => ({
-        ...item,
-        customization: item.customization ?? undefined,
-      })),
-    });
 
+    for (const item of allItemsToSave) {
+      await prisma.cartItem.create({
+        data: {
+          cartId,
+          variantId: item.variantId ?? undefined,
+          quantity: item.quantity,
+          totalPrice: item.totalPrice,
+          totalDiscount: item.totalDiscount,
+          customization: item.customization ?? undefined,
+        },
+      });
+    }
+
+    // Cập nhật cart
     const totalPrice = allItemsToSave.reduce(
       (sum, item) => sum + item.totalPrice,
       0
@@ -200,7 +211,6 @@ export const cartService = {
         totalDiscount,
         itemCount,
         checkoutAmount,
-        updatedAt: new Date(),
       },
     });
   },

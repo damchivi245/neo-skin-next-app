@@ -69,7 +69,7 @@ const ProductPage = () => {
               .replace(/\s+/g, "-"),
             productId: variant.productId,
             productTitle: `${selectedModel} ${variant.name}`,
-            dimensions: "default-dimensions",
+            dimensions: "custom-dimensions",
             productType: selectedModel as unknown as ProductType,
             brand: "Custom" as unknown as Brand,
             Colors: [],
@@ -79,7 +79,7 @@ const ProductPage = () => {
         quantity,
         totalPrice: variant.price * quantity,
         totalDiscount: variant.price * quantity,
-        imageUrl: variant.imageUrl || "",
+        imageUrl: variant.imageUrl || "/images/no-image.png",
         customization: {
           productTitle: `${selectedModel} ${variant.name}`,
           type: selectedModel,

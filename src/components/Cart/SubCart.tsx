@@ -47,7 +47,7 @@ const SubCart = ({ userData, cartData, cartActions }: SubCartProps) => {
   }>({});
   const isGuest = !userData;
   const currentCartItems = cartData?.items;
-
+  console.log("currentCartItems", currentCartItems);
   const handleClearAll = async () => {
     if (isGuest) {
       clearCart();

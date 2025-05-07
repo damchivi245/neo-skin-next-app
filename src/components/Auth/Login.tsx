@@ -9,7 +9,6 @@ import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Register from "./Register";
 import { toast } from "sonner";
-import { useRouter } from "next/navigation";
 
 const loginSchema = z.object({
   email: z.string().email("Email is valid"),
@@ -20,7 +19,6 @@ type LoginForm = z.infer<typeof loginSchema>;
 
 const Login = () => {
   const [isSignUp, setIsSignUp] = useState(false);
-  const router = useRouter();
   const {
     register,
     handleSubmit,
@@ -38,7 +36,6 @@ const Login = () => {
       toast.error(res?.error);
     } else {
       toast.success("Login successfully");
-      router.push("/");
     }
   };
 

@@ -104,7 +104,7 @@ export type Cart = {
 export type CartItem = {
   id: string;
   cartId: string;
-  variantId: string;
+  variantId?: string;
   variant: Variant;
   imageUrl?: string;
   quantity: number;
