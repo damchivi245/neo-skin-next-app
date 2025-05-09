@@ -3,20 +3,16 @@
 import React, { useState } from "react";
 import { Button, CircularProgress } from "@mui/material";
 import { AnimatePresence, motion } from "framer-motion";
-import { useFetchUserById } from "@/hooks/useUserQuery";
+import { useCurrentUser } from "@/hooks/useUserQuery";
 import CustomBreadcrumbs from "@/components/Header/Breadcrumbs";
 import PromoBanner from "@/components/Hero/PromoBanner";
 import Login from "@/components/Auth/Login";
 import AccountDetails from "@/components/Account/AccountDetails";
 import OrderHistory from "@/components/Account/OrderHistory";
-import { useSession } from "next-auth/react";
 
 const UserProfilePage = () => {
   const [viewAccountDetails, setViewAccountDetails] = useState(false);
-  const { data: session } = useSession();
-  const { data: userDetail, isLoading } = useFetchUserById(
-    session?.user.id || ""
-  );
+  const { user, isLoading } = useCurrentUser();
   if (isLoading) {
     return (
       <div className="flex items-center justify-center w-full h-screen bg-white">
@@ -24,13 +20,12 @@ const UserProfilePage = () => {
       </div>
     );
   }
-
   return (
     <div className="size-full">
       <div className="container min-h-screen px-4 py-6 mx-auto space-y-6">
         <CustomBreadcrumbs />
 
-        {userDetail ? (
+        {user ? (
           <div className="space-y-6">
             <h1 className="text-3xl font-bold text-center">My Account</h1>
 
@@ -62,7 +57,11 @@ const UserProfilePage = () => {
                 transition={{ duration: 0.4 }}
               >
                 {viewAccountDetails ? (
-                  <AccountDetails user={userDetail} />
+                  user ? (
+                    <AccountDetails user={user} />
+                  ) : (
+                    <div>User not found</div>
+                  )
                 ) : (
                   <OrderHistory />
                 )}

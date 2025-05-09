@@ -1,7 +1,6 @@
-// hooks/useUserQuery.ts
 import { getAuthAxios } from "@/lib/axiosAuth";
 import { useQuery } from "@tanstack/react-query";
-import { getSession } from "next-auth/react";
+import { getSession, useSession } from "next-auth/react";
 import { SessionUser } from "@/app/types/session";
 import { User } from "@/app/types/dataType";
 
@@ -34,15 +33,26 @@ export const useFetchUsers = () => {
   });
 };
 
-export const useFetchUserById = (id: string) => {
-  return useQuery<User>({
-    queryKey: ["user", id],
+export const useCurrentUser = () => {
+  const { data: session, status } = useSession();
+
+  const userId = session?.user.id;
+
+  const { data: user, isLoading: isUserLoading } = useQuery<User>({
+    queryKey: ["user", userId],
     queryFn: async () => {
+      if (!userId) throw new Error("User ID is not available");
       const axios = await getAuthAxios();
-      const res = await axios.get(`/users/${id}`);
+      const res = await axios.get(`/users/${userId}`);
       return res.data;
     },
-    enabled: !!id, // chỉ fetch nếu có id
+    enabled: !!userId && status === "authenticated",
     staleTime: 1000 * 60 * 5,
   });
+
+  return {
+    session,
+    user,
+    isLoading: status === "loading" || isUserLoading,
+  };
 };

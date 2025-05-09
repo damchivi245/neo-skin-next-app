@@ -47,7 +47,7 @@ const SubCart = ({ userData, cartData, cartActions }: SubCartProps) => {
   }>({});
   const isGuest = !userData;
   const currentCartItems = cartData?.items;
-  console.log("currentCartItems", currentCartItems);
+
   const handleClearAll = async () => {
     if (isGuest) {
       clearCart();
@@ -132,13 +132,15 @@ const SubCart = ({ userData, cartData, cartActions }: SubCartProps) => {
                     "Unknown Product"}
                 </Link>
                 <p className="text-xs text-gray-500 truncate">
-                  {item.variant?.VariantTitle || "Unknown Variant"}
+                  {item.customization.type ||
+                    item.variant?.VariantTitle ||
+                    "Unknown Variant"}
                 </p>
                 <p className="text-xs text-gray-600">
                   {item.quantity} x{" "}
                   <span className="font-bold text-black">
                     {formatCurrency(
-                      item?.totalPrice ||
+                      item?.customization.price ||
                         item.variant.price ||
                         item.variant.discountedPrice
                     )}

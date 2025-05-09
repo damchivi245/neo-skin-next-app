@@ -20,6 +20,7 @@ import { toast } from "sonner";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import isEqual from "lodash/isEqual";
+import PaymentIcons from "../ui/PaymentIcons";
 
 const paginationModel = { page: 0, pageSize: 5 };
 
@@ -54,9 +55,9 @@ const Cart = () => {
           item.variant.product.imageUrl ||
           "/images/no-image.png",
         price:
-          (item.totalPrice || item.variant.discountedPrice) > 0
-            ? item.totalPrice || item.variant.discountedPrice
-            : item.totalPrice || item.variant.price,
+          (item.customization.price || item.variant.discountedPrice) > 0
+            ? item.customization.price || item.variant.discountedPrice
+            : item.customization.price || item.variant.price,
         quantity: item.quantity,
         total: item.totalPrice,
       })) || [],
@@ -293,7 +294,9 @@ const Cart = () => {
                 PROCEED TO CHECKOUT
               </Button>
             </Link>
+            <PaymentIcons />
           </div>
+          <div className="flex items-center ư-full"> </div>
         </motion.div>
       </div>
     </motion.div>

@@ -81,9 +81,10 @@ const ProductPage = () => {
         totalDiscount: variant.price * quantity,
         imageUrl: variant.imageUrl || "/images/no-image.png",
         customization: {
-          productTitle: `${selectedModel} ${variant.name}`,
+          productTitle: variant.name,
           type: selectedModel,
           image: selectedBack,
+          price: variant.price,
         },
       };
 

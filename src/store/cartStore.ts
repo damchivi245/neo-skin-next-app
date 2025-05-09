@@ -217,7 +217,6 @@ const useCartStore = create<CartStore>()(
             userId,
             localCartItems,
           });
-
           if (res.status !== 200) {
             throw new Error("Sync cart failed");
           }

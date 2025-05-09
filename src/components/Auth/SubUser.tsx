@@ -24,9 +24,7 @@ const columns = [
 
 const SubUser = ({ userData }: SubUserProps) => {
   const { data: session } = useSession();
-  const { data: orders = [], isLoading } = useUserOrdersQuery(
-    session?.user.id || ""
-  );
+  const { data: orders = [], isLoading } = useUserOrdersQuery(session?.user.id);
   const userOrders: Order[] = Array.isArray(orders) ? orders : [];
 
   return (

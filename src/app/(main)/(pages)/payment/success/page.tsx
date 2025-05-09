@@ -1,7 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-
-import { useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { getAuthAxios } from "@/lib/axiosAuth";
 import useCartStore from "@/store/cartStore";
@@ -14,15 +13,19 @@ export default function PaymentSuccess() {
   const router = useRouter();
   const { clearCart } = useCartStore();
   const clearCartMutation = useClearUserCartMutation();
+  const [isPaymentProcessed, setIsPaymentProcessed] = useState(false);
 
   useEffect(() => {
     const capturePayment = async () => {
+      if (isPaymentProcessed) return;
+      setIsPaymentProcessed(true);
+
       const url = new URL(window.location.href);
       const paypalToken = url.searchParams.get("token");
       const stripeSessionId = url.searchParams.get("session_id");
 
       if (!paypalToken && !stripeSessionId) {
-        console.error("Không tìm thấy token thanh toán (PayPal hoặc Stripe)");
+        toast.error("Invalid token payment");
         return;
       }
 
@@ -47,12 +50,11 @@ export default function PaymentSuccess() {
           );
         }
 
-        // Thêm xoá giỏ hàng song song luôn
         requests.push(clearCartMutation.mutateAsync());
 
         await Promise.all(requests);
 
-        clearCart(); // clear local store sau khi API xoá thành công
+        clearCart();
         router.push("/account");
       } catch (error: any) {
         toast.error(error?.message || "Payment failed");
@@ -60,7 +62,7 @@ export default function PaymentSuccess() {
     };
 
     capturePayment();
-  }, [router, clearCart, clearCartMutation]);
+  }, [router, clearCart, clearCartMutation, isPaymentProcessed]);
 
   return (
     <div className="w-full h-screen flex items-center justify-center ">

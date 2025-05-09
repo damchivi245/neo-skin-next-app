@@ -103,6 +103,11 @@ const UpdateAddressForm = ({ addressData, onCancel, onSubmitForm }: Props) => {
   }, [addressData, setValue]);
 
   const onSubmit = async (data: AddressForm) => onSubmitForm(data);
+  const handleCancel = (e: React.FormEvent) => {
+    e.preventDefault();
+    onCancel();
+  };
+
   return (
     <div className="space-y-3 font-oxygen">
       <h2 className="text-xl ">Update your address</h2>
@@ -219,7 +224,7 @@ const UpdateAddressForm = ({ addressData, onCancel, onSubmitForm }: Props) => {
         <div className="flex justify-end gap-4 mt-4">
           <button
             className="text-sm text-white rounded-md bg-black px-4 py-2 cursor-pointer transition duration-300 ease-in-out transform hover:bg-gray-800 active:scale-95"
-            onClick={onCancel}
+            onClick={handleCancel}
           >
             Cancel
           </button>

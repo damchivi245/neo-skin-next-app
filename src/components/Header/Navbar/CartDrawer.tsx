@@ -32,6 +32,8 @@ export default function CartDrawer() {
   if (isLoading) return null;
 
   const currentCart = userCart || cart;
+  const isCartEmpty = !(currentCart?.items?.length ?? 0 > 0);
+
   return (
     <SwipeableTemporaryDrawer
       title="My Shopping Cart"
@@ -82,8 +84,8 @@ export default function CartDrawer() {
               <Button
                 size="small"
                 variant="contained"
-                className="font-bold uppercase"
                 color="secondary"
+                disabled={isCartEmpty}
               >
                 View Shopping Cart
               </Button>

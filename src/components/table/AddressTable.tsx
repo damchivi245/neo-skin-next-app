@@ -50,7 +50,7 @@ export default function AddressList({
   };
 
   return (
-    <div className="min-h-[100vh] space-y-4">
+    <div className=" space-y-4">
       {addressesData?.length ? (
         addressesData.map((address, index) => (
           <div key={address.id} className="space-y-2 text-sm">
