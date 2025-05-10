@@ -36,11 +36,12 @@ const Register: React.FC<RegisterProps> = ({ onSwitchToLogin }) => {
 
   const onSubmit = async (data: RegisterForm) => {
     const res = await registerAndLogin(data);
-
+    console.log("check res", res);
     if (!res.success) {
       toast.error(res.message || "Register failed");
+      return;
     }
-    toast.success(res.message || "Register successfully");
+    toast.success("Register successfully");
   };
 
   return (

@@ -14,16 +14,14 @@ export const registerAndLogin = async ({
   try {
     await axios.post("/api/auth/register", { name, email, password });
 
-    const res = await signIn("credentials", {
+    await signIn("credentials", {
       email,
       password,
       redirect: false,
     });
 
-    if (res?.error) throw new Error(res.error);
-
     return { success: true };
   } catch (err: any) {
-    return { success: false, message: err.message };
+    return { success: false, message: err.response.data.error };
   }
 };
