@@ -137,12 +137,12 @@ const SubCart = ({ userData, cartData, cartActions }: SubCartProps) => {
                     "Unknown Variant"}
                 </p>
                 <p className="text-xs text-gray-600">
-                  {item.quantity} x{" "}
+                  {item.quantity} x
                   <span className="font-bold text-black">
                     {formatCurrency(
                       item?.customization.price ||
-                        item.variant.price ||
-                        item.variant.discountedPrice
+                        item.variant.discountedPrice ||
+                        item.variant.price
                     )}
                   </span>
                 </p>
