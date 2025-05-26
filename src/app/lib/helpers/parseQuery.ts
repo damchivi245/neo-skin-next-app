@@ -72,7 +72,7 @@ function fixNestedFilter(filter: Record<string, any>) {
         if (subKey === "$in") {
           replaced["in"] = value[subKey];
         }
-        // ⚡ Bỏ luôn những key như $exists
+        // Bỏ những key như $exists
         else if (subKey === "$exists") {
           continue;
         } else {

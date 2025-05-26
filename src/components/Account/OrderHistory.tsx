@@ -21,7 +21,7 @@ const columns = [
     label: "Payment Method",
     render: (o: Order) =>
       o.stripePaymentIntentId
-        ? "ZaloPay"
+        ? "Stripe"
         : o.paypalOrderId
         ? "PayPal"
         : "Unknown",

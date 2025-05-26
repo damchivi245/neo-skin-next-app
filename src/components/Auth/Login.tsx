@@ -44,10 +44,13 @@ const Login = () => {
       {!isSignUp ? (
         <form
           onSubmit={handleSubmit(onSubmit)}
-          className="flex flex-col gap-3 animate-in fade-in duration-300"
+          className="flex flex-col gap-3 duration-300 animate-in fade-in"
         >
           <h1 className="text-lg">Sign in</h1>
-
+          <div className="flex items-center gap-2 text-sm text-zinc-500 font-oxygen">
+            Demo Account:
+            <span className="text-zinc-400">test@gmail.com | 123456</span>
+          </div>
           <TextField
             label="Email"
             size="small"
@@ -74,7 +77,7 @@ const Login = () => {
           </Button>
 
           <Link
-            className="text-sm text-zinc-500 font-oxygen cursor-pointer hover:underline"
+            className="text-sm cursor-pointer text-zinc-500 font-oxygen hover:underline"
             href={"#"}
           >
             Forgot Password?
