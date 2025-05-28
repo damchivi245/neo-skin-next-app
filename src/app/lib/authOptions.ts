@@ -2,7 +2,7 @@ import { NextAuthOptions } from "next-auth";
 import GoogleProvider from "next-auth/providers/google";
 import CredentialsProvider from "next-auth/providers/credentials";
 import { PrismaAdapter } from "@next-auth/prisma-adapter";
-import prisma from "./db";
+import { prisma } from "./db";
 import { AdapterUser } from "next-auth/adapters";
 import { comparePassword } from "./helpers/bcrypt";
 
@@ -128,7 +128,6 @@ export const authOptions: NextAuthOptions = {
         token.accessToken = account.access_token;
         token.refreshToken = account.refresh_token;
         token.expiresAt = Date.now() + (account.expires_at || 3600) * 1000;
-      
       }
       return token;
     },

@@ -34,7 +34,7 @@ export default function AlertDialog({
           {onClose && (
             <button
               onClick={() => onClose?.({}, "backdropClick")}
-              className="close-button absolute top-0 right-0 size-fit p-2 cursor-pointer"
+              className="absolute top-0 right-0 p-2 cursor-pointer close-button size-fit"
             >
               <XIcon />
             </button>

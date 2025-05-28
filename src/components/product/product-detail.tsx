@@ -22,6 +22,9 @@ import {
 } from "@/hooks/useUserCartQuery";
 import { useProductsQuery } from "@/hooks/useProductsQuery";
 import { motion } from "framer-motion";
+import ProductReview from "./product-review";
+import { useFetchReviews } from "@/hooks/useReviewQuery";
+import ReviewForm from "../form/ReviewForm";
 
 const fadeInUp = {
   initial: { opacity: 0, y: 40 },
@@ -37,6 +40,8 @@ const ProductDetail = ({ data }: { data: Product }) => {
       ? { brandId: data.brand.id, productTypeId: data.productTypeId }
       : undefined,
   });
+  const { data: reviews, isLoading } = useFetchReviews(data.id);
+
   const [selectedVariantId, setSelectedVariantId] = useState(
     data?.variants?.[0]?.id || ""
   );
@@ -170,7 +175,7 @@ const ProductDetail = ({ data }: { data: Product }) => {
             </FormControl>
           </div>
 
-          <div className="flex items-center gap-3 justify-between w-full">
+          <div className="flex items-center justify-between w-full gap-3">
             <QuantityInput
               value={cartQuantity}
               onChange={(val) => setCartQuantity(val)}
@@ -200,7 +205,6 @@ const ProductDetail = ({ data }: { data: Product }) => {
           </div>
         </motion.div>
       </motion.div>
-
       <motion.div
         initial={{ opacity: 0, y: 40 }}
         whileInView={{ opacity: 1, y: 0 }}
@@ -210,16 +214,18 @@ const ProductDetail = ({ data }: { data: Product }) => {
         <h2 className="text-xl font-bold">Product Information</h2>
         <p className="text-gray-700 font-oxygen">{data?.description}</p>
       </motion.div>
+      <ProductReview data={reviews} isLoading={isLoading} />
 
+      <ReviewForm productId={data.id} />
       {data && (
         <motion.div
           initial={{ opacity: 0, y: 40 }}
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.4 }}
           viewport={{ once: true }}
-          className="w-full flex flex-col gap-4"
+          className="flex flex-col w-full gap-4"
         >
-          <div className="flex flex-col gap-2 items-center ">
+          <div className="flex flex-col items-center gap-2 ">
             <h4 className="text-3xl font-bold uppercase">Similar products</h4>
             <ProductCarousel products={productsData?.data} />
           </div>

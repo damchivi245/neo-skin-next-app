@@ -29,7 +29,7 @@ export const getAuthAxios = async () => {
       if (error.response?.status === 401) {
         // Ví dụ: Điều hướng người dùng đến trang login nếu token hết hạn.
         // Redirect hoặc làm gì đó, ví dụ:
-        window.location.href = "/auth/login";
+        window.location.href = "/account";
       }
       return Promise.reject(error);
     }

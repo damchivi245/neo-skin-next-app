@@ -158,3 +158,11 @@ export type OrderItem = {
   discountedPrice: Int;
   customization: Json;
 };
+
+export type Review = {
+  id: string;
+  rating: number;
+  comment: string;
+  product: Product;
+  user: User;
+};

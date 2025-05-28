@@ -14,6 +14,8 @@ import { useState } from "react";
 import AlertDialog from "../Popup/custom-dialog";
 import HoverZoomImage from "../Popup/HoverZoomImage";
 import QuantityInput from "../ui/quantity-input";
+import ProductReview from "./product-review";
+import { useFetchReviews } from "@/hooks/useReviewQuery";
 
 type Props = {
   product: Product;
@@ -28,6 +30,8 @@ const ProductPreviewDialog = ({
   onClose,
   onAddToCart,
 }: Props) => {
+  const { data: reviews, isLoading } = useFetchReviews(product.id);
+
   const [selectedVariantId, setSelectedVariantId] = useState(
     product.variants?.[0]?.id || ""
   );
@@ -153,6 +157,7 @@ const ProductPreviewDialog = ({
               <li>Production time of 2-3 business days.</li>
               <li>International shipping takes 10-14 business days.</li>
             </ul>
+            <ProductReview data={reviews} isLoading={isLoading} />
           </div>
         </div>
       </div>

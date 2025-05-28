@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { Prisma } from "@prisma/client";
-import prisma from "../db";
+import { prisma } from "../db";
 
 export const userService = {
   getAllUsers: async (query: any) => {
@@ -18,11 +17,11 @@ export const userService = {
     });
   },
 
-  createUser: async (data: Prisma.UserCreateInput) => {
+  createUser: async (data: any) => {
     return prisma.user.create({ data });
   },
 
-  updateUser: async (id: string, data: Prisma.UserUpdateInput) => {
+  updateUser: async (id: string, data: any) => {
     return prisma.user.update({
       where: { id },
       data,
