@@ -25,7 +25,7 @@ export default function ReviewForm({ productId }: { productId: string }) {
 
   return (
     <div className="w-full space-y-1 font-oxygen">
-      <div>
+      <div className="flex items-center justify-start gap-1">
         <p className="mb-1 text-sm font-medium">Rating:</p>
         <Rating
           name="product-rating"

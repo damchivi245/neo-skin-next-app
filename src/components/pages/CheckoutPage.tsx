@@ -7,7 +7,7 @@ import Stepper from "@/components/Checkout/Stepper";
 import { withAuth } from "@/hoc/withAuth";
 import React from "react";
 
-const CheckoutPage = () => {
+const CheckoutPageComponent = () => {
   return (
     <div className="w-full h-full">
       <Stepper
@@ -35,4 +35,4 @@ const CheckoutPage = () => {
   );
 };
 
-export default withAuth(CheckoutPage, ["user"]);
+export default withAuth(CheckoutPageComponent, ["user"]);

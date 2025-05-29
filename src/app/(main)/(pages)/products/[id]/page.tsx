@@ -39,15 +39,15 @@ const ProductDetailPage = () => {
     }
 
     return (
-      <div className="container md:mx-auto mx-3 size-full">
+      <div className="size-full">
         <ProductDetail data={data.data} />
       </div>
     );
   };
 
   return (
-    <div className="pt-2 space-y-6 size-full bg-slate-100">
-      <div className="container mx-2 space-y-2 md:mx-auto">
+    <div className="w-full pt-2 space-y-6 overflow-x-hidden bg-slate-100">
+      <div className="max-w-screen-xl px-4 mx-2 space-y-2 md:mx-24">
         <CustomBreadcrumbs />
         {renderContent()}
       </div>

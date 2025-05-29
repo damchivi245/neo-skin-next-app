@@ -44,7 +44,7 @@ const ProductCarousel: React.FC<ProductCarouselProps> = ({
           <SwiperSlide key={index}>
             <motion.div
               whileHover={{ scale: 1.03 }}
-              className="bg-white space-y-2 rounded-xl overflow-hidden shadow transition duration-300 hover:shadow-lg"
+              className="space-y-2 overflow-hidden transition duration-300 bg-white shadow rounded-xl hover:shadow-lg"
             >
               <motion.div
                 whileHover={{ scale: 1.05 }}
@@ -55,14 +55,14 @@ const ProductCarousel: React.FC<ProductCarouselProps> = ({
                   width={400}
                   src={product.imageUrl || "/images/no-image.png"}
                   alt={product.productTitle}
-                  className="w-full h-72 object-cover transition-transform duration-300"
+                  className="object-cover w-full transition-transform duration-300 h-72"
                 />
               </motion.div>
-              <div className="text-start space-y-2 px-4 py-2">
+              <div className="px-4 py-2 space-y-2 text-start">
                 <Box className="space-y-1">
                   <Link
                     href={`/products/${product.handle}`}
-                    className="text-lg font-semibold hover:text-emerald-600 transition-colors duration-200"
+                    className="text-lg font-semibold transition-colors duration-200 hover:text-emerald-600"
                   >
                     {product.productTitle}
                   </Link>

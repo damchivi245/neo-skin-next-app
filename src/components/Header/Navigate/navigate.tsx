@@ -119,26 +119,6 @@ const navItems = [
       },
     ],
   },
-  {
-    label: "About us",
-    items: [
-      {
-        title: "Contact Us",
-        href: "/products",
-        description: "Reach out for help",
-      },
-      {
-        title: "FAQ",
-        href: "/products",
-        description: "Common questions answered",
-      },
-      {
-        title: "Order Tracking",
-        href: "/products",
-        description: "Track your package",
-      },
-    ],
-  },
 ];
 
 export function Navigate() {
@@ -172,7 +152,13 @@ export function Navigate() {
             </NavigationMenuContent>
           </NavigationMenuItem>
         ))}
-
+        <NavigationMenuItem>
+          <Link href="/about" legacyBehavior passHref>
+            <NavigationMenuLink className={navigationMenuTriggerStyle()}>
+              About us
+            </NavigationMenuLink>
+          </Link>
+        </NavigationMenuItem>
         <NavigationMenuItem>
           <SearchDrawer />
         </NavigationMenuItem>

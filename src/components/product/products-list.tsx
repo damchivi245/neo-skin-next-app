@@ -79,7 +79,7 @@ const ProductsList: React.FC<ProductListProps> = ({
 
   if (isLoading) {
     return (
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 p-4 sm:grid-cols-2 md:grid-cols-3">
         {Array.from({ length: 9 }).map((_, index) => (
           <Skeleton
             key={index}
@@ -108,6 +108,7 @@ const ProductsList: React.FC<ProductListProps> = ({
       display="flex"
       flexDirection="column"
       gap={1}
+      padding={2}
     >
       {!isLoading && (
         <Typography variant="subtitle2" className="text-xs font-semibold">

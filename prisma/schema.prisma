@@ -235,3 +235,4 @@ model Review {
   userId    String
   createdAt DateTime @default(now())
 }
+

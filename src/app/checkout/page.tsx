@@ -1,5 +1,4 @@
 "use client";
-
 import dynamic from "next/dynamic";
 
 const CheckoutPageComponent = dynamic(
@@ -9,6 +8,6 @@ const CheckoutPageComponent = dynamic(
   }
 );
 
-export default function AddressPage() {
+export default function CheckoutPage() {
   return <CheckoutPageComponent />;
 }
