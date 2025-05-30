@@ -49,7 +49,9 @@ const Login = () => {
           <h1 className="text-lg">Sign in</h1>
           <div className="flex items-center gap-2 text-sm text-zinc-500 font-oxygen">
             Demo Account:
-            <span className="text-zinc-400">test@gmail.com | 123456</span>
+            <span className="text-zinc-400">
+              test@gmail.com | admin@gmail.com | 123456
+            </span>
           </div>
           <TextField
             label="Email"
