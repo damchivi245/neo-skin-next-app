@@ -9,7 +9,6 @@ import QuantInput from "../ui/input-quant";
 import { Button } from "@mui/material";
 import useCartStore from "@/store/cartStore";
 import { formatCurrency } from "@/hooks/formatCurrency";
-import { useSession } from "next-auth/react";
 import {
   useClearUserCartMutation,
   useRemoveUserCartItemMutation,
@@ -21,11 +20,12 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import isEqual from "lodash/isEqual";
 import PaymentIcons from "../ui/PaymentIcons";
+import { useSessionUser } from "@/context/sessionContext";
 
 const paginationModel = { page: 0, pageSize: 5 };
 
 const Cart = () => {
-  const { data: session } = useSession();
+  const { data: session } = useSessionUser();
   const isGuest = !session;
   const updateCartItemMutation = useUpdateUserCartItemMutation();
   const removeCartItemMutation = useRemoveUserCartItemMutation();

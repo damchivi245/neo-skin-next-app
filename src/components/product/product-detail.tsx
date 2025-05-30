@@ -15,7 +15,7 @@ import { formatCurrency } from "@/hooks/formatCurrency";
 import useCartStore from "@/store/cartStore";
 import { toast } from "sonner";
 import ProductSpecs from "./product-specs ";
-import { useSession } from "next-auth/react";
+import { useSessionUser } from "@/context/sessionContext";
 import {
   useAddToUserCartMutation,
   useUserCartQuery,
@@ -33,7 +33,7 @@ const fadeInUp = {
 };
 
 const ProductDetail = ({ data }: { data: Product }) => {
-  const { data: session } = useSession();
+  const { data: session } = useSessionUser();
   const { data: userCart } = useUserCartQuery(session?.user.id || "");
   const { data: productsData } = useProductsQuery({
     filter: data

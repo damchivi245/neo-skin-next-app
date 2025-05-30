@@ -9,10 +9,10 @@ import {
 } from "@/hooks/useUserCartQuery";
 import useCartStore from "@/store/cartStore";
 import { toast } from "sonner";
-import { useSession } from "next-auth/react";
 import { Brand, ProductType } from "@/app/types/dataType";
 import { formatCurrency } from "@/hooks/formatCurrency";
 import { backImages, ModelType } from "@/constant/data";
+import { useSessionUser } from "@/context/sessionContext";
 
 // Dynamic import các component
 const InteractivePreview = dynamic(
@@ -31,7 +31,8 @@ const BackImageSelector = dynamic(
 );
 
 const ProductPage = () => {
-  const { data: session } = useSession();
+  const { data: session } = useSessionUser();
+  console.log("Session:", session);
   const { data: userCart } = useUserCartQuery(session?.user.id || "");
   const [selectedBack, setSelectedBack] = useState("/images/tatoo.jpg");
   const [selectedModel, setSelectedModel] = useState<ModelType>("iPhone");

@@ -13,11 +13,11 @@ import {
   useUserCartQuery,
 } from "@/hooks/useUserCartQuery";
 import useCartStore from "@/store/cartStore";
-import { useSession } from "next-auth/react";
 import Link from "next/link";
+import { useSessionUser } from "@/context/sessionContext";
 
 export default function CartDrawer() {
-  const { data: session } = useSession();
+  const { data: session } = useSessionUser();
 
   const { cart, clearCart, removeFromCart, updateCartItem } = useCartStore();
 

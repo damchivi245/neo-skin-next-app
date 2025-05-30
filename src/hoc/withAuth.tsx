@@ -1,6 +1,6 @@
 "use client";
 
-import { useSession } from "next-auth/react";
+import { useSessionUser } from "@/context/sessionContext";
 import { useRouter } from "next/navigation";
 import { ComponentType, JSX, useEffect } from "react";
 import { toast } from "sonner";
@@ -11,7 +11,7 @@ export function withAuth<T extends JSX.IntrinsicAttributes>(
   allowedRoles?: string[]
 ) {
   return function AuthWrapper(props: T) {
-    const { data: session, status } = useSession();
+    const { data: session, status } = useSessionUser();
     const router = useRouter();
 
     useEffect(() => {

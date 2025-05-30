@@ -1,16 +1,17 @@
 "use client";
 
 import ShippingMethodSelect from "@/components/Checkout/ShippingMethodSelect";
+import { useSessionUser } from "@/context/sessionContext";
 import { useLocalAddressStore } from "@/store/addressStore";
 import { Box, Card, CardContent, Divider, Typography } from "@mui/material";
-import { useSession } from "next-auth/react";
 import React, { useState } from "react";
 
 const Shipping = () => {
   const { LocalAddresses } = useLocalAddressStore();
 
   const STORAGE_KEY = "checkout-contact";
-  const { data: session } = useSession();
+
+  const { data: session } = useSessionUser();
 
   // Lấy contact từ sessionStorage khi component render lần đầu
   const [contact] = useState(() => {

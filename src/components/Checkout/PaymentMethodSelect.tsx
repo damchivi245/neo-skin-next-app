@@ -5,11 +5,11 @@ import { motion } from "framer-motion";
 import Image from "next/image";
 import { getAuthAxios } from "@/lib/axiosAuth";
 import { useUserCartQuery } from "@/hooks/useUserCartQuery";
-import { useSession } from "next-auth/react";
 import { CartItem } from "@/app/types/dataType";
 import { useShippingStore } from "@/store/shippingStore";
 import { toast } from "sonner";
 import { useLocalAddressStore } from "@/store/addressStore";
+import { useSessionUser } from "@/context/sessionContext";
 
 const methods = [
   { id: "credit", label: "Credit Card", icon: "/images/credit-card.png" },
@@ -22,7 +22,7 @@ type Props = {
 };
 
 export default function PaymentMethodSelect({ value, onChange }: Props) {
-  const { data: session } = useSession();
+  const { data: session } = useSessionUser();
   const { data: userCart } = useUserCartQuery(session?.user.id || "");
   const { shippingPrice, selectedShippingMethod } = useShippingStore(); // Sử dụng Zustand store để lấy và set phương thức vận chuyển
   const { LocalAddresses } = useLocalAddressStore();

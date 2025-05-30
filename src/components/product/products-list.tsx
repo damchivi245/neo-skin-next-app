@@ -12,7 +12,7 @@ import {
   useAddToUserCartMutation,
   useUserCartQuery,
 } from "@/hooks/useUserCartQuery";
-import { useSession } from "next-auth/react";
+import { useSessionUser } from "@/context/sessionContext";
 
 const ProductPreviewDialog = dynamic(() => import("./product-preview-dialog"), {
   ssr: false,
@@ -30,7 +30,7 @@ const ProductsList: React.FC<ProductListProps> = ({
   totalCount,
   isLoading,
 }) => {
-  const { data: session } = useSession();
+  const { data: session } = useSessionUser();
   const { data: userCart } = useUserCartQuery(session?.user.id || "");
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
 

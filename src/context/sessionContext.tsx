@@ -1,31 +1,30 @@
 "use client";
 
-import { useSession } from "next-auth/react";
 import { createContext, useContext } from "react";
+import { useSession } from "next-auth/react";
 
-const SessionContext = createContext<ReturnType<typeof useSession> | undefined>(
-  undefined
+const SessionUserContext = createContext<ReturnType<typeof useSession> | null>(
+  null
 );
 
-export const SessionProviderCustom = ({
+export const SessionUserProvider = ({
   children,
 }: {
   children: React.ReactNode;
 }) => {
-  const session = useSession();
+  const session = useSession({
+    required: false,
+  }); // chỉ gọi 1 lần
   return (
-    <SessionContext.Provider value={session}>
+    <SessionUserContext.Provider value={session}>
       {children}
-    </SessionContext.Provider>
+    </SessionUserContext.Provider>
   );
 };
 
-export const useSessionContext = () => {
-  const context = useContext(SessionContext);
-  if (!context) {
-    throw new Error(
-      "useSessionContext must be used within SessionProviderCustom"
-    );
-  }
+export const useSessionUser = () => {
+  const context = useContext(SessionUserContext);
+  if (!context)
+    throw new Error("useSessionUser must be used inside SessionUserProvider");
   return context;
 };

@@ -19,7 +19,7 @@ import {
   useUpdateAddressMutation,
   useUserAddressesQuery,
 } from "@/hooks/useAddressQuery";
-import { useSession } from "next-auth/react";
+import { useSessionUser } from "@/context/sessionContext";
 
 const AddressForm = dynamic(() => import("@/components/form/AddressForm"), {
   ssr: false,
@@ -27,7 +27,7 @@ const AddressForm = dynamic(() => import("@/components/form/AddressForm"), {
 });
 
 const AddressComponent = () => {
-  const { data: session } = useSession();
+  const { data: session } = useSessionUser();
   const userId = session?.user.id || "";
   const { data: addresses = [], isLoading } = useUserAddressesQuery(userId);
   const addAddressMutation = useAddAddressMutation(userId);

@@ -40,9 +40,17 @@ export default function OrdersPerDayChart() {
 
   if (isLoading) return <p>Loading chart...</p>;
   if (isError) return <p>Error loading chart data</p>;
+
   const options = {
     responsive: true,
     plugins: {
+      title: {
+        display: true,
+        text: " Total Orders Per Day", // tiêu đề biểu đồ
+        font: {
+          size: 16,
+        },
+      },
       zoom: {
         zoom: {
           wheel: {
@@ -92,8 +100,7 @@ export default function OrdersPerDayChart() {
   };
 
   return (
-    <div className="w-full max-w-4xl p-2 ">
-      <h2 className="mb-2 text-base">Total Orders Per Day</h2>
+    <div className="w-full p-4 border rounded-lg bg-emerald-50 border-emerald-300">
       <Line data={chartData} options={options} />
     </div>
   );

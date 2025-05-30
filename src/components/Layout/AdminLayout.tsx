@@ -81,7 +81,6 @@ export default function AdminLayout({
       >
         <CustomBreadcrumbs />
         <Providers>
-          {" "}
           <AuthGuard> {children} </AuthGuard>
         </Providers>
       </main>

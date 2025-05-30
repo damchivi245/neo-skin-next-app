@@ -59,7 +59,7 @@ export default function RevenueChart() {
 
   const options = {
     responsive: true,
-    maintainAspectRatio: false,
+    // maintainAspectRatio: false,
     plugins: {
       legend: { display: true },
     },
@@ -82,7 +82,7 @@ export default function RevenueChart() {
   }
 
   return (
-    <div className="w-full p-2 border md:p-4 border-emerald-300 bg-emerald-500 rounded-xl">
+    <div className="w-full p-2 border border-emerald-300 bg-emerald-500 rounded-xl">
       <div className="flex items-center justify-between mb-4">
         <h2 className="text-base text-white uppercase md:text-2xl">
           Revenue Chart By {range}
@@ -104,7 +104,7 @@ export default function RevenueChart() {
       {isLoading ? (
         <Skeleton variant="rectangular" height={300} animation="wave" />
       ) : (
-        <div className="relative w-full h-[300px] md:h-[400px] p-1 border rounded-lg md:p-2 bg-emerald-50 border-emerald-300">
+        <div className="relative w-full h-[300px] md:h-full p-1 border rounded-lg  bg-emerald-50 border-emerald-300 ">
           <Line data={chartData} options={options} />
         </div>
       )}

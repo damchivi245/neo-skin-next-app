@@ -4,10 +4,10 @@ import { formatCurrency } from "@/hooks/formatCurrency";
 import { useUserCartQuery } from "@/hooks/useUserCartQuery";
 import useCartStore from "@/store/cartStore";
 import { useShippingStore } from "@/store/shippingStore";
-import { useSession } from "next-auth/react";
+import { useSessionUser } from "@/context/sessionContext";
 
 export default function CheckoutSidebar() {
-  const { data: session } = useSession();
+  const { data: session } = useSessionUser();
   const { cart } = useCartStore();
   const { data: userCart } = useUserCartQuery(session?.user.id || "");
   const currentCart = userCart || cart;

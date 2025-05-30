@@ -4,8 +4,8 @@ import { Order } from "@/app/types/dataType";
 import { formatCurrency } from "@/hooks/formatCurrency";
 import { useUserOrdersQuery } from "@/hooks/useOrderQuery";
 import { Divider } from "@mui/material";
-import { useSession } from "next-auth/react";
 import { OrderTable } from "../table/OrderTable";
+import { useSessionUser } from "@/context/sessionContext";
 
 const columns = [
   { label: "Order ID", render: (o: Order) => o.id },
@@ -29,7 +29,7 @@ const columns = [
 ];
 
 const OrderHistory = () => {
-  const { data: session } = useSession();
+  const { data: session } = useSessionUser();
   const { data: orders = [], isLoading } = useUserOrdersQuery(
     session?.user.id || ""
   );

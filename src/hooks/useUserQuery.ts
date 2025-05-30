@@ -1,25 +1,26 @@
 import { getAuthAxios } from "@/lib/axiosAuth";
 import { useQuery } from "@tanstack/react-query";
-import { getSession, useSession } from "next-auth/react";
-import { SessionUser } from "@/app/types/session";
+// import { getSession } from "next-auth/react";
+import { useSessionUser } from "@/context/sessionContext";
+
+// import { SessionUser } from "@/app/types/session";
 import { User } from "@/app/types/dataType";
 
-export const useFetchSession = () => {
-  return useQuery<SessionUser | null>({
-    queryKey: ["session-user"],
-    queryFn: async () => {
-      const session = await getSession();
-      if (!session?.user) return null;
-      return {
-        id: session.user.id,
-        role: session.user.role,
-        name: session.user.name,
-        email: session.user.email,
-      };
-    },
-    staleTime: 1000 * 60 * 5, // 5 phút
-  });
-};
+// export const useFetchSession = () => {
+//   return useQuery<SessionUser | null>({
+//     queryKey: ["session-user"],
+//     queryFn: async () => {
+//       const session = await getSession();
+//       if (!session?.user) return null;
+//       return {
+//         id: session.user.id,
+//         role: session.user.role,
+//         name: session.user.name,
+//         email: session.user.email,
+//       };
+//     },
+//   });
+// };
 
 export const useFetchUsers = () => {
   return useQuery<User[]>({
@@ -34,7 +35,7 @@ export const useFetchUsers = () => {
 };
 
 export const useCurrentUser = () => {
-  const { data: session, status } = useSession();
+  const { data: session, status } = useSessionUser();
 
   const userId = session?.user.id;
 

@@ -1,6 +1,6 @@
 import { SessionUser } from "@/app/types/session";
 import { Button, Divider } from "@mui/material";
-import { signOut, useSession } from "next-auth/react";
+import { signOut } from "next-auth/react";
 import React from "react";
 import { OrderTable } from "../table/OrderTable";
 import { Order } from "@/app/types/dataType";
@@ -8,6 +8,7 @@ import { formatCurrency } from "@/hooks/formatCurrency";
 import { useUserOrdersQuery } from "@/hooks/useOrderQuery";
 import Link from "next/link";
 import { Skeleton } from "@mui/material";
+import { useSessionUser } from "@/context/sessionContext";
 
 interface SubUserProps {
   userData: SessionUser;
@@ -23,7 +24,7 @@ const columns = [
 ];
 
 const SubUser = ({ userData }: SubUserProps) => {
-  const { data: session } = useSession();
+  const { data: session } = useSessionUser();
   const { data: orders = [], isLoading } = useUserOrdersQuery(session?.user.id);
   const userOrders: Order[] = Array.isArray(orders) ? orders : [];
 
@@ -51,12 +52,12 @@ const SubUser = ({ userData }: SubUserProps) => {
       </Button>
 
       <Divider>NEWSLETTER</Divider>
-      <div className="flex gap-1 items-center justify-center flex-col w-full ">
+      <div className="flex flex-col items-center justify-center w-full gap-1 ">
         <p className="text-xs">
           Sign up for Shella updates to receive information about new arrivals,
           future events and special.
         </p>
-        <Divider className="text-lg font-semibold text-center w-full">
+        <Divider className="w-full text-lg font-semibold text-center">
           Order History
         </Divider>
         {isLoading ? (
@@ -76,7 +77,7 @@ const SubUser = ({ userData }: SubUserProps) => {
           <>
             {orders?.length > 0 && (
               <Link
-                className="text-xs hover:underline cursor-pointer text-start w-full"
+                className="w-full text-xs cursor-pointer hover:underline text-start"
                 href="/account"
               >
                 View detail

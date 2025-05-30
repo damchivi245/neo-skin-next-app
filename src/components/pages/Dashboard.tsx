@@ -6,6 +6,10 @@ import { Divider } from "@mui/material";
 import RevenueChart from "@/components/Chart/RevenueChart";
 import OrdersPerDayChart from "../Chart/OrdersPerDayChart";
 import PaymentMethodChart from "../Chart/PaymentMethodChart";
+import TopSpendersChart from "../Chart/TopSpendersChart";
+import TopReviewersChart from "../Chart/TopReviewersChart";
+import UserOrderRatioChart from "../Chart/UserOrderRatioChart";
+import UserRegisterByMonthChart from "../Chart/UserRegisterByMonthChart";
 
 const chartConfigs = [
   {
@@ -53,15 +57,25 @@ export default function Dashboard() {
           <ChartWrapper key={config.queryKey} {...config} />
         ))}
       </div>
-      <Divider>Dashboard</Divider>
-      <div className="grid grid-cols-1 gap-4 my-2 md:grid-cols-2 lg:grid-cols-6">
-        <div className="col-span-1 md:col-span-2 lg:col-span-4">
+      <Divider>Orders Dashboard</Divider>
+      <div className="grid grid-cols-1 gap-2 my-2 md:grid-cols-2 lg:grid-cols-6">
+        <div className="col-span-1 space-y-2 md:col-span-2 lg:col-span-4">
           <RevenueChart />
         </div>
-        <div className="flex flex-col items-center justify-start w-full col-span-1 gap-1 border md:col-span-2 lg:col-span-2 border-emerald-600 rounded-xl">
+        <div className="flex flex-col items-start justify-start w-full col-span-1 gap-2 overflow-hidden md:col-span-2 lg:col-span-2">
           <OrdersPerDayChart />
-          <Divider className="w-full " />
           <PaymentMethodChart />
+        </div>
+      </div>
+      <Divider>Customer Dashboard</Divider>
+      <div className="grid grid-cols-1 gap-2 my-2 md:grid-cols-2 lg:grid-cols-6">
+        <div className="flex flex-col items-start justify-start w-full col-span-1 gap-2 overflow-hidden md:col-span-2 lg:col-span-2">
+          <UserOrderRatioChart />
+          <UserRegisterByMonthChart />
+        </div>
+        <div className="col-span-1 gap-2 space-y-2 md:col-span-2 lg:col-span-4">
+          <TopSpendersChart />
+          <TopReviewersChart />
         </div>
       </div>
     </div>

@@ -6,10 +6,10 @@ import SwipeableTemporaryDrawer from "../sidebar";
 import SubUser from "@/components/Auth/SubUser";
 import CustomIconButton from "@/components/ui/icon-button";
 import { userBtn } from "./navbar";
-import { useSession } from "next-auth/react";
+import { useSessionUser } from "@/context/sessionContext";
 
 export default function UserDrawer() {
-  const { data: session } = useSession();
+  const { data: session } = useSessionUser();
   return (
     <SwipeableTemporaryDrawer
       title="My Account"

@@ -3,7 +3,6 @@
 
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { useSession } from "next-auth/react";
 import { toast } from "sonner";
 import {
   Box,
@@ -21,9 +20,10 @@ import { useUserAddressesQuery } from "@/hooks/useAddressQuery";
 import { useLocalAddressStore } from "@/store/addressStore";
 import { Address } from "@/app/types/dataType";
 import ContactInput from "../form/ContactInput";
+import { useSessionUser } from "@/context/sessionContext";
 
 const Checkout = () => {
-  const { data: session } = useSession();
+  const { data: session } = useSessionUser();
   const isGuest = !session?.user.id;
 
   const STORAGE_KEY = "checkout-contact";

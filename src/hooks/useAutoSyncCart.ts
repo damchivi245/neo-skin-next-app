@@ -3,11 +3,11 @@
 
 import { useLocalAddressStore } from "@/store/addressStore";
 import useCartStore from "@/store/cartStore";
-import { useSession } from "next-auth/react";
+import { useSessionUser } from "@/context/sessionContext";
 import { useEffect } from "react";
 
 export default function SyncCart() {
-  const { data: session, status } = useSession();
+  const { data: session, status } = useSessionUser();
   const syncCartAfterLogin = useCartStore((state) => state.syncCartAfterLogin);
   const resetCartSync = useCartStore((state) => state.resetCartSync);
   const resetAddressesSync = useLocalAddressStore(
