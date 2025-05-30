@@ -1,8 +1,8 @@
 import AdminClientLayout from "@/components/Layout/AdminLayout";
 import type { Metadata } from "next";
-// import { getServerSession } from "next-auth";
-// import { redirect } from "next/navigation";
-// import { authOptions } from "../lib/authOptions";
+import { getServerSession } from "next-auth";
+import { redirect } from "next/navigation";
+import { authOptions } from "../lib/authOptions";
 
 export const metadata: Metadata = {
   title: "Neoskin - Creative Design",
@@ -14,11 +14,11 @@ export default async function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
-  // const session = await getServerSession(authOptions);
+  const session = await getServerSession(authOptions);
 
-  // if (!session || session.user.role !== "admin") {
-  //   redirect("/");
-  // }
+  if (!session || session.user.role !== "admin") {
+    redirect("/");
+  }
 
   return <AdminClientLayout>{children}</AdminClientLayout>;
 }

@@ -1,0 +1,67 @@
+"use client";
+
+import Link from "next/link";
+import { useGSAP } from "@gsap/react";
+import { gsap } from "gsap";
+import { useRef } from "react";
+import { LayoutDashboard, Package, ShoppingCart } from "lucide-react";
+import { Divider } from "@mui/material";
+
+const links = [
+  {
+    label: "Overview",
+    href: "/overview",
+    icon: <LayoutDashboard size={20} />,
+  },
+  {
+    label: "Dashboard",
+    href: "/dashboard",
+    icon: <LayoutDashboard size={20} />,
+  },
+  { label: "Products", href: "/admin/products", icon: <Package size={20} /> },
+  { label: "Orders", href: "/admin/orders", icon: <ShoppingCart size={20} /> },
+];
+
+export default function MobileAdminSidebar({
+  mobileOpen,
+  setMobileOpen,
+}: {
+  mobileOpen: boolean;
+  setMobileOpen: (value: boolean) => void;
+}) {
+  const mobileRef = useRef<HTMLDivElement>(null);
+
+  useGSAP(() => {
+    if (!mobileRef.current) return;
+    gsap.to(mobileRef.current, {
+      x: mobileOpen ? 0 : -300,
+      duration: 0.4,
+      ease: "power3.inOut",
+    });
+  }, [mobileOpen]);
+
+  return (
+    <div
+      ref={mobileRef}
+      className="fixed top-0 left-0 z-40 w-64 h-full p-3 space-y-2 bg-white/60 backdrop-blur-md md:hidden"
+    >
+      <h2 className="text-2xl font-bold text-emerald-600">
+        NeoSkin Admin Panel
+      </h2>
+      <Divider />
+      <nav className="mt-2 space-y-3">
+        {links.map((link) => (
+          <Link
+            key={link.href}
+            href={link.href}
+            onClick={() => setMobileOpen(false)}
+            className="flex items-center gap-3 px-2 py-1 text-gray-700 transition-colors rounded-full active:text-white active:bg-emerald-800 hover:text-white hover:bg-emerald-600"
+          >
+            {link.icon}
+            <span>{link.label}</span>
+          </Link>
+        ))}
+      </nav>
+    </div>
+  );
+}

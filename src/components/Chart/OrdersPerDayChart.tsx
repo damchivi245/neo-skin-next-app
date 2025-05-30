@@ -1,0 +1,100 @@
+"use client";
+import { Line } from "react-chartjs-2";
+import {
+  Chart as ChartJS,
+  LineElement,
+  PointElement,
+  CategoryScale,
+  LinearScale,
+  Title,
+  Tooltip,
+  Legend,
+} from "chart.js";
+import { useStatsQuery } from "@/hooks/useChartQuery";
+import zoomPlugin from "chartjs-plugin-zoom";
+
+ChartJS.register(
+  LineElement,
+  PointElement,
+  CategoryScale,
+  LinearScale,
+  Title,
+  Tooltip,
+  Legend,
+  zoomPlugin
+);
+type DataItem = {
+  date: string;
+  count: number;
+};
+
+export default function OrdersPerDayChart() {
+  const {
+    data = [],
+    isLoading,
+    isError,
+  } = useStatsQuery<DataItem[]>(
+    `total-orders-per-day`,
+    `/analytics/total-orders-per-day`
+  );
+
+  if (isLoading) return <p>Loading chart...</p>;
+  if (isError) return <p>Error loading chart data</p>;
+  const options = {
+    responsive: true,
+    plugins: {
+      zoom: {
+        zoom: {
+          wheel: {
+            enabled: true, // bật zoom bằng cuộn chuột
+          },
+          pinch: {
+            enabled: true, // bật zoom trên cảm ứng (mobile)
+          },
+          mode: "x" as const, // zoom theo chiều ngang
+        },
+        pan: {
+          enabled: true, // bật kéo (pan)
+          mode: "x" as const,
+        },
+      },
+    },
+    scales: {
+      x: {
+        ticks: {
+          maxTicksLimit: 10,
+          maxRotation: 45,
+          minRotation: 30,
+        },
+      },
+    },
+  };
+
+  // Transform data to Chart.js format
+  const chartData = {
+    labels: data.map((item) => {
+      const date = new Date(item.date);
+      return `${date.getDate().toString().padStart(2, "0")}/${(
+        date.getMonth() + 1
+      )
+        .toString()
+        .padStart(2, "0")}`; // "dd/MM"
+    }),
+    datasets: [
+      {
+        label: "Orders",
+        data: data.map((item) => item.count),
+        fill: false,
+        borderColor: "#10b981",
+        tension: 0.1,
+      },
+    ],
+  };
+
+  return (
+    <div className="w-full max-w-4xl p-2 ">
+      <h2 className="mb-2 text-base">Total Orders Per Day</h2>
+      <Line data={chartData} options={options} />
+    </div>
+  );
+}

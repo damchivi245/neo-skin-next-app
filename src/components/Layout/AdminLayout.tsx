@@ -1,38 +1,16 @@
 "use client";
 
 import { useRef, useState } from "react";
-import Link from "next/link";
-import {
-  Menu,
-  X,
-  LayoutDashboard,
-  Package,
-  ShoppingCart,
-  ChevronLeft,
-  ChevronRight,
-} from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { gsap } from "gsap";
 import { useGSAP } from "@gsap/react";
 import { Providers } from "./Provider";
 import CustomBreadcrumbs from "../Header/Breadcrumbs";
-import { Divider } from "@mui/material";
+import AdminSidebar from "../Header/Sidebar/AdminSidebar";
+import MobileAdminSidebar from "../Header/Sidebar/MobileAdminSidebar";
+import { AuthGuard } from "@/hoc/AuthGuard";
 
 const SIDEBAR_WIDTH = { open: 240, collapsed: 72 };
-
-const links = [
-  {
-    label: "Overview",
-    href: "/overview",
-    icon: <LayoutDashboard size={20} />,
-  },
-  {
-    label: "Dashboard",
-    href: "/dashboard",
-    icon: <LayoutDashboard size={20} />,
-  },
-  { label: "Products", href: "/admin/products", icon: <Package size={20} /> },
-  { label: "Orders", href: "/admin/orders", icon: <ShoppingCart size={20} /> },
-];
 
 export default function AdminLayout({
   children,
@@ -79,59 +57,7 @@ export default function AdminLayout({
   return (
     <div className="relative flex min-h-screen overflow-hidden bg-gray-200">
       {/* Desktop Sidebar */}
-      <div
-        ref={desktopRef}
-        className="fixed top-0 left-0 z-30 flex-col hidden h-screen px-4 py-6 overflow-hidden bg-white border-r shadow md:flex"
-        style={{ width: SIDEBAR_WIDTH.open }}
-      >
-        {/* Collapse Toggle */}
-        <div className="flex items-center justify-start w-full gap-3 p-1 mb-4 border rounded-full border-emerald-500">
-          <button
-            onClick={() => setCollapsed(!collapsed)}
-            className="text-emerald-600"
-          >
-            {collapsed ? (
-              <ChevronRight size={26} />
-            ) : (
-              <div className="flex items-center gap-2">
-                <ChevronLeft size={26} />{" "}
-                <span
-                  className="transition-opacity"
-                  style={{
-                    opacity: collapsed ? 0 : 1,
-                    whiteSpace: "nowrap",
-                    overflow: "hidden",
-                  }}
-                >
-                  NeoSkin Admin
-                </span>
-              </div>
-            )}
-          </button>
-        </div>
-
-        {/* Nav links */}
-        <nav className="space-y-1">
-          {links.map((link, i) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className="flex items-center gap-3 px-2 py-1 text-gray-700 transition-colors rounded-full hover:text-white hover:bg-emerald-600"
-            >
-              <span className="flex-shrink-0">{link.icon}</span>
-              <span
-                ref={(el) => {
-                  labelsRef.current[i] = el;
-                }}
-                className="block transition-opacity"
-                style={{ opacity: 1, whiteSpace: "nowrap", overflow: "hidden" }}
-              >
-                {link.label}
-              </span>
-            </Link>
-          ))}
-        </nav>
-      </div>
+      <AdminSidebar collapsed={collapsed} setCollapsed={setCollapsed} />
 
       {/* Mobile Toggle Button */}
       <button
@@ -142,28 +68,10 @@ export default function AdminLayout({
       </button>
 
       {/* Mobile Sidebar */}
-      <div
-        ref={mobileRef}
-        className="fixed top-0 left-0 z-40 w-64 h-full p-3 space-y-2 bg-white/60 backdrop-blur-md md:hidden"
-      >
-        <h2 className="text-2xl font-bold text-emerald-600">
-          NeoSkin Admin Panel
-        </h2>
-        <Divider />
-        <nav className="mt-2 space-y-3">
-          {links.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              onClick={() => setMobileOpen(false)}
-              className="flex items-center gap-3 px-2 py-1 text-gray-700 transition-colors rounded-full active:text-white active:bg-emerald-800 hover:text-white hover:bg-emerald-600"
-            >
-              {link.icon}
-              <span>{link.label}</span>
-            </Link>
-          ))}
-        </nav>
-      </div>
+      <MobileAdminSidebar
+        mobileOpen={mobileOpen}
+        setMobileOpen={setMobileOpen}
+      />
 
       {/* Main Content */}
       <main
@@ -172,7 +80,10 @@ export default function AdminLayout({
         } ml-0  transition-all duration-300`}
       >
         <CustomBreadcrumbs />
-        <Providers>{children}</Providers>
+        <Providers>
+          {" "}
+          <AuthGuard> {children} </AuthGuard>
+        </Providers>
       </main>
     </div>
   );

@@ -3,7 +3,9 @@ import StatCard from "../Card/StatCard";
 import ChartWrapper from "../Chart/ChartWrapper";
 import { AiFillProduct } from "react-icons/ai";
 import { Divider } from "@mui/material";
-import RevenueChart from "../Chart/RevenueChart";
+import RevenueChart from "@/components/Chart/RevenueChart";
+import OrdersPerDayChart from "../Chart/OrdersPerDayChart";
+import PaymentMethodChart from "../Chart/PaymentMethodChart";
 
 const chartConfigs = [
   {
@@ -52,12 +54,15 @@ export default function Dashboard() {
         ))}
       </div>
       <Divider>Dashboard</Divider>
-      <div className="grid grid-cols-1 gap-4 my-2 md:grid-cols-2 lg:grid-cols-4">
-        <div className="col-span-3">
-          {" "}
+      <div className="grid grid-cols-1 gap-4 my-2 md:grid-cols-2 lg:grid-cols-6">
+        <div className="col-span-1 md:col-span-2 lg:col-span-4">
           <RevenueChart />
         </div>
-        <div className="col-span-1">Chart</div>
+        <div className="flex flex-col items-center justify-start w-full col-span-1 gap-1 border md:col-span-2 lg:col-span-2 border-emerald-600 rounded-xl">
+          <OrdersPerDayChart />
+          <Divider className="w-full " />
+          <PaymentMethodChart />
+        </div>
       </div>
     </div>
   );
