@@ -12,14 +12,14 @@ export default function CheckoutSidebar() {
   const { data: userCart } = useUserCartQuery(session?.user.id || "");
   const currentCart = userCart || cart;
   const { shippingPrice } = useShippingStore();
-
+  console.log("currentCart", currentCart);
   // Memoize currentCart chỉ khi cart hoặc userCart thay đổi
   const memoizedItems = useMemo(() => currentCart, [currentCart]);
 
   // Tính tổng giá trị checkout và memoize giá trị này
   const totalCheckoutPrice = useMemo(() => {
     return (
-      (currentCart?.totalDiscount || currentCart?.totalPrice || 0) +
+      (currentCart?.totalPrice || currentCart?.totalDiscount || 0) +
       shippingPrice
     );
   }, [currentCart?.totalDiscount, currentCart?.totalPrice, shippingPrice]);
@@ -43,7 +43,7 @@ export default function CheckoutSidebar() {
             </h4>
             <p className="text-base text-gray-500">
               {formatCurrency(
-                currentCart?.totalDiscount || currentCart?.totalPrice || 0
+                currentCart?.totalPrice || currentCart?.totalDiscount || 0
               )}
             </p>
           </div>

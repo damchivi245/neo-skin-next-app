@@ -37,7 +37,7 @@ export async function POST(req: NextRequest) {
     ],
     mode: "payment",
     success_url: `${process.env.NEXT_PUBLIC_URL}/payment/success?session_id={CHECKOUT_SESSION_ID}`, // Lưu session_id trong URL
-    cancel_url: `${process.env.NEXT_PUBLIC_URL}/cancel`,
+    cancel_url: `${process.env.NEXT_PUBLIC_URL}/payment/cancel`,
     metadata: {
       shippingType,
       shippingInfo,

@@ -48,7 +48,7 @@ export default function UserOrderRatioChart() {
   };
 
   return (
-    <div className="p-1 border rounded-lg size-full bg-emerald-50 border-emerald-300">
+    <div className="p-2 border rounded-lg size-full bg-emerald-50 border-emerald-300">
       <Doughnut data={chartData} options={options} />
     </div>
   );
