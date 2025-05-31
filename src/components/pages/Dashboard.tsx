@@ -46,16 +46,16 @@ const cardConfigs = [
 
 export default function Dashboard() {
   return (
-    <div className="p-2 bg-slate-50 rounded-xl border border-emerald-500 w-full space-y-3">
+    <div className="p-4 bg-slate-50 rounded-xl border border-emerald-500 w-full space-y-6">
       {/* Product Overview */}
-      <div className="space-y-3 bg-zinc-300 p-2 rounded-lg">
+      <div className="space-y-4 bg-white p-4 rounded-lg shadow-sm">
         <SectionHeader
           title="Product Overview"
           description="Monitor your product catalog and inventory"
           icon={<Package className="h-5 w-5" />}
           color="bg-blue-500"
         />
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
           {cardConfigs.map((config) => (
             <StatCard key={config.title} {...config} />
           ))}
@@ -64,39 +64,40 @@ export default function Dashboard() {
           ))}
         </div>
       </div>
+
       {/* Orders Dashboard */}
-      <div className="space-y-3 bg-zinc-300 p-2 rounded-lg">
+      <div className="space-y-4 bg-white p-4 rounded-lg shadow-sm">
         <SectionHeader
           title="Orders Dashboard"
           description="Track sales performance and revenue trends"
           icon={<ShoppingCart className="h-5 w-5" />}
           color="bg-emerald-500"
         />
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-6">
-          <div className="col-span-1 md:col-span-2 lg:col-span-4">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-6">
+          <div className="col-span-1 md:col-span-2 lg:col-span-4 min-h-[320px]">
             <RevenueChart />
           </div>
-          <div className="flex flex-col gap-4 col-span-1 md:col-span-2 lg:col-span-2">
+          <div className="flex flex-col gap-6 col-span-1 md:col-span-2 lg:col-span-2">
             <OrdersPerDayChart />
             <PaymentMethodChart />
           </div>
         </div>
       </div>
+
       {/* Customer Dashboard */}
-      <div className="space-y-3 bg-zinc-300 p-2 rounded-lg">
+      <div className="space-y-4 bg-white p-4 rounded-lg shadow-sm">
         <SectionHeader
           title="Customer Dashboard"
           description="Analyze customer behavior and engagement"
           icon={<Users className="h-5 w-5" />}
           color="bg-purple-500"
         />
-
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-6">
-          <div className="flex flex-col gap-4 col-span-1 md:col-span-2 lg:col-span-2">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-6">
+          <div className="flex flex-col gap-6 col-span-1 md:col-span-2 lg:col-span-2">
             <UserOrderRatioChart />
             <UserRegisterByMonthChart />
           </div>
-          <div className="flex flex-col gap-4 col-span-1 md:col-span-2 lg:col-span-4">
+          <div className="flex flex-col gap-6 col-span-1 md:col-span-2 lg:col-span-4">
             <TopSpendersChart />
             <TopReviewersChart />
           </div>

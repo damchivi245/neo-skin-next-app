@@ -10,6 +10,7 @@ import {
 } from "chart.js";
 import { Bar } from "react-chartjs-2";
 import { useStatsQuery } from "@/hooks/useChartQuery";
+import { Skeleton } from "@mui/material";
 
 ChartJS.register(BarElement, CategoryScale, LinearScale, Tooltip, Legend);
 
@@ -24,9 +25,18 @@ export default function TopReviewersChart() {
     "/analytics/top-reviewers"
   );
 
-  if (isLoading) return <p>Đang tải...</p>;
-  if (isError || !data) return <p>Lỗi khi tải dữ liệu</p>;
-
+  if (isLoading)
+    return (
+      <div className="w-full h-40">
+        <Skeleton className="w-full min-h-full rounded-lg" />
+      </div>
+    );
+  if (isError || !data)
+    return (
+      <div className="flex justify-center items-center border border-red-600 h-48 text-red-600 font-medium rounded-lg">
+        Loading error. Please try again.
+      </div>
+    );
   const chartData = {
     labels: data.map((d) => d.name),
     datasets: [

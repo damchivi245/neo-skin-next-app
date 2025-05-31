@@ -9,6 +9,7 @@ import { TooltipComponent, VisualMapComponent } from "echarts/components";
 import { CanvasRenderer } from "echarts/renderers";
 import { useStatsQuery } from "@/hooks/useChartQuery";
 import { formatCurrency } from "@/hooks/formatCurrency";
+import { Skeleton } from "@mui/material";
 
 const ReactECharts = dynamic(() => import("echarts-for-react"), { ssr: false });
 echarts.use([MapChart, TooltipComponent, VisualMapComponent, CanvasRenderer]);
@@ -161,7 +162,12 @@ export default function CombinedMap() {
   }, [mergedData, viewType, maxRevenue, maxOrders, maxUsers]);
 
   if (loadingRevenue || loadingOrders || loadingUsers || !mapReady) {
-    return <div>Loading...</div>;
+    return (
+      <div className="size-full rounded-lg">
+        <Skeleton className="w-full min-h-24 rounded-lg" />
+        <Skeleton className="w-full min-h-screen rounded-lg" />
+      </div>
+    );
   }
 
   return (
