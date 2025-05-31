@@ -67,6 +67,14 @@ export default function OrdersPerDayChart() {
         },
       },
     },
+    interaction: {
+      mode: "index" as const,
+      intersect: false,
+    },
+    hover: {
+      mode: "nearest" as const,
+      intersect: true,
+    },
     scales: {
       x: {
         ticks: {
@@ -100,7 +108,7 @@ export default function OrdersPerDayChart() {
   };
 
   return (
-    <div className="w-full p-4 border rounded-lg bg-emerald-50 border-emerald-300">
+    <div className="w-full py-4 border rounded-lg bg-emerald-50 border-emerald-300 flex flex-col items-center">
       <Line data={chartData} options={options} />
     </div>
   );

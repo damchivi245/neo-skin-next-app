@@ -11,14 +11,16 @@ const createOrderWithPayPalHandler = async (req: NextRequest) => {
 
   try {
     const body = await req.json();
-    const { items, currency, shipping, shippingType, shippingInfo } = body;
+    const { items, currency, shipping, shippingType, shippingInfo, addressId } =
+      body;
 
     const order = await createPayPalOrder(
       items,
       currency,
       shipping,
       shippingType,
-      shippingInfo
+      shippingInfo,
+      addressId
     );
 
     return new Response(JSON.stringify({ url: order.approvalUrl }), {
@@ -32,5 +34,4 @@ const createOrderWithPayPalHandler = async (req: NextRequest) => {
   }
 };
 
-// Bọc lại checkAuth nếu cần (vì App Router không xài withAuth như Page Router)
 export const POST = withAuth(createOrderWithPayPalHandler, "user");

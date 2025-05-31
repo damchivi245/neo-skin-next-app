@@ -5,7 +5,8 @@ import { useGSAP } from "@gsap/react";
 import { gsap } from "gsap";
 import { useRef } from "react";
 import { LayoutDashboard, Package, ShoppingCart } from "lucide-react";
-import { Divider } from "@mui/material";
+import { Button, Divider } from "@mui/material";
+import { signOut } from "next-auth/react";
 
 const links = [
   {
@@ -43,12 +44,15 @@ export default function MobileAdminSidebar({
   return (
     <div
       ref={mobileRef}
-      className="fixed top-0 left-0 z-40 w-64 h-full p-3 space-y-2 bg-white/60 backdrop-blur-md md:hidden"
+      className="fixed top-0 left-0 z-40 w-64 h-full p-3 space-y-2 bg-white/60 backdrop-blur-md md:hidden flex flex-col justify-between"
     >
-      <h2 className="text-2xl font-bold text-emerald-600">
-        NeoSkin Admin Panel
-      </h2>
-      <Divider />
+      <div className="spze-y-2">
+        <h2 className="text-2xl font-bold text-emerald-600">
+          NeoSkin Admin Panel
+        </h2>
+        <Divider />
+      </div>
+
       <nav className="mt-2 space-y-3">
         {links.map((link) => (
           <Link
@@ -62,6 +66,18 @@ export default function MobileAdminSidebar({
           </Link>
         ))}
       </nav>
+      <Button
+        sx={{
+          color: "white",
+          backgroundColor: "#10b981",
+          "&:hover": { backgroundColor: "#059669" },
+        }}
+        size="small"
+        variant="contained"
+        onClick={() => signOut()}
+      >
+        Sign out
+      </Button>
     </div>
   );
 }

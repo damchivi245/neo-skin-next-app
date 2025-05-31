@@ -14,6 +14,7 @@ type CreateOrderParams = {
   paypalOrderId?: string;
   shippingType?: string;
   shippingInfo?: string;
+  addressId?: string;
 };
 interface CreateOrderStripePayload {
   userId: string;
@@ -22,6 +23,7 @@ interface CreateOrderStripePayload {
   stripePaymentIntentId: string;
   shippingType?: string;
   shippingInfo?: string;
+  addressId?: string;
 }
 export const orderService = {
   async createOrderWithPayPal({
@@ -31,6 +33,7 @@ export const orderService = {
     paypalOrderId,
     shippingType,
     shippingInfo,
+    addressId,
   }: CreateOrderParams) {
     // Check nếu đã có order với paypalOrderId
     const existingOrder = await prisma.order.findFirst({
@@ -53,6 +56,7 @@ export const orderService = {
         paypalOrderId,
         shippingType,
         shippingInfo,
+        ...(addressId && { address: { connect: { id: addressId } } }),
       },
     });
   },
@@ -97,6 +101,11 @@ export const orderService = {
         stripePaymentIntentId: payload.stripePaymentIntentId,
         shippingType: payload.shippingType,
         shippingInfo: payload.shippingInfo,
+        ...(payload.addressId && {
+          address: {
+            connect: { id: payload.addressId },
+          },
+        }),
         status: "paid",
       },
     });

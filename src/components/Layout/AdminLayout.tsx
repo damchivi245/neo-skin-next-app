@@ -18,7 +18,7 @@ export default function AdminLayout({
   children: React.ReactNode;
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(true);
 
   const mobileRef = useRef<HTMLDivElement>(null);
   const desktopRef = useRef<HTMLDivElement>(null);
@@ -75,7 +75,7 @@ export default function AdminLayout({
 
       {/* Main Content */}
       <main
-        className={`flex-1 p-0 md:p-2 ${
+        className={`flex-1 p-1 md:p-2 ${
           collapsed ? "md:ml-[72px]" : "md:ml-[240px]"
         } ml-0  transition-all duration-300`}
       >

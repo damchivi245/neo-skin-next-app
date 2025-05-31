@@ -41,6 +41,7 @@ const createStripeCaptureHandler = async (req: NextRequest, userId: string) => {
     // Define shippingType (example: 'standard' or any appropriate value)
     const shippingType = session?.metadata?.shippingType;
     const shippingInfo = session?.metadata?.shippingInfo;
+    const addressId = session?.metadata?.addressId;
 
     // Ghi đơn hàng vào database
     const result = await orderService.createOrderWithStripe({
@@ -50,11 +51,11 @@ const createStripeCaptureHandler = async (req: NextRequest, userId: string) => {
       stripePaymentIntentId: paymentIntentId,
       shippingType: shippingType ? String(shippingType) : undefined,
       shippingInfo: shippingInfo ? String(shippingInfo) : undefined,
+      addressId: addressId ? String(addressId) : undefined,
     });
 
     return NextResponse.json(safeJson(result), { status: 200 });
   } catch (error) {
-    console.error(error);
     return errorHandler(error, "Fail to create order with Stripe");
   }
 };

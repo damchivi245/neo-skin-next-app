@@ -45,37 +45,50 @@ const cardConfigs = [
 
 export default function Dashboard() {
   return (
-    <div className="p-4 bg-white border rounded-lg size-full border-emerald-500">
-      <Divider>Product Overview</Divider>{" "}
-      {/* Thống kê tổng quan: tổng sản phẩm, biến thể */}
-      <div className="grid grid-cols-1 gap-4 my-2 md:grid-cols-2 lg:grid-cols-4">
-        {cardConfigs.map((config) => (
-          <StatCard key={config.title} {...config} />
-        ))}
-
-        {chartConfigs.map((config) => (
-          <ChartWrapper key={config.queryKey} {...config} />
-        ))}
-      </div>
-      <Divider>Orders Dashboard</Divider>
-      <div className="grid grid-cols-1 gap-2 my-2 md:grid-cols-2 lg:grid-cols-6">
-        <div className="col-span-1 space-y-2 md:col-span-2 lg:col-span-4">
-          <RevenueChart />
-        </div>
-        <div className="flex flex-col items-start justify-start w-full col-span-1 gap-2 overflow-hidden md:col-span-2 lg:col-span-2">
-          <OrdersPerDayChart />
-          <PaymentMethodChart />
+    <div className="p-4 bg-white rounded-xl border border-emerald-500 w-full space-y-6">
+      {/* Product Overview */}
+      <div className="space-y-2">
+        <Divider className="text-emerald-600 font-medium">
+          Product Overview
+        </Divider>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+          {cardConfigs.map((config) => (
+            <StatCard key={config.title} {...config} />
+          ))}
+          {chartConfigs.map((config) => (
+            <ChartWrapper key={config.queryKey} {...config} />
+          ))}
         </div>
       </div>
-      <Divider>Customer Dashboard</Divider>
-      <div className="grid grid-cols-1 gap-2 my-2 md:grid-cols-2 lg:grid-cols-6">
-        <div className="flex flex-col items-start justify-start w-full col-span-1 gap-2 overflow-hidden md:col-span-2 lg:col-span-2">
-          <UserOrderRatioChart />
-          <UserRegisterByMonthChart />
+      {/* Orders Dashboard */}
+      <div className="space-y-2">
+        <Divider className="text-emerald-600 font-medium">
+          Orders Dashboard
+        </Divider>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-6">
+          <div className="col-span-1 md:col-span-2 lg:col-span-4">
+            <RevenueChart />
+          </div>
+          <div className="flex flex-col gap-4 col-span-1 md:col-span-2 lg:col-span-2">
+            <OrdersPerDayChart />
+            <PaymentMethodChart />
+          </div>
         </div>
-        <div className="col-span-1 gap-2 space-y-2 md:col-span-2 lg:col-span-4">
-          <TopSpendersChart />
-          <TopReviewersChart />
+      </div>
+      {/* Customer Dashboard */}
+      <div className="space-y-2">
+        <Divider className="text-emerald-600 font-medium">
+          Customer Dashboard
+        </Divider>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-6">
+          <div className="flex flex-col gap-4 col-span-1 md:col-span-2 lg:col-span-2">
+            <UserOrderRatioChart />
+            <UserRegisterByMonthChart />
+          </div>
+          <div className="flex flex-col gap-4 col-span-1 md:col-span-2 lg:col-span-4">
+            <TopSpendersChart />
+            <TopReviewersChart />
+          </div>
         </div>
       </div>
     </div>

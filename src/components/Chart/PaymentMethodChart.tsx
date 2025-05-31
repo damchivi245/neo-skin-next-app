@@ -30,21 +30,24 @@ export default function PaymentMethodChart() {
       },
     ],
   };
+
   const options = {
     responsive: true,
-
+    maintainAspectRatio: false,
+    layout: {
+      padding: 0,
+    },
     plugins: {
       title: {
         display: true,
-        text: "Payment Method Distribution", // tiêu đề biểu đồ
-        font: {
-          size: 16,
-        },
+        text: "Payment Method Distribution",
+        font: { size: 14 },
       },
     },
   };
+
   return (
-    <div className="w-full p-4 border rounded-lg bg-emerald-50 border-emerald-300">
+    <div className="w-full p-2 border rounded-lg h-50 bg-emerald-50 border-emerald-300">
       <Doughnut data={chartData} options={options} />
     </div>
   );

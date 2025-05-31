@@ -8,7 +8,8 @@ export async function createPayPalOrder(
   currency: string,
   shipping: number,
   shippingType: string,
-  shippingInfo: string
+  shippingInfo: string,
+  addressId?: string
 ) {
   const baseUrl = process.env.NEXT_PUBLIC_URL;
   const request = new PayPal.orders.OrdersCreateRequest();
@@ -34,6 +35,7 @@ export async function createPayPalOrder(
     reference_id: "purchase_unit_1",
     custom_id: shippingType,
     description: shippingInfo,
+    invoice_id: addressId || undefined,
     amount: {
       currency_code: currency,
       value: totalAmount.toFixed(2), // Tổng giá trị của giỏ hàng

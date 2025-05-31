@@ -115,11 +115,15 @@ export default function AdminSidebar({
 
       <Button
         size="small"
-        color="inherit"
+        sx={{
+          color: "white",
+          backgroundColor: "#10b981",
+          "&:hover": { backgroundColor: "#059669" },
+        }}
         variant="contained"
         onClick={() => signOut()}
       >
-        {collapsed ? <FaSignOutAlt /> : " Sign out"}
+        {collapsed ? <FaSignOutAlt className="size-6" /> : " Sign out"}
       </Button>
     </div>
   );

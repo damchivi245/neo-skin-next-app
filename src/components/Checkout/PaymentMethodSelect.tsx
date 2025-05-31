@@ -63,6 +63,7 @@ export default function PaymentMethodSelect({ value, onChange }: Props) {
         shipping: shippingPrice,
         shippingType: selectedShippingMethod,
         shippingInfo: firstAddress,
+        addressId: LocalAddresses[0].id,
       });
 
       if (response.data?.url) {

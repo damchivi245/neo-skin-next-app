@@ -48,7 +48,7 @@ export default function RevenueChart() {
       {
         label: "Total Revenue",
         data: data.map((d) => d.value),
-        borderColor: "rgb(16, 185, 129)",
+        borderColor: "#10b981",
         backgroundColor: "rgba(16, 185, 129, 0.2)",
         fill: true,
         tension: 0.3,
@@ -59,7 +59,19 @@ export default function RevenueChart() {
 
   const options = {
     responsive: true,
-    // maintainAspectRatio: false,
+    maintainAspectRatio: false,
+    elements: {
+      line: { borderWidth: 2 },
+      point: { radius: 4, hoverRadius: 6 },
+    },
+    interaction: {
+      mode: "index" as const,
+      intersect: false,
+    },
+    hover: {
+      mode: "nearest" as const,
+      intersect: true,
+    },
     plugins: {
       legend: { display: true },
     },
@@ -77,23 +89,21 @@ export default function RevenueChart() {
     },
   };
 
-  if (isError) {
-    return <p>Có lỗi xảy ra khi tải dữ liệu</p>;
-  }
+  if (isError)
+    return <p className="text-red-500">Có lỗi xảy ra khi tải dữ liệu</p>;
 
   return (
-    <div className="w-full p-2 border border-emerald-300 bg-emerald-500 rounded-xl">
+    <div className="w-full p-4 rounded-xl border border-emerald-300 bg-emerald-50 shadow-sm">
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-base text-white uppercase md:text-2xl">
-          Revenue Chart By {range}
+        <h2 className="text-xl font-semibold text-emerald-600">
+          Revenue Chart by {range}
         </h2>
         <FormControl size="small">
           <Select
-            size="small"
             labelId="range-label"
             value={range}
             onChange={(e) => setRange(e.target.value as Range)}
-            sx={{ color: "white" }}
+            sx={{ minWidth: 120 }}
           >
             <MenuItem value="day">Day</MenuItem>
             <MenuItem value="week">Week</MenuItem>
@@ -101,10 +111,16 @@ export default function RevenueChart() {
           </Select>
         </FormControl>
       </div>
+
       {isLoading ? (
-        <Skeleton variant="rectangular" height={300} animation="wave" />
+        <Skeleton
+          variant="rectangular"
+          height={335}
+          animation="wave"
+          className="rounded-lg"
+        />
       ) : (
-        <div className="relative w-full h-[300px] md:h-full p-1 border rounded-lg  bg-emerald-50 border-emerald-300 ">
+        <div className="h-[60vh]  bg-emerald-200 p-4 rounded-lg border border-emerald-300">
           <Line data={chartData} options={options} />
         </div>
       )}

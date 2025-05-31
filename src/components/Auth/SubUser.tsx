@@ -27,19 +27,19 @@ const SubUser = ({ userData }: SubUserProps) => {
   const { data: session } = useSessionUser();
   const { data: orders = [], isLoading } = useUserOrdersQuery(session?.user.id);
   const userOrders: Order[] = Array.isArray(orders) ? orders : [];
-
+  const isUser = session?.user.role !== "admin";
   return (
     <div className="space-y-2 size-full font-oxygen">
       <div className="flex flex-col gap-3">
         <h1 className="uppercase ">Welcome {userData?.name}</h1>
 
         <Button
-          href={`/account`}
+          href={isUser ? `/account` : `/overview`}
           size="small"
           variant="contained"
           color="secondary"
         >
-          MY ACCOUNT
+          {isUser ? " MY ACCOUNT" : "Dashboard"}
         </Button>
       </div>
       <Button

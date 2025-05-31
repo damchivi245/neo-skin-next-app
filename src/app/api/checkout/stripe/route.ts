@@ -7,7 +7,7 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
 });
 
 export async function POST(req: NextRequest) {
-  const { currency, items, shipping, shippingType, shippingInfo } =
+  const { currency, items, shipping, shippingType, shippingInfo, addressId } =
     await req.json();
 
   // Tạo Stripe Checkout session
@@ -41,6 +41,7 @@ export async function POST(req: NextRequest) {
     metadata: {
       shippingType,
       shippingInfo,
+      addressId,
     },
   });
 
