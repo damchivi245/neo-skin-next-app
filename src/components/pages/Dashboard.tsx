@@ -2,7 +2,6 @@ import { FaBoxOpen } from "react-icons/fa";
 import StatCard from "../Card/StatCard";
 import ChartWrapper from "../Chart/ChartWrapper";
 import { AiFillProduct } from "react-icons/ai";
-import { Divider } from "@mui/material";
 import RevenueChart from "@/components/Chart/RevenueChart";
 import OrdersPerDayChart from "../Chart/OrdersPerDayChart";
 import PaymentMethodChart from "../Chart/PaymentMethodChart";
@@ -10,6 +9,8 @@ import TopSpendersChart from "../Chart/TopSpendersChart";
 import TopReviewersChart from "../Chart/TopReviewersChart";
 import UserOrderRatioChart from "../Chart/UserOrderRatioChart";
 import UserRegisterByMonthChart from "../Chart/UserRegisterByMonthChart";
+import SectionHeader from "../Header/SectionHeader";
+import { Package, ShoppingCart, Users } from "lucide-react";
 
 const chartConfigs = [
   {
@@ -45,12 +46,15 @@ const cardConfigs = [
 
 export default function Dashboard() {
   return (
-    <div className="p-4 bg-white rounded-xl border border-emerald-500 w-full space-y-6">
+    <div className="p-2 bg-slate-50 rounded-xl border border-emerald-500 w-full space-y-3">
       {/* Product Overview */}
-      <div className="space-y-2">
-        <Divider className="text-emerald-600 font-medium">
-          Product Overview
-        </Divider>
+      <div className="space-y-3 bg-zinc-300 p-2 rounded-lg">
+        <SectionHeader
+          title="Product Overview"
+          description="Monitor your product catalog and inventory"
+          icon={<Package className="h-5 w-5" />}
+          color="bg-blue-500"
+        />
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
           {cardConfigs.map((config) => (
             <StatCard key={config.title} {...config} />
@@ -61,10 +65,13 @@ export default function Dashboard() {
         </div>
       </div>
       {/* Orders Dashboard */}
-      <div className="space-y-2">
-        <Divider className="text-emerald-600 font-medium">
-          Orders Dashboard
-        </Divider>
+      <div className="space-y-3 bg-zinc-300 p-2 rounded-lg">
+        <SectionHeader
+          title="Orders Dashboard"
+          description="Track sales performance and revenue trends"
+          icon={<ShoppingCart className="h-5 w-5" />}
+          color="bg-emerald-500"
+        />
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-6">
           <div className="col-span-1 md:col-span-2 lg:col-span-4">
             <RevenueChart />
@@ -76,10 +83,14 @@ export default function Dashboard() {
         </div>
       </div>
       {/* Customer Dashboard */}
-      <div className="space-y-2">
-        <Divider className="text-emerald-600 font-medium">
-          Customer Dashboard
-        </Divider>
+      <div className="space-y-3 bg-zinc-300 p-2 rounded-lg">
+        <SectionHeader
+          title="Customer Dashboard"
+          description="Analyze customer behavior and engagement"
+          icon={<Users className="h-5 w-5" />}
+          color="bg-purple-500"
+        />
+
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-6">
           <div className="flex flex-col gap-4 col-span-1 md:col-span-2 lg:col-span-2">
             <UserOrderRatioChart />

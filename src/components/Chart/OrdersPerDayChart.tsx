@@ -51,21 +51,21 @@ export default function OrdersPerDayChart() {
           size: 16,
         },
       },
-      zoom: {
-        zoom: {
-          wheel: {
-            enabled: true, // bật zoom bằng cuộn chuột
-          },
-          pinch: {
-            enabled: true, // bật zoom trên cảm ứng (mobile)
-          },
-          mode: "x" as const, // zoom theo chiều ngang
-        },
-        pan: {
-          enabled: true, // bật kéo (pan)
-          mode: "x" as const,
-        },
-      },
+      // zoom: {
+      //   zoom: {
+      //     wheel: {
+      //       enabled: true, // bật zoom bằng cuộn chuột
+      //     },
+      //     pinch: {
+      //       enabled: true, // bật zoom trên cảm ứng (mobile)
+      //     },
+      //     mode: "x" as const, // zoom theo chiều ngang
+      //   },
+      //   pan: {
+      //     enabled: true, // bật kéo (pan)
+      //     mode: "x" as const,
+      //   },
+      // },
     },
     interaction: {
       mode: "index" as const,
@@ -108,7 +108,7 @@ export default function OrdersPerDayChart() {
   };
 
   return (
-    <div className="w-full py-4 border rounded-lg bg-emerald-50 border-emerald-300 flex flex-col items-center">
+    <div className="w-full py-2 border rounded-lg bg-emerald-50 border-emerald-300 flex flex-col items-center">
       <Line data={chartData} options={options} />
     </div>
   );

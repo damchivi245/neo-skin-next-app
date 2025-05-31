@@ -13,12 +13,17 @@ export async function GET() {
         country: {
           not: undefined,
         },
+        user: {
+          role: {
+            not: "admin",
+          },
+        },
       },
     });
 
     const result = addresses.map((item) => ({
       country: item.country || "Unknown",
-      count: item._count.userId,
+      totalUsers: item._count.userId,
     }));
 
     return NextResponse.json(safeJson(result), {

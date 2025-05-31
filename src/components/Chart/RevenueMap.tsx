@@ -15,9 +15,12 @@ echarts.use([MapChart, TooltipComponent, VisualMapComponent, CanvasRenderer]);
 
 type DataRevenueItem = { country: string; totalAmount: number };
 type DataOrderItem = { country: string; totalOrders: number };
+type DataUserItem = { country: string; totalUsers: number };
 
 export default function CombinedMap() {
-  const [viewType, setViewType] = useState<"revenue" | "orders">("revenue");
+  const [viewType, setViewType] = useState<"revenue" | "orders" | "users">(
+    "revenue"
+  );
 
   const [mapReady, setMapReady] = useState(false);
 
@@ -33,6 +36,12 @@ export default function CombinedMap() {
       "/analytics/orders-by-country"
     );
 
+  const { data: userData = [], isLoading: loadingUsers } =
+    useStatsQuery<DataUserItem>(
+      "users-by-country",
+      "/analytics/users-by-country"
+    );
+
   useEffect(() => {
     fetch("/maps/world.json")
       .then((res) => res.json())
@@ -45,10 +54,11 @@ export default function CombinedMap() {
   const mergedData = useMemo(() => {
     const revenue = revenueData as DataRevenueItem[];
     const orders = orderData as DataOrderItem[];
+    const users = userData as DataUserItem[];
 
     const map = new Map<
       string,
-      { country: string; revenue: number; orders: number }
+      { country: string; revenue: number; orders: number; users: number }
     >();
 
     revenue.forEach((item) => {
@@ -56,6 +66,7 @@ export default function CombinedMap() {
         country: item.country,
         revenue: item.totalAmount,
         orders: 0,
+        users: 0,
       });
     });
 
@@ -67,39 +78,66 @@ export default function CombinedMap() {
           country: item.country,
           revenue: 0,
           orders: item.totalOrders,
+          users: 0,
+        });
+      }
+    });
+
+    users.forEach((item) => {
+      const existing = map.get(item.country);
+      if (existing) existing.users = item.totalUsers;
+      else {
+        map.set(item.country, {
+          country: item.country,
+          revenue: 0,
+          orders: 0,
+          users: item.totalUsers,
         });
       }
     });
 
     return Array.from(map.values());
-  }, [revenueData, orderData]);
+  }, [revenueData, orderData, userData]);
 
   const revenueValues = mergedData.map((d) => d.revenue ?? 0);
   const orderValues = mergedData.map((d) => d.orders ?? 0);
+  const userValues = mergedData.map((d) => d.users ?? 0);
+
   const maxRevenue = Math.max(...revenueValues, 100);
   const maxOrders = Math.max(...orderValues, 100);
+  const maxUsers = Math.max(...userValues, 100);
 
   const option = useMemo(() => {
     const isRevenue = viewType === "revenue";
+    const isOrders = viewType === "orders";
+    // const isUsers = viewType === "users";
     return {
       renderer: "canvas",
       tooltip: {
         trigger: "item",
         formatter: (params: any) => {
           const data = mergedData.find((d) => d.country === params.name);
-          return `${params.name}<br/>
+          return `
+            <strong>${params.name}</strong><br/>
             Revenue: ${formatCurrency(data?.revenue || 0)}<br/>
-           Orders: ${data?.orders || 0}`;
+            Orders: ${data?.orders || 0}<br/>
+            Users: ${data?.users || 0}
+          `;
         },
       },
       visualMap: {
         min: 0,
         left: 10,
         top: 10,
-        max: isRevenue ? maxRevenue : maxOrders,
+        max: isRevenue ? maxRevenue : isOrders ? maxOrders : maxUsers,
+
         text: isRevenue ? ["High ", "Low"] : ["High ", "Low"],
         inRange: {
-          color: isRevenue ? ["#f0f9e8", "#1a9850"] : ["#f7f4f9", "#762a83"],
+          color: isRevenue
+            ? ["#f0f9e8", "#1a9850"]
+            : isOrders
+            ? ["#f7f4f9", "#762a83"]
+            : ["#e0f3f8", "#2166ac"],
         },
         calculable: true,
       },
@@ -115,14 +153,14 @@ export default function CombinedMap() {
           emphasis: { label: { show: true } },
           data: mergedData.map((d) => ({
             name: d.country,
-            value: isRevenue ? d.revenue : d.orders,
+            value: isRevenue ? d.revenue : isOrders ? d.orders : d.users,
           })),
         },
       ],
     };
-  }, [mergedData, viewType, maxRevenue, maxOrders]);
+  }, [mergedData, viewType, maxRevenue, maxOrders, maxUsers]);
 
-  if (loadingRevenue || loadingOrders || !mapReady) {
+  if (loadingRevenue || loadingOrders || loadingUsers || !mapReady) {
     return <div>Loading...</div>;
   }
 
@@ -152,6 +190,16 @@ export default function CombinedMap() {
           }`}
         >
           Order
+        </button>
+        <button
+          onClick={() => setViewType("users")}
+          className={`px-4 py-2 rounded cursor-pointer active:bg-emerald-300 hover:bg-emerald-500 ${
+            viewType === "users"
+              ? "bg-emerald-500 text-white"
+              : "bg-gray-200 text-gray-700"
+          }`}
+        >
+          Users
         </button>
       </div>
 
