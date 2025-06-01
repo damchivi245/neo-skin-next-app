@@ -9,7 +9,7 @@ import { TooltipComponent, VisualMapComponent } from "echarts/components";
 import { CanvasRenderer } from "echarts/renderers";
 import { useStatsQuery } from "@/hooks/useChartQuery";
 import { formatCurrency } from "@/hooks/formatCurrency";
-import { Skeleton } from "@mui/material";
+import { CircularProgress } from "@mui/material";
 
 const ReactECharts = dynamic(() => import("echarts-for-react"), { ssr: false });
 echarts.use([MapChart, TooltipComponent, VisualMapComponent, CanvasRenderer]);
@@ -163,20 +163,19 @@ export default function CombinedMap() {
 
   if (loadingRevenue || loadingOrders || loadingUsers || !mapReady) {
     return (
-      <div className="size-full rounded-lg">
-        <Skeleton className="w-full min-h-24 rounded-lg" />
-        <Skeleton className="w-full min-h-screen rounded-lg" />
+      <div className={`flex items-center justify-center p-5 size-full`}>
+        <CircularProgress size={500} />
       </div>
     );
   }
 
   return (
-    <div className="w-full h-screen flex flex-col border border-emerald-500 rounded-lg ">
-      <div className="p-2 text-white shadow text-xl text-center bg-emerald-500 border-b">
-        Total Revenue & Orders By Country
+    <div className="flex flex-col w-full h-screen border rounded-lg border-emerald-500 ">
+      <div className="p-2 text-xl text-center text-white border-b shadow bg-emerald-500">
+        Total Revenue, Orders & Users By Country
       </div>
       {/* Nút chọn view */}
-      <div className="p-2 bg-white shadow flex gap-2 font-oxygen">
+      <div className="flex gap-2 p-2 bg-white shadow font-oxygen">
         <button
           onClick={() => setViewType("revenue")}
           className={`px-4 py-2 rounded cursor-pointer active:bg-emerald-300 hover:bg-emerald-500 ${
