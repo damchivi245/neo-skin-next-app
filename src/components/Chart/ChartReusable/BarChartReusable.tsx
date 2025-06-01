@@ -1,4 +1,4 @@
-// components/BarChartReusable.tsx
+// components/BarChartWrapper.tsx
 "use client";
 
 import {
@@ -8,47 +8,54 @@ import {
   LinearScale,
   Tooltip,
   Legend,
+  Title,
 } from "chart.js";
 import { Bar } from "react-chartjs-2";
 
-ChartJS.register(BarElement, CategoryScale, LinearScale, Tooltip, Legend);
+ChartJS.register(
+  BarElement,
+  CategoryScale,
+  LinearScale,
+  Tooltip,
+  Legend,
+  Title
+);
 
-type BarChartProps = {
+type BarChartReusableProps = {
+  title: string;
   labels: string[];
   data: number[];
-  title?: string;
   color?: string;
 };
 
 export default function BarChartReusable({
+  title,
   labels,
   data,
-  title = "Biểu đồ",
-  color = "rgba(16, 185, 129, 0.7)", // emerald
-}: BarChartProps) {
-  return (
-    <div>
-      <h2 className="mb-2 text-lg font-semibold">{title}</h2>
-      <Bar
-        data={{
-          labels,
-          datasets: [
-            {
-              label: title,
-              data,
-              backgroundColor: color,
-            },
-          ],
-        }}
-        options={{
-          responsive: true,
-          plugins: {
-            legend: {
-              display: false,
-            },
-          },
-        }}
-      />
-    </div>
-  );
+  color = "#10b981",
+}: BarChartReusableProps) {
+  const chartData = {
+    labels,
+    datasets: [
+      {
+        label: title,
+        data,
+        backgroundColor: color,
+      },
+    ],
+  };
+
+  const options = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      title: {
+        display: true,
+        text: title,
+        font: { size: 16 },
+      },
+    },
+  };
+
+  return <Bar data={chartData} options={options} />;
 }

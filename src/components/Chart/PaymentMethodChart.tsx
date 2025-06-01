@@ -1,11 +1,7 @@
 "use client";
 
-import { Doughnut } from "react-chartjs-2";
-import { Chart as ChartJS, ArcElement, Tooltip, Legend } from "chart.js";
 import { useStatsQuery } from "@/hooks/useChartQuery";
-import { Skeleton } from "@mui/material";
-
-ChartJS.register(ArcElement, Tooltip, Legend);
+import ChartRenderer from "./ChartReusable/ChartRenderer";
 
 type DataItem = {
   paypal: number;
@@ -18,35 +14,19 @@ export default function PaymentMethodChart() {
     "/analytics/payment-method"
   );
 
-  if (isLoading)
-    return (
-      <div className="w-full h-40">
-        <Skeleton className="w-full min-h-full rounded-lg" />
-      </div>
-    );
-  if (isError || !data)
-    return (
-      <div className="flex justify-center items-center border border-red-600 h-48 text-red-600 font-medium rounded-lg">
-        Loading error. Please try again.
-      </div>
-    );
-  const chartData = {
-    labels: ["PayPal", "Stripe"],
-    datasets: [
-      {
-        data: [data.paypal, data.stripe],
-        backgroundColor: ["#ff3d3d", "#10b981"],
-        borderWidth: 1,
-      },
-    ],
-  };
+  const labels = ["PayPal", "Stripe"];
+  const datasets = [
+    {
+      label: "Payment Method",
+      data: [data?.paypal ?? 0, data?.stripe ?? 0],
+      backgroundColor: ["#ff3d3d", "#10b981"],
+      borderWidth: 1,
+    },
+  ];
 
   const options = {
     responsive: true,
     maintainAspectRatio: false,
-    layout: {
-      padding: 0,
-    },
     plugins: {
       title: {
         display: true,
@@ -57,8 +37,17 @@ export default function PaymentMethodChart() {
   };
 
   return (
-    <div className="w-full p-2 border rounded-lg h-50 bg-emerald-50 border-emerald-300">
-      <Doughnut data={chartData} options={options} />
+    <div className="w-full p-1 border rounded-xl bg-emerald-500 border-emerald-300 flex flex-col items-center">
+      <ChartRenderer
+        type="doughnut"
+        title="Phân bố phương thức thanh toán"
+        labels={labels}
+        datasets={datasets}
+        options={options}
+        isLoading={isLoading}
+        isError={isError}
+        size="w-full h-42"
+      />
     </div>
   );
 }

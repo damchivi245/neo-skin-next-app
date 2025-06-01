@@ -47,7 +47,6 @@ const createCaptureHandler = async (req: NextRequest, userId: string) => {
 
     return NextResponse.json(safeJson(result), { status: 200 });
   } catch (error) {
-    console.error(error);
     return errorHandler(error, "Fail to create order");
   }
 };

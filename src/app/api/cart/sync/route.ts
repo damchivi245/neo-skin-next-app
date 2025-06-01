@@ -17,11 +17,9 @@ const asyncCartHandler = async (req: NextRequest) => {
       { status: 200 }
     );
   } catch (error) {
-    console.error(error);
-    return NextResponse.json(
-      { message: "Something went wrong", error: (error as Error).message },
-      { status: 500 }
-    );
+    return new NextResponse(`Internal Server Error: ${error}`, {
+      status: 500,
+    });
   }
 };
 

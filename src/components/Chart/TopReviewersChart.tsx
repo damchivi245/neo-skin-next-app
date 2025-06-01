@@ -1,18 +1,7 @@
 "use client";
 
-import {
-  Chart as ChartJS,
-  BarElement,
-  CategoryScale,
-  LinearScale,
-  Tooltip,
-  Legend,
-} from "chart.js";
-import { Bar } from "react-chartjs-2";
 import { useStatsQuery } from "@/hooks/useChartQuery";
-import { Skeleton } from "@mui/material";
-
-ChartJS.register(BarElement, CategoryScale, LinearScale, Tooltip, Legend);
+import ChartRenderer from "./ChartReusable/ChartRenderer";
 
 type DataItem = {
   name: string;
@@ -25,54 +14,39 @@ export default function TopReviewersChart() {
     "/analytics/top-reviewers"
   );
 
-  if (isLoading)
-    return (
-      <div className="w-full h-40">
-        <Skeleton className="w-full min-h-full rounded-lg" />
-      </div>
-    );
-  if (isError || !data)
-    return (
-      <div className="flex justify-center items-center border border-red-600 h-48 text-red-600 font-medium rounded-lg">
-        Loading error. Please try again.
-      </div>
-    );
-  const chartData = {
-    labels: data.map((d) => d.name),
-    datasets: [
-      {
-        label: "Quanity of Reviews",
-        data: data.map((d) => d.reviews),
-        backgroundColor: "#10b981",
-      },
-    ],
-  };
+  const labels = (data ?? []).map((d) => d.name);
+  const datasets = [
+    {
+      label: "Quantity of Reviews",
+      data: (data ?? []).map((d) => d.reviews),
+      backgroundColor: "#10b981",
+    },
+  ];
 
   const options = {
-    responsive: true,
-    maintainAspectRatio: false,
     plugins: {
       title: {
         display: true,
-        text: "Top Reviewers", // tiêu đề biểu đồ
-        font: {
-          size: 16,
-        },
+        text: "Top Reviewers",
+        font: { size: 16 },
       },
     },
     layout: {
-      padding: {
-        top: 0,
-        bottom: 0,
-        left: 0,
-        right: 0,
-      },
+      padding: 0,
     },
   };
 
   return (
-    <div className="p-5 border rounded-lg bg-emerald-50 border-emerald-300">
-      <Bar data={chartData} options={options} />
+    <div className="w-full p-1 border rounded-xl bg-emerald-500 border-emerald-300 flex flex-col items-center">
+      <ChartRenderer
+        type="bar"
+        labels={labels}
+        isLoading={isLoading}
+        isError={isError}
+        datasets={datasets}
+        options={options}
+        size="w-full h-56"
+      />
     </div>
   );
 }

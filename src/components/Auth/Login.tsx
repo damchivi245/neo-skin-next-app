@@ -11,8 +11,8 @@ import Register from "./Register";
 import { toast } from "sonner";
 
 const loginSchema = z.object({
-  email: z.string().email("Email is valid"),
-  password: z.string().min(6, "Password must more than 6 characters"),
+  email: z.string().trim().email("Email is valid"),
+  password: z.string().trim().min(6, "Password must more than 6 characters"),
 });
 
 type LoginForm = z.infer<typeof loginSchema>;

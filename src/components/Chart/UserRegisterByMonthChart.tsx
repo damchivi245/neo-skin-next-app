@@ -1,18 +1,7 @@
 "use client";
 
-import {
-  Chart as ChartJS,
-  BarElement,
-  CategoryScale,
-  LinearScale,
-  Tooltip,
-  Legend,
-} from "chart.js";
-import { Bar } from "react-chartjs-2";
 import { useStatsQuery } from "@/hooks/useChartQuery";
-import { Skeleton } from "@mui/material";
-
-ChartJS.register(BarElement, CategoryScale, LinearScale, Tooltip, Legend);
+import ChartRenderer from "./ChartReusable/ChartRenderer";
 
 type DataItem = {
   month: string;
@@ -20,52 +9,53 @@ type DataItem = {
 };
 
 export default function UserRegisterByMonthChart() {
-  const { data, isLoading, isError } = useStatsQuery<DataItem[]>(
+  const {
+    data = [],
+    isLoading,
+    isError,
+  } = useStatsQuery<DataItem[]>(
     "users-per-month",
     "/analytics/users-per-month"
   );
 
-  if (isLoading)
-    return (
-      <div className="w-full h-40">
-        <Skeleton className="w-full min-h-full rounded-lg" />
-      </div>
-    );
-  if (isError || !data)
-    return (
-      <div className="flex justify-center items-center border border-red-600 h-48 text-red-600 font-medium rounded-lg">
-        Loading error. Please try again.
-      </div>
-    );
-  const chartData = {
-    labels: data.map((d) => d.month),
-    datasets: [
-      {
-        label: "Customers",
-        data: data.map((d) => d.count),
-        backgroundColor: "#10b981",
-      },
-    ],
-  };
+  const labels = data.map((d) => d.month);
+  const datasets = [
+    {
+      label: "Customers",
+      data: data.map((d) => d.count),
+      backgroundColor: "#10b981",
+    },
+  ];
+
   const options = {
-    responsive: true,
     maintainAspectRatio: false,
+    responsive: true,
     plugins: {
       title: {
         display: true,
-        text: "Customer Register By Month", // tiêu đề biểu đồ
-        font: {
-          size: 16,
-        },
+        text: "Customer Register By Month",
+        font: { size: 16 },
+      },
+      legend: {
+        position: "bottom" as const,
       },
     },
     layout: {
       padding: 0,
     },
   };
+
   return (
-    <div className="p-2 border rounded-lg bg-emerald-50 border-emerald-300 size-full">
-      <Bar data={chartData} options={options} />
+    <div className="w-full p-1 border rounded-xl bg-emerald-500 border-emerald-300 flex flex-col items-center">
+      <ChartRenderer
+        type="bar"
+        labels={labels}
+        datasets={datasets}
+        options={options}
+        isLoading={isLoading}
+        isError={isError}
+        size="w-full h-56"
+      />
     </div>
   );
 }

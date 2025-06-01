@@ -1,6 +1,6 @@
 import { withAuth } from "@/app/lib/middlewares/checkRole";
 import { createPayPalOrder } from "@/app/lib/paypal";
-import { NextRequest } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 
 const createOrderWithPayPalHandler = async (req: NextRequest) => {
   if (req.method !== "POST") {
@@ -27,8 +27,7 @@ const createOrderWithPayPalHandler = async (req: NextRequest) => {
       status: 200,
     });
   } catch (error) {
-    console.error(error);
-    return new Response(JSON.stringify({ message: "Internal Server Error" }), {
+    return new NextResponse(`Internal Server Error: ${error}`, {
       status: 500,
     });
   }

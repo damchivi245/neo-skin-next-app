@@ -17,7 +17,7 @@ export default function SyncCart() {
   const isCartSynced = useCartStore((state) => state.isCartSynced);
 
   useEffect(() => {
-    if (session?.user?.id && !isCartSynced) {
+    if (session?.user?.id && session?.user?.role !== "admin" && !isCartSynced) {
       syncCartAfterLogin(session.user.id);
       useLocalAddressStore.getState().clearAddresses();
     }

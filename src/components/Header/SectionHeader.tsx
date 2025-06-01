@@ -12,11 +12,11 @@ export default function SectionHeader({
   color: string;
 }) {
   return (
-    <div className="flex items-center gap-4 p-1 bg-emerald-50 border border-emerald-300 rounded-lg">
-      <div className={`p-3 rounded-lg ${color} text-white`}>{icon}</div>
+    <div className="flex items-center gap-4 p-1  bg-white border border-emerald-500 rounded-lg">
+      <div className={`p-3 rounded-md ${color} text-white`}>{icon}</div>
       <div className="flex-1">
-        <h2 className="text-base md:text-2xl text-gray-900">{title}</h2>
-        <p className="text-gray-600 text-xs">{description}</p>
+        <h2 className="text-base md:text-2xl text-zinc-700">{title}</h2>
+        <p className="font-oxygen text-zinc-500 text-xs">{description}</p>
       </div>
       <Badge variant="outline" className="hidden sm:flex">
         Live Data

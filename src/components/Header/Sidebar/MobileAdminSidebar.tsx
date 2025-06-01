@@ -44,7 +44,7 @@ export default function MobileAdminSidebar({
   return (
     <div
       ref={mobileRef}
-      className="fixed top-0 left-0 z-40 w-64 h-full p-3 space-y-2 bg-white/60 backdrop-blur-md md:hidden flex flex-col justify-between"
+      className="fixed top-0 left-0 z-40 flex flex-col justify-between w-64 h-full p-3 space-y-2 bg-white/60 backdrop-blur-md md:hidden"
     >
       <div className="spze-y-2">
         <h2 className="text-2xl font-bold text-emerald-600">
@@ -52,20 +52,22 @@ export default function MobileAdminSidebar({
         </h2>
         <Divider />
       </div>
+      <div className="flex flex-col justify-between h-full gap-4">
+        <nav className="mt-2 space-y-3">
+          {links.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              onClick={() => setMobileOpen(false)}
+              className="flex items-center gap-3 px-2 py-1 text-gray-700 transition-colors rounded-full active:text-white active:bg-emerald-800 hover:text-white hover:bg-emerald-600"
+            >
+              {link.icon}
+              <span>{link.label}</span>
+            </Link>
+          ))}
+        </nav>
+      </div>
 
-      <nav className="mt-2 space-y-3">
-        {links.map((link) => (
-          <Link
-            key={link.href}
-            href={link.href}
-            onClick={() => setMobileOpen(false)}
-            className="flex items-center gap-3 px-2 py-1 text-gray-700 transition-colors rounded-full active:text-white active:bg-emerald-800 hover:text-white hover:bg-emerald-600"
-          >
-            {link.icon}
-            <span>{link.label}</span>
-          </Link>
-        ))}
-      </nav>
       <Button
         sx={{
           color: "white",

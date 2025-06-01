@@ -29,7 +29,8 @@ export async function GET() {
 
     return NextResponse.json(merged);
   } catch (error) {
-    console.error(error);
-    return NextResponse.json({ error: "Server error" }, { status: 500 });
+    return new NextResponse(`Internal Server Error: ${error}`, {
+      status: 500,
+    });
   }
 }

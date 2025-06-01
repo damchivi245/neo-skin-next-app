@@ -29,7 +29,8 @@ export async function GET() {
       status: 200,
     });
   } catch (error) {
-    console.error("Error fetching payment stats:", error);
-    return new NextResponse("Internal Server Error", { status: 500 });
+    return new NextResponse(`Internal Server Error: ${error}`, {
+      status: 500,
+    });
   }
 }

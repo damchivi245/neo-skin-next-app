@@ -1,10 +1,7 @@
 "use client";
 
-import { Doughnut } from "react-chartjs-2";
-import { Chart as ChartJS, ArcElement, Tooltip, Legend, Title } from "chart.js";
 import { useStatsQuery } from "@/hooks/useChartQuery";
-
-ChartJS.register(ArcElement, Tooltip, Legend, Title);
+import ChartRenderer from "./ChartReusable/ChartRenderer";
 
 type DataItem = {
   hasOrders: number;
@@ -17,24 +14,19 @@ export default function UserOrderRatioChart() {
     "/analytics/users-order-ratio"
   );
 
-  if (isLoading) return <p>Đang tải...</p>;
-  if (isError || !data) return <p>Lỗi khi tải dữ liệu</p>;
-
-  const chartData = {
-    labels: ["With Orders", "Without Orders"],
-    datasets: [
-      {
-        data: [data.hasOrders, data.noOrders],
-        backgroundColor: ["#10b981", "#d1d5db"],
-        borderWidth: 1,
-      },
-    ],
-  };
+  const labels = ["With Orders", "Without Orders"];
+  const datasets = [
+    {
+      label: "User Ratio",
+      data: data ? [data.hasOrders, data.noOrders] : [],
+      backgroundColor: ["#10b981", "#d1d5db"],
+      borderWidth: 1,
+    },
+  ];
 
   const options = {
-    maintainAspectRatio: false, // cho phép thay đổi kích thước tùy ý
-    responsive: true, // biểu đồ sẽ tự động điều chỉnh kích thước
-
+    maintainAspectRatio: false,
+    responsive: true,
     plugins: {
       title: {
         display: true,
@@ -48,8 +40,16 @@ export default function UserOrderRatioChart() {
   };
 
   return (
-    <div className="p-2 border rounded-lg size-full bg-emerald-50 border-emerald-300">
-      <Doughnut data={chartData} options={options} />
+    <div className="w-full p-1 border rounded-xl bg-emerald-500 border-emerald-300 flex flex-col items-center">
+      <ChartRenderer
+        type="doughnut"
+        labels={labels}
+        datasets={datasets}
+        options={options}
+        isLoading={isLoading}
+        isError={isError}
+        size="w-full h-56"
+      />
     </div>
   );
 }

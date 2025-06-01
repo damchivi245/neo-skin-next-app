@@ -1,29 +1,8 @@
 "use client";
-import { Line } from "react-chartjs-2";
-import {
-  Chart as ChartJS,
-  LineElement,
-  PointElement,
-  CategoryScale,
-  LinearScale,
-  Title,
-  Tooltip,
-  Legend,
-} from "chart.js";
-import { useStatsQuery } from "@/hooks/useChartQuery";
-import zoomPlugin from "chartjs-plugin-zoom";
-import { Skeleton } from "@mui/material";
 
-ChartJS.register(
-  LineElement,
-  PointElement,
-  CategoryScale,
-  LinearScale,
-  Title,
-  Tooltip,
-  Legend,
-  zoomPlugin
-);
+import { useStatsQuery } from "@/hooks/useChartQuery";
+import ChartRenderer from "./ChartReusable/ChartRenderer"; // import component tái sử dụng
+
 type DataItem = {
   date: string;
   count: number;
@@ -39,87 +18,51 @@ export default function OrdersPerDayChart() {
     `/analytics/total-orders-per-day`
   );
 
-  if (isLoading)
-    return (
-      <div className="w-full h-40">
-        <Skeleton className="w-full min-h-full rounded-lg" />
-      </div>
-    );
-  if (isError || !data)
-    return (
-      <div className="flex justify-center items-center border border-red-600 h-48 text-red-600 font-medium rounded-lg">
-        Loading error. Please try again.
-      </div>
-    );
+  const labels = data.map((item) => {
+    const date = new Date(item.date);
+    return `${date.getDate().toString().padStart(2, "0")}/${(
+      date.getMonth() + 1
+    )
+      .toString()
+      .padStart(2, "0")}`; // dd/MM
+  });
+
+  const values = data.map((item) => item.count);
+
   const options = {
     responsive: true,
     plugins: {
       title: {
         display: true,
-        text: " Total Orders Per Day", // tiêu đề biểu đồ
+        text: "Total Orders Per Day",
         font: {
           size: 16,
         },
       },
-      // zoom: {
-      //   zoom: {
-      //     wheel: {
-      //       enabled: true, // bật zoom bằng cuộn chuột
-      //     },
-      //     pinch: {
-      //       enabled: true, // bật zoom trên cảm ứng (mobile)
-      //     },
-      //     mode: "x" as const, // zoom theo chiều ngang
-      //   },
-      //   pan: {
-      //     enabled: true, // bật kéo (pan)
-      //     mode: "x" as const,
-      //   },
-      // },
     },
-    interaction: {
-      mode: "index" as const,
-      intersect: false,
-    },
-    hover: {
-      mode: "nearest" as const,
-      intersect: true,
-    },
-    scales: {
-      x: {
-        ticks: {
-          maxTicksLimit: 10,
-          maxRotation: 45,
-          minRotation: 30,
-        },
-      },
-    },
-  };
-
-  // Transform data to Chart.js format
-  const chartData = {
-    labels: data.map((item) => {
-      const date = new Date(item.date);
-      return `${date.getDate().toString().padStart(2, "0")}/${(
-        date.getMonth() + 1
-      )
-        .toString()
-        .padStart(2, "0")}`; // "dd/MM"
-    }),
-    datasets: [
-      {
-        label: "Orders",
-        data: data.map((item) => item.count),
-        fill: false,
-        borderColor: "#10b981",
-        tension: 0.1,
-      },
-    ],
+    interaction: { mode: "index", intersect: false },
+    hover: { mode: "nearest", intersect: true },
   };
 
   return (
-    <div className="w-full py-2 border rounded-lg bg-emerald-50 border-emerald-300 flex flex-col items-center">
-      <Line data={chartData} options={options} />
+    <div className="w-full p-1 border rounded-xl bg-emerald-500 border-emerald-300 flex flex-col items-center">
+      <ChartRenderer
+        type="line"
+        labels={labels}
+        datasets={[
+          {
+            label: "Orders",
+            data: values,
+            fill: false,
+            borderColor: "#10b981",
+            tension: 0.1,
+          },
+        ]}
+        options={options}
+        isLoading={isLoading}
+        isError={isError}
+        size="w-full h-45"
+      />
     </div>
   );
 }

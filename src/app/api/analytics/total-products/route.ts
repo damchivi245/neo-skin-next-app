@@ -7,7 +7,8 @@ export async function GET() {
 
     return NextResponse.json({ totalProducts }); // trả về object
   } catch (error) {
-    console.error(error);
-    return NextResponse.json({ error: "Server error" }, { status: 500 });
+    return new NextResponse(`Internal Server Error: ${error}`, {
+      status: 500,
+    });
   }
 }
