@@ -4,9 +4,11 @@ import { NextResponse } from "next/server";
 
 export async function GET() {
   try {
-    const ordersByCountry = await prisma.order.groupBy({
-      by: ["addressId"],
-      _count: { id: true },
+    // Lấy toàn bộ đơn hàng kèm country
+    const orders = await prisma.order.findMany({
+      include: {
+        address: true,
+      },
       where: {
         address: {
           country: { not: undefined },
@@ -14,23 +16,22 @@ export async function GET() {
       },
     });
 
-    // Lấy thông tin country từ address
-    const result = await Promise.all(
-      ordersByCountry.map(async (order) => {
-        const address = await prisma.address.findUnique({
-          where: { id: order.addressId! },
-          select: { country: true },
-        });
+    // Đếm số lượng theo country
+    const countByCountry = orders.reduce((acc, order) => {
+      const country = order.address?.country || "Unknown";
+      acc[country] = (acc[country] || 0) + 1;
+      return acc;
+    }, {} as Record<string, number>);
 
-        return {
-          country: address?.country || "Unknown",
-          totalOrders: order._count.id,
-        };
+    // Chuyển thành mảng để trả về
+    const result = Object.entries(countByCountry).map(
+      ([country, totalOrders]) => ({
+        country,
+        totalOrders,
       })
     );
-    return NextResponse.json(safeJson(result), {
-      status: 200,
-    });
+
+    return NextResponse.json(safeJson(result), { status: 200 });
   } catch (error) {
     return new NextResponse(`Internal Server Error: ${error}`, {
       status: 500,
