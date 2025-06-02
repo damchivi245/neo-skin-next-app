@@ -2,6 +2,7 @@
 import { PayPalClient } from "./paypalClient";
 import * as PayPal from "@paypal/checkout-server-sdk";
 import { Category } from "@paypal/checkout-server-sdk/lib/orders/lib";
+import { v4 as uuidv4 } from "uuid";
 
 export async function createPayPalOrder(
   items: any[],
@@ -29,13 +30,14 @@ export async function createPayPalOrder(
       "Giỏ hàng không có sản phẩm hợp lệ hoặc tổng giá trị bằng 0."
     );
   }
+  const invoiceId = uuidv4();
 
   // Tạo một purchaseUnit duy nhất cho toàn bộ giỏ hàng
   const purchaseUnit = {
-    reference_id: "purchase_unit_1",
+    invoice_id: invoiceId,
     custom_id: shippingType,
     description: shippingInfo,
-    invoice_id: addressId || undefined,
+    reference_id: addressId || undefined,
     amount: {
       currency_code: currency,
       value: totalAmount.toFixed(2), // Tổng giá trị của giỏ hàng

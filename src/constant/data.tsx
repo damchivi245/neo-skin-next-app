@@ -1,3 +1,5 @@
+import { v4 as uuidv4 } from "uuid"; // Cần cài: npm i uuid
+
 export type ModelType = "iPhone" | "Macbook";
 
 export type BackImage = {
@@ -10,28 +12,28 @@ export type BackImage = {
 
 export const backImages: BackImage[] = [
   {
-    id: "11111111",
+    id: uuidv4(),
     name: "Tattoo Girl",
     imageUrl: "/images/tatoo.jpg",
     price: 120,
     productId: "896552",
   },
   {
-    id: "2222222",
+    id: uuidv4(),
     name: "White hair girl",
     imageUrl: "/images/white-hair-girl.jpg",
     price: 150,
     productId: "224464",
   },
   {
-    id: "33333333",
+    id: uuidv4(),
     name: "Demon girl",
     imageUrl: "/images/demon-girl.jpg",
     price: 135,
     productId: "58542",
   },
   {
-    id: "44444444",
+    id: uuidv4(),
     name: "Evil girl",
     imageUrl: "/images/evil-nun.jpg",
     price: 110,

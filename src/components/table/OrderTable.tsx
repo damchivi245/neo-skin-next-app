@@ -18,7 +18,7 @@ export const OrderTable = ({ data, columns }: OrderTableProps) => {
   }
 
   return (
-    <div className="overflow-x-auto overflow-y-auto  h-56 rounded-lg font-thin text-xs">
+    <div className="overflow-x-auto   h-full rounded-lg font-thin text-xs">
       <table className="min-w-full text-sm text-left border border-emerald-500">
         <thead className="bg-emerald-500 text-black">
           <tr>

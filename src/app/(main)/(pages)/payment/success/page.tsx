@@ -32,28 +32,19 @@ export default function PaymentSuccess() {
       try {
         const axios = await getAuthAxios();
 
-        const requests = [];
-
         if (paypalToken) {
-          requests.push(
-            axios.post("/checkout/PayPal/capture", {
-              orderId: paypalToken,
-            })
-          );
+          await axios.post("/checkout/PayPal/capture", {
+            orderId: paypalToken,
+          });
         }
 
         if (stripeSessionId) {
-          requests.push(
-            axios.post("/checkout/stripe/capture", {
-              sessionId: stripeSessionId,
-            })
-          );
+          await axios.post("/checkout/stripe/capture", {
+            sessionId: stripeSessionId,
+          });
         }
 
-        requests.push(clearCartMutation.mutateAsync());
-
-        await Promise.all(requests);
-
+        await clearCartMutation.mutateAsync(); // Chỉ chạy sau khi capture thành công
         clearCart();
         router.push("/account");
       } catch (error: any) {

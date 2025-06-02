@@ -1,3 +1,5 @@
+import { v4 as uuidv4 } from "uuid";
+
 type ItemInput = {
   name: string;
   amount: number;
@@ -8,7 +10,6 @@ type PayloadInput = {
   currency: string;
   items: ItemInput[];
 };
-
 export default function convertToPayPalPayload(payload: PayloadInput) {
   const { currency, items } = payload;
 
@@ -26,12 +27,13 @@ export default function convertToPayPalPayload(payload: PayloadInput) {
     (sum, item) => sum + item.amount * item.quantity,
     0
   );
+  const invoiceId = uuidv4();
 
   return {
     intent: "CAPTURE",
     purchase_units: [
       {
-        reference_id: "purchase_unit_1",
+        invoice_id: invoiceId,
         amount: {
           currency_code: currency.toUpperCase(),
           value: total.toString(),

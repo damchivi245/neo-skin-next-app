@@ -33,7 +33,7 @@ const createCaptureHandler = async (req: NextRequest, userId: string) => {
       captureResult.purchase_units[0].payments.captures[0].amount.currency_code;
     const shippingType = captureResult.purchase_units[0].custom_id;
     const shippingInfo = captureResult.purchase_units[0].description;
-    const addressId = captureResult.purchase_units[0].invoice_id;
+    const addressId = captureResult.purchase_units[0].reference_id;
     // Ghi đơn hàng vào DB
     const result = await orderService.createOrderWithPayPal({
       userId: userId,

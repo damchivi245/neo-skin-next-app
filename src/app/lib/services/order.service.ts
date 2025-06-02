@@ -44,6 +44,10 @@ export const orderService = {
       return existingOrder; // Nếu có rồi thì trả về luôn
     }
 
+    const cartItems = await prisma.cartItem.findMany({
+      where: { cart: { userId: userId } },
+    });
+
     return prisma.order.create({
       data: {
         user: {
@@ -57,13 +61,27 @@ export const orderService = {
         shippingType,
         shippingInfo,
         ...(addressId && { address: { connect: { id: addressId } } }),
+        orderItems: {
+          create: cartItems.map((item) => ({
+            quantity: item.quantity,
+            price:
+              item.totalDiscount > 0 ? item.totalDiscount : item.totalPrice,
+            customization:
+              item.customization === null ? undefined : item.customization,
+            ...(item.variantId && {
+              variant: { connect: { id: item.variantId } },
+            }),
+          })),
+        },
       },
     });
   },
 
   async createOrder(rawData: unknown) {
     const data = createOrderSchema.parse(rawData);
-
+    const cartItems = await prisma.cartItem.findMany({
+      where: { cart: { userId: data.userId } },
+    });
     const order = await prisma.order.create({
       data: {
         userId: data.userId,
@@ -73,6 +91,18 @@ export const orderService = {
         currency: data.currency ?? "USD",
         shippingInfo: data.shippingInfo,
         addressId: data.addressId,
+        orderItems: {
+          create: cartItems.map((item) => ({
+            quantity: item.quantity,
+            price: item.totalPrice,
+            totalDiscount: item.totalDiscount,
+            customization:
+              item.customization === null ? undefined : item.customization,
+            ...(item.variantId && {
+              variant: { connect: { id: item.variantId } },
+            }),
+          })),
+        },
       },
     });
 
@@ -90,6 +120,11 @@ export const orderService = {
     if (existingOrder) {
       return existingOrder; // Nếu đã tồn tại thì trả về luôn
     }
+
+    const cartItems = await prisma.cartItem.findMany({
+      where: { cart: { userId: payload.userId } },
+    });
+
     return prisma.order.create({
       data: {
         user: {
@@ -107,9 +142,23 @@ export const orderService = {
           },
         }),
         status: "paid",
+        orderItems: {
+          create: cartItems.map((item) => ({
+            quantity: item.quantity,
+            price:
+              item.totalDiscount > 0 ? item.totalDiscount : item.totalPrice,
+            // totalDiscount: item.totalDiscount,
+            customization:
+              item.customization === null ? undefined : item.customization,
+            ...(item.variantId && {
+              variant: { connect: { id: item.variantId } },
+            }),
+          })),
+        },
       },
     });
   },
+
   async getAllOrders(query: ProductQuery) {
     const { where, orderBy, skip, take, include } = parseQuery(query);
     const orders = await prisma.order.findMany({
@@ -141,6 +190,12 @@ export const orderService = {
   async getOrderById(userId: string) {
     const order = await prisma.order.findMany({
       where: { userId },
+      include: {
+        orderItems: true,
+      },
+      orderBy: {
+        createdAt: "desc",
+      },
     });
 
     return {
