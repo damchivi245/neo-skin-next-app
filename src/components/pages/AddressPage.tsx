@@ -11,7 +11,6 @@ import { toast } from "sonner";
 import CustomBreadcrumbs from "@/components/Header/Breadcrumbs";
 import PromoBanner from "@/components/Hero/PromoBanner";
 import AddressTable from "@/components/table/AddressTable";
-import { withAuth } from "@/hoc/withAuth";
 import { Address } from "@/app/types/dataType";
 import {
   useAddAddressMutation,
@@ -150,4 +149,4 @@ const AddressComponent = () => {
   );
 };
 
-export default withAuth(AddressComponent);
+export default AddressComponent;

@@ -4,7 +4,6 @@ import Checkout from "@/components/Checkout/Checkout";
 import Payment from "@/components/Checkout/Payment";
 import Shipping from "@/components/Checkout/Shipping";
 import Stepper from "@/components/Checkout/Stepper";
-import { withAuth } from "@/hoc/withAuth";
 import React from "react";
 
 const CheckoutPageComponent = () => {
@@ -35,4 +34,4 @@ const CheckoutPageComponent = () => {
   );
 };
 
-export default withAuth(CheckoutPageComponent, ["user"]);
+export default CheckoutPageComponent;

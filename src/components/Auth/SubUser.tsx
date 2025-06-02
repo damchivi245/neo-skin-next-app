@@ -34,7 +34,7 @@ const SubUser = ({ userData }: SubUserProps) => {
         <h1 className="uppercase ">Welcome {userData?.name}</h1>
 
         <Button
-          href={isUser ? `/account` : `/overview`}
+          href={isUser ? `/account` : `/admin`}
           size="small"
           variant="contained"
           color="secondary"

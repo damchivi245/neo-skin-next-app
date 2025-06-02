@@ -1,4 +1,3 @@
-// lib/middlewares/errorHandler.ts
 import { ZodError } from "zod";
 import { NextResponse } from "next/server";
 

@@ -39,6 +39,8 @@ export default function SearchDrawer() {
       productTitle: debouncedSearch,
     },
   });
+
+  console.log("productsData", productsData);
   return (
     <SwipeableTemporaryDrawer
       title="Search Product"

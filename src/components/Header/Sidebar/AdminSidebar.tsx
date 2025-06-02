@@ -21,16 +21,16 @@ const SIDEBAR_WIDTH = { open: 240, collapsed: 72 };
 const links = [
   {
     label: "Overview",
-    href: "/overview",
+    href: "/admin/overview",
     icon: <GrOverview size={20} />,
   },
   {
     label: "Dashboard",
-    href: "/dashboard",
+    href: "/admin/dashboard",
     icon: <LayoutDashboard size={20} />,
   },
-  { label: "Products", href: "/products", icon: <Package size={20} /> },
-  { label: "Orders", href: "/orders", icon: <ShoppingCart size={20} /> },
+  { label: "Products", href: "/admin/product", icon: <Package size={20} /> },
+  { label: "Orders", href: "/admin/order", icon: <ShoppingCart size={20} /> },
 ];
 
 export default function AdminSidebar({

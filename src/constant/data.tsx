@@ -38,3 +38,25 @@ export const backImages: BackImage[] = [
     productId: "125825",
   },
 ];
+
+export const roleRules = {
+  admin: {
+    deny: ["/", "/checkout", "/checkout/:path*"],
+    redirectTo: "/admin",
+  },
+  user: {
+    deny: ["/admin/:path*", "/admin"],
+    redirectTo: "/",
+  },
+  guest: {
+    // allow: ["/", "/account", "/account/:path*"],
+    deny: [
+      "/admin",
+      "/admin/:path*",
+      "/checkout",
+      "/checkout/:path*",
+      "/account/address",
+    ],
+    redirectTo: "/account",
+  },
+};

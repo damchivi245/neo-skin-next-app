@@ -78,7 +78,6 @@ const AnimatedList: React.FC<AnimatedListProps> = ({
   const [selectedIndex, setSelectedIndex] =
     useState<number>(initialSelectedIndex);
   const [keyboardNav, setKeyboardNav] = useState<boolean>(false);
-  console.log("items", items);
   // Keyboard navigation: arrow keys, tab, and enter selection
   useEffect(() => {
     if (!enableArrowNavigation) return;

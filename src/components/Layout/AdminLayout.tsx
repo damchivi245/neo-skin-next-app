@@ -8,7 +8,6 @@ import { Providers } from "./Provider";
 import CustomBreadcrumbs from "../Header/Breadcrumbs";
 import AdminSidebar from "../Header/Sidebar/AdminSidebar";
 import MobileAdminSidebar from "../Header/Sidebar/MobileAdminSidebar";
-import { AuthGuard } from "@/hoc/AuthGuard";
 
 const SIDEBAR_WIDTH = { open: 240, collapsed: 72 };
 
@@ -55,7 +54,7 @@ export default function AdminLayout({
   }, [mobileOpen]);
 
   return (
-    <div className="relative flex sizne-full overflow-hidden bg-gray-200">
+    <div className="relative flex size-full overflow-hidden bg-gray-200">
       {/* Desktop Sidebar */}
       <AdminSidebar collapsed={collapsed} setCollapsed={setCollapsed} />
 
@@ -77,12 +76,10 @@ export default function AdminLayout({
       <main
         className={`flex-1 p-1 md:p-2 ${
           collapsed ? "md:ml-[72px]" : "md:ml-[240px]"
-        } ml-0 h-full transition-all duration-300`}
+        } ml-0 min-h-screen transition-all duration-300`}
       >
         <CustomBreadcrumbs />
-        <Providers>
-          <AuthGuard> {children} </AuthGuard>
-        </Providers>
+        <Providers>{children}</Providers>
       </main>
     </div>
   );

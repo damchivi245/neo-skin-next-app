@@ -12,7 +12,6 @@ export default function CheckoutSidebar() {
   const { data: userCart } = useUserCartQuery(session?.user.id || "");
   const currentCart = userCart || cart;
   const { shippingPrice } = useShippingStore();
-  console.log("currentCart", currentCart);
   // Memoize currentCart chỉ khi cart hoặc userCart thay đổi
   const memoizedItems = useMemo(() => currentCart, [currentCart]);
 
