@@ -34,7 +34,7 @@ function AccordionTrigger({
       <AccordionPrimitive.Trigger
         data-slot="accordion-trigger"
         className={cn(
-          "hover:bg-emerald-200 px-3 py-2 text-left w-full border border-emerald-300 mb-2 rounded-md cursor-pointer",
+          "hover:bg-emerald-200 px-3 py-2 text-left w-full border border-emerald-300 m-1 rounded-md cursor-pointer",
           className
         )}
         {...props}
@@ -53,7 +53,7 @@ function AccordionContent({
   return (
     <AccordionPrimitive.Content
       data-slot="accordion-content"
-      className="data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down overflow-hidden text-sm mb-2 rounded-lg"
+      className="data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down overflow-hidden text-sm m-1 rounded-lg"
       {...props}
     >
       <div className={cn("pt-0 pb-4", className)}>{children}</div>

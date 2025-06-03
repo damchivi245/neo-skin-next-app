@@ -29,7 +29,7 @@ export const OrderTable = ({ data, columns }: OrderTableProps) => {
   }
 
   return (
-    <div className="w-full p-2 border bg-emerald-500 rounded-lg overflow-auto font-oxygen">
+    <div className="w-full p-1 border bg-emerald-500 rounded-lg overflow-auto font-oxygen">
       <div className="flex flex-col gap-2 min-w-max">
         {/* Rows */}
         <Accordion type="single" collapsible className="w-full">
