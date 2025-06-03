@@ -191,7 +191,20 @@ export const orderService = {
     const order = await prisma.order.findMany({
       where: { userId },
       include: {
-        orderItems: true,
+        orderItems: {
+          include: {
+            variant: {
+              include: {
+                product: {
+                  include: {
+                    brand: true,
+                    productType: true,
+                  },
+                },
+              },
+            },
+          },
+        },
       },
       orderBy: {
         createdAt: "desc",

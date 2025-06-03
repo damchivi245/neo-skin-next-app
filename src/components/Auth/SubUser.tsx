@@ -14,13 +14,23 @@ interface SubUserProps {
   userData: SessionUser;
 }
 const columns = [
-  { label: "Order ID", render: (o: Order) => o.id },
+  { label: "#", render: () => null },
+  { label: "Shipping Type", render: (o: Order) => o.shippingType },
+  {
+    label: "Payment Method",
+    render: (o: Order) =>
+      o.stripePaymentIntentId
+        ? "Stripe"
+        : o.paypalOrderId
+        ? "PayPal"
+        : "Unknown",
+  },
   { label: "Status", render: (o: Order) => o.status },
-  { label: "Total ($)", render: (o: Order) => formatCurrency(o.totalAmount) },
   {
     label: "Placed On",
     render: (o: Order) => new Date(o.createdAt).toLocaleDateString(),
   },
+  { label: "Total ($)", render: (o: Order) => formatCurrency(o.totalAmount) },
 ];
 
 const SubUser = ({ userData }: SubUserProps) => {

@@ -61,7 +61,7 @@ export default function PaymentSuccess() {
         initial={{ scale: 0.8, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         transition={{ duration: 0.4 }}
-        className="text-center p-6 bg-white rounded-2xl shadow-xl max-w-sm w-full"
+        className="text-center p-6 bg-white rounded-2xl border border-emerald-500 max-w-sm w-full"
       >
         <motion.div className="flex justify-center mb-4">
           <CheckCircle className="text-emerald-500" size={64} />

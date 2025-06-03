@@ -8,9 +8,8 @@ import { OrderTable } from "../table/OrderTable";
 import { useSessionUser } from "@/context/sessionContext";
 
 const columns = [
-  { label: "Order ID", render: (o: Order) => o.id },
+  { label: "#", render: () => null },
   { label: "Status", render: (o: Order) => o.status },
-  { label: "Total ($)", render: (o: Order) => formatCurrency(o.totalAmount) },
   {
     label: "Placed On",
     render: (o: Order) => new Date(o.createdAt).toLocaleDateString(),
@@ -26,6 +25,7 @@ const columns = [
         ? "PayPal"
         : "Unknown",
   },
+  { label: "Total ($)", render: (o: Order) => formatCurrency(o.totalAmount) },
 ];
 
 const OrderHistory = () => {
@@ -44,7 +44,7 @@ const OrderHistory = () => {
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4 size-full">
       <Divider className="text-xl font-semibold text-center">
         Order History
       </Divider>
