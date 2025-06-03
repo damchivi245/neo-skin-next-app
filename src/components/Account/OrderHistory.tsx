@@ -15,17 +15,13 @@ const columns = [
     render: (o: Order) => new Date(o.createdAt).toLocaleDateString(),
   },
   { label: "Shipping Info", render: (o: Order) => o.shippingInfo },
-  { label: "Shipping Type", render: (o: Order) => o.shippingType },
+
   {
-    label: "Payment Method",
-    render: (o: Order) =>
-      o.stripePaymentIntentId
-        ? "Stripe"
-        : o.paypalOrderId
-        ? "PayPal"
-        : "Unknown",
+    label: "Total ($)",
+    render: (o: Order) => (
+      <div className="font-bold">{formatCurrency(o.totalAmount)}</div>
+    ),
   },
-  { label: "Total ($)", render: (o: Order) => formatCurrency(o.totalAmount) },
 ];
 
 const OrderHistory = () => {

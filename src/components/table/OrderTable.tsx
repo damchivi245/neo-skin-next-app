@@ -29,7 +29,7 @@ export const OrderTable = ({ data, columns }: OrderTableProps) => {
   }
 
   return (
-    <div className="w-full p-2 border bg-emerald-500 rounded-lg overflow-auto">
+    <div className="w-full p-2 border bg-emerald-500 rounded-lg overflow-auto font-oxygen">
       <div className="flex flex-col gap-2 min-w-max">
         {/* Rows */}
         <Accordion type="single" collapsible className="w-full">
@@ -46,9 +46,25 @@ export const OrderTable = ({ data, columns }: OrderTableProps) => {
                 ))}
               </AccordionTrigger>
               <AccordionContent className="bg-gray-50 px-4 py-3 text-sm space-y-1">
-                <p>
-                  <strong>ID:</strong> {order.id}
-                </p>
+                <div className="flex gap-2 items-start text-xs justify-between">
+                  <div>
+                    <span className="font-semibold"> ID:</span> {order.id}
+                  </div>
+                  <div>
+                    <span className="font-semibold"> Shipping Type:</span>{" "}
+                    {order.shippingType}
+                  </div>
+                  <div>
+                    <p className="font-semibold">
+                      Payment with{" "}
+                      {order.stripePaymentIntentId
+                        ? "Stripe"
+                        : order.paypalOrderId
+                        ? "PayPal"
+                        : "Unknown"}
+                    </p>
+                  </div>
+                </div>
                 <div className="flex flex-col gap-2 items-center justify-center p-1 size-full border border-emerald-500 rounded-lg">
                   <Accordion type="multiple" className="w-full">
                     {order.orderItems.map((item, itemIdx) => (
@@ -113,12 +129,14 @@ export const OrderTable = ({ data, columns }: OrderTableProps) => {
                             <div className="flex-1 flex flex-col justify-between gap-2">
                               <div className="text-gray-700">
                                 <span className="font-semibold">Variant:</span>{" "}
-                                {item?.variant?.VariantTitle}
+                                {item?.variant?.VariantTitle ||
+                                  "Custom Variant"}
                               </div>
 
                               <div className="text-gray-700">
                                 <span className="font-semibold">Brand:</span>{" "}
-                                {item?.variant?.product?.brand?.BrandsTitle}
+                                {item?.variant?.product?.brand?.BrandsTitle ||
+                                  "custom"}
                               </div>
 
                               <div className="text-gray-700">
