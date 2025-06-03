@@ -3,7 +3,7 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { Variant } from "@/app/types/dataType";
 import { toast } from "sonner";
-import { getAuthAxios } from "@/lib/axiosAuth";
+// import { getAuthAxios } from "@/lib/axiosAuth";
 
 export type LocalCart = {
   id: string;
@@ -40,7 +40,7 @@ interface CartStore {
   updateCartItem: (itemId: string, quantity: number) => void;
   clearCart: () => void;
 
-  syncCartAfterLogin: (userId: string) => Promise<void>;
+  // syncCartAfterLogin: (userId: string) => Promise<void>;
   fetchCart: () => void;
   resetCartSync: () => void;
 }
@@ -58,7 +58,7 @@ const defaultCart: LocalCart = {
 
 const useCartStore = create<CartStore>()(
   persist(
-    (set, get) => ({
+    (set) => ({
       cart: defaultCart,
       loading: false,
       error: null,
@@ -194,40 +194,40 @@ const useCartStore = create<CartStore>()(
           return { cart: updatedCart, isCartSynced: false };
         }),
 
-      syncCartAfterLogin: async (userId) => {
-        if (get().isCartSynced) {
-          return;
-        }
+      // syncCartAfterLogin: async (userId) => {
+      //   if (get().isCartSynced) {
+      //     return;
+      //   }
 
-        try {
-          const cart = get().cart;
-          if (!cart) return;
+      //   try {
+      //     const cart = get().cart;
+      //     if (!cart) return;
 
-          const localCartItems = cart.items.map((item) => ({
-            variantId: item.variantId,
-            quantity: item.quantity,
-            totalPrice: item.totalPrice,
-            totalDiscount: item.totalDiscount,
-            variant: item.variant,
-            customization: item.customization ?? {},
-          }));
+      //     const localCartItems = cart.items.map((item) => ({
+      //       variantId: item.variantId,
+      //       quantity: item.quantity,
+      //       totalPrice: item.totalPrice,
+      //       totalDiscount: item.totalDiscount,
+      //       variant: item.variant,
+      //       customization: item.customization ?? {},
+      //     }));
 
-          const axios = await getAuthAxios();
-          const res = await axios.post("/cart/sync", {
-            userId,
-            localCartItems,
-          });
-          if (res.status !== 200) {
-            throw new Error("Sync cart failed");
-          }
-          set({
-            isCartSynced: true,
-            cart: defaultCart,
-          });
-        } catch (error) {
-          console.error(error);
-        }
-      },
+      //     const axios = await getAuthAxios();
+      //     const res = await axios.post("/cart/sync", {
+      //       userId,
+      //       localCartItems,
+      //     });
+      //     if (res.status !== 200) {
+      //       throw new Error("Sync cart failed");
+      //     }
+      //     set({
+      //       isCartSynced: true,
+      //       cart: defaultCart,
+      //     });
+      //   } catch (error) {
+      //     console.error(error);
+      //   }
+      // },
       resetCartSync: () => set({ isCartSynced: false }),
     }),
     { name: "cart-storage" }
