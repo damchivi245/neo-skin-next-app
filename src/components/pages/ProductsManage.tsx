@@ -1,8 +1,6 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import React, { useCallback, useEffect } from "react";
-import dynamic from "next/dynamic";
 
 import type { ReactNode } from "react";
 import { Plus } from "lucide-react";

@@ -135,7 +135,7 @@ export default function AddProductDialog({
               }
               placeholder="0.00"
             />
-            <TextField
+            {/* <TextField
               label="Stock"
               type="number"
               value={newProduct.stock || ""}
@@ -146,7 +146,7 @@ export default function AddProductDialog({
                 })
               }
               placeholder="0"
-            />
+            /> */}
           </div>
 
           <div className="grid gap-2">
