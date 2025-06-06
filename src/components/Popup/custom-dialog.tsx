@@ -29,6 +29,7 @@ export default function AlertDialog({
         aria-describedby="alert-dialog-description"
         maxWidth="lg"
         fullWidth={true}
+        disableEnforceFocus
       >
         <DialogContent>
           {onClose && (

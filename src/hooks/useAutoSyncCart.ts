@@ -17,10 +17,14 @@ export default function SyncCart() {
   const { mutate: syncCart } = useSyncCart();
 
   useEffect(() => {
-    if (session?.user?.id && session?.user?.role !== "admin" && !isCartSynced) {
-      syncCart(session.user.id);
-      useLocalAddressStore.getState().clearAddresses();
+    if (!session?.user?.id || isCartSynced) return;
+
+    if (session.user.role === "admin") {
+      return;
     }
+
+    syncCart(session.user.id);
+    useLocalAddressStore.getState().clearAddresses();
   }, [session?.user?.id, isCartSynced]);
 
   useEffect(() => {

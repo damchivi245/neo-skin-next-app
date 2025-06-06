@@ -1,10 +1,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { fetchProducts, PaginatedResponse } from "@/lib/api/products";
 import { Product } from "@/app/types/dataType";
 import { fetchProductDetail } from "@/lib/api/products";
 import { fetchProductTypes } from "@/lib/api/products";
 import { fetchBrands } from "@/lib/api/products";
+import { getAuthAxios } from "@/lib/axiosAuth";
 
 interface UseProductsQueryOptions {
   filter?: Record<string, any>;
@@ -31,6 +32,60 @@ export const useProductDetailQuery = (handle: string) => {
     enabled: !!handle,
     placeholderData: (previousData) => previousData,
     staleTime: 1000 * 60 * 60,
+  });
+};
+
+export const useCreateProduct = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (data: Partial<Product>) => {
+      const axios = await getAuthAxios();
+      const res = await axios.post("/products", data);
+      return res.data as Product;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["products"] });
+    },
+  });
+};
+
+export const useUpdateProduct = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({
+      id,
+      data,
+    }: {
+      id: string;
+      data: Partial<Product>;
+    }) => {
+      const axios = await getAuthAxios();
+      const res = await axios.put(`/products/${id}`, data);
+      return res.data as Product;
+    },
+    onSuccess: (_data, variables) => {
+      queryClient.invalidateQueries({ queryKey: ["products"] });
+      queryClient.invalidateQueries({
+        queryKey: ["product-detail", variables.id],
+      });
+    },
+  });
+};
+
+export const useDeleteProduct = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const axios = await getAuthAxios();
+      await axios.delete(`/products/${id}`);
+      return id;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["products"] });
+    },
   });
 };
 

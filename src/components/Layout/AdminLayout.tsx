@@ -54,7 +54,7 @@ export default function AdminLayout({
   }, [mobileOpen]);
 
   return (
-    <div className="relative flex size-full overflow-hidden bg-gray-200">
+    <div className="relative flex overflow-hidden bg-gray-200 size-full">
       {/* Desktop Sidebar */}
       <AdminSidebar collapsed={collapsed} setCollapsed={setCollapsed} />
 
@@ -76,7 +76,7 @@ export default function AdminLayout({
       <main
         className={`flex-1 p-1 md:p-2 ${
           collapsed ? "md:ml-[72px]" : "md:ml-[240px]"
-        } ml-0 min-h-screen transition-all duration-300`}
+        } ml-0 min-h-screen h-full transition-all duration-300`}
       >
         <CustomBreadcrumbs />
         <Providers>{children}</Providers>

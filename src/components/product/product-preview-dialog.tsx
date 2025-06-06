@@ -40,7 +40,6 @@ const ProductPreviewDialog = ({
   const selectedVariant = product.variants.find(
     (v) => v.id === selectedVariantId
   );
-
   const handleAdd = () => {
     if (selectedVariant) {
       onAddToCart(selectedVariant.id, quantity);

@@ -35,6 +35,7 @@ export type Product = {
   model3d?: string;
   imageUrl?: string;
 
+  createdAt?: Date;
   Colors: Color[];
   variants: Variant[];
 };
@@ -78,8 +79,8 @@ export type Variant = {
   requiresShipping: boolean;
   taxable: boolean;
   imageUrl: string;
-  productId: string;
-  product: Product;
+  productId?: string;
+  product?: Product;
 };
 
 export type ProductsData = {

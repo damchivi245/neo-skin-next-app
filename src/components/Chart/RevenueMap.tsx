@@ -18,7 +18,7 @@ type DataRevenueItem = { country: string; totalAmount: number };
 type DataOrderItem = { country: string; totalOrders: number };
 type DataUserItem = { country: string; totalUsers: number };
 
-export default function CombinedMap() {
+export default function RevenueMap() {
   const [viewType, setViewType] = useState<"revenue" | "orders" | "users">(
     "revenue"
   );

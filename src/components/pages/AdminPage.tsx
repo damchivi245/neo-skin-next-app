@@ -1,11 +1,13 @@
 "use client";
-import { useSessionUser } from "@/context/sessionContext";
 import React from "react";
+import RevenueMap from "../Chart/RevenueMap";
 
 const AdminPage = () => {
-  const { data } = useSessionUser();
-  console.log("Session Test:", data);
-  return <div>AdminPage</div>;
+  return (
+    <div className="p-2 bg-white border rounded-lg border-emerald-500 size-full">
+      <RevenueMap />
+    </div>
+  );
 };
 
 export default AdminPage;

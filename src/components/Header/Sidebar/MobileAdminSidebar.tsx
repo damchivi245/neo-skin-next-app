@@ -11,7 +11,7 @@ import { signOut } from "next-auth/react";
 const links = [
   {
     label: "Overview",
-    href: "/admin/overview",
+    href: "/admin",
     icon: <LayoutDashboard size={20} />,
   },
   {
@@ -19,8 +19,16 @@ const links = [
     href: "/admin/dashboard",
     icon: <LayoutDashboard size={20} />,
   },
-  { label: "Products", href: "/admin/product", icon: <Package size={20} /> },
-  { label: "Orders", href: "/admin", icon: <ShoppingCart size={20} /> },
+  {
+    label: "Products",
+    href: "/dashboard/products-detail",
+    icon: <Package size={20} />,
+  },
+  {
+    label: "Orders",
+    href: "/dashboard/orders-detail",
+    icon: <ShoppingCart size={20} />,
+  },
 ];
 
 export default function MobileAdminSidebar({

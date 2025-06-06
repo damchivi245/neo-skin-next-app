@@ -37,10 +37,8 @@ export const cartItemService = {
         where: { id: existingItem.id },
         data: {
           quantity: existingItem.quantity + data.quantity,
-          totalPrice: existingItem.totalPrice + data.totalPrice * data.quantity,
-          totalDiscount:
-            existingItem.totalDiscount +
-            (data.totalDiscount ?? 0) * data.quantity,
+          totalPrice: existingItem.quantity * data.totalPrice,
+          totalDiscount: existingItem.quantity * (data.totalDiscount ?? 0),
           customization: data.customization,
         },
       });
@@ -50,11 +48,9 @@ export const cartItemService = {
         data: {
           cartId: data.cartId,
           variantId: isCustom ? undefined : data.variantId,
-          // variantId: data.variantId,
-
           quantity: data.quantity,
-          totalPrice: data.totalPrice * data.quantity,
-          totalDiscount: (data.totalDiscount ?? 0) * data.quantity,
+          totalPrice: data.totalPrice,
+          totalDiscount: data.totalDiscount ?? 0,
           customization: data.customization,
         },
       });

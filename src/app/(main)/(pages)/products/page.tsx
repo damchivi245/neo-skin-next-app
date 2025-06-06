@@ -43,6 +43,7 @@ const ProductsPage = () => {
   const handlePageChange = (page: number) => {
     setCurrentPage(page);
   };
+
   return (
     <div className="pt-4 bg-white size-full">
       <div className="container w-full mx-auto space-y-4">
