@@ -45,14 +45,15 @@ const Cart = () => {
       currentCart?.items?.map((item) => ({
         id: item.id || item.variantId,
         product:
-          item.customization.productTitle || item.variant.product.productTitle,
+          item.customization.productTitle ||
+          item.variant?.product?.productTitle,
         variant:
           item.customization.productTitle ||
           item.variant.VariantTitle ||
           "Unknown Product",
         image:
           item.customization.image ||
-          item.variant.product.imageUrl ||
+          item.variant?.product?.imageUrl ||
           "/images/no-image.png",
         price:
           (item.customization.price || item.variant.discountedPrice) > 0
