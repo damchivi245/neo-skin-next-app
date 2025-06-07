@@ -194,14 +194,14 @@ const AnimatedList: React.FC<AnimatedListProps> = ({
                       className="object-cover rounded-lg size-20"
                       src={
                         item.customization.image ||
-                        item.variant.product.imageUrl ||
+                        item?.variant?.product?.imageUrl ||
                         "/images/no-image.png"
                       }
                       layout="intrinsic"
                       loading="lazy"
                       alt={
                         item.customization.productTitle ||
-                        item.variant.product.productTitle ||
+                        item?.variant?.product?.productTitle ||
                         "Product Image"
                       }
                       sizes="(max-width: 768px) 100vw, 200px"
@@ -211,7 +211,7 @@ const AnimatedList: React.FC<AnimatedListProps> = ({
                   <div className="flex flex-col items-start gap-2">
                     <p className="m-0 text-xs text-black">
                       {item.customization.productTitle ||
-                        item.variant.product.productTitle}
+                        item?.variant?.product?.productTitle}
                     </p>
                     <p className="m-0 text-xs text-neutral-500">
                       {item.customization.type || item.variant.VariantTitle}
