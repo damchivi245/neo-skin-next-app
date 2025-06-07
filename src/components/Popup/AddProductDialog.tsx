@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import {
   Button,
   FormControl,
@@ -6,172 +5,201 @@ import {
   MenuItem,
   Select,
   TextField,
-  TextareaAutosize,
 } from "@mui/material";
 import { Label } from "@/components/ui/label";
-import { Product } from "@/app/types/dataType";
 import AlertDialog from "./custom-dialog";
+import { Controller, useFieldArray, useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { TextareaAutosize } from "@mui/base/TextareaAutosize";
+import {
+  getEmptyProduct,
+  getEmptyVariant,
+  ProductFormValues,
+  productSchema,
+} from "@/hooks/useAddProductForm";
+import { useCreateProduct } from "@/hooks/useProductsQuery";
+import { VariantItem } from "../form/VariantItem";
 
 export default function AddProductDialog({
   isOpen,
   onOpenChange,
-  newProduct,
-  setNewProduct,
   allBrands,
   allTypes,
-  products,
-  handleAddProduct,
 }: {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
-  newProduct: Product;
-  setNewProduct: (data: Product) => void;
-  allBrands: string[];
-  allTypes: string[];
-  products: Product[];
-  handleAddProduct: () => void;
+  allBrands: { id: string; BrandsTitle: string }[];
+  allTypes: { id: string; ProductTypeTitle: string }[];
 }) {
-  const updateVariant = (key: string, value: any) => {
-    const variant = newProduct.variants[0] || {};
-    setNewProduct({
-      ...newProduct,
-      variants: [{ ...variant, [key]: value }],
-    });
+  const createProduct = useCreateProduct();
+
+  const { control, handleSubmit, reset } = useForm<ProductFormValues>({
+    resolver: zodResolver(productSchema),
+    defaultValues: getEmptyProduct(),
+  });
+
+  const { fields, append, remove } = useFieldArray({
+    control,
+    name: "variants",
+  });
+
+  const onSubmit = (data: ProductFormValues) => {
+    const newProduct = {
+      ...data,
+      id: Date.now().toString(),
+      productId: crypto.randomUUID(),
+      brandId: data.brand.id,
+      productTypeId: data.productType.id,
+      imageUrl: data.imageUrl?.trim() ? data.imageUrl : "/images/no-image.png",
+      brand: {
+        ...data.brand,
+        id: data.brand.id,
+        imageUrl: data.imageUrl?.trim()
+          ? data.imageUrl
+          : "/images/no-image.png",
+
+        description: data.brand.description ?? "",
+      },
+      productType: {
+        ...data.productType,
+
+        imageUrl: data.imageUrl?.trim()
+          ? data.imageUrl
+          : "/images/no-image.png",
+
+        description: data.productType.description ?? "",
+      },
+      variants: data.variants.map((variant, idx) => ({
+        ...variant,
+        id: variant.id || `${Date.now()}-${idx}`,
+        variantId: variant.variantId || `${Date.now()}-${idx}-variant`,
+        VariantTitle: variant.VariantTitle || "",
+        sku: variant.sku || "",
+        imageUrl: variant.imageUrl?.trim()
+          ? variant.imageUrl
+          : "/images/no-image.png",
+
+        grams: Number(variant.grams) || 0,
+        price: Number(variant.price) || 0,
+        discountedPrice: Number(variant.discountedPrice) || 0,
+      })),
+    };
+    createProduct.mutate(newProduct);
+    reset();
+    onOpenChange(false);
   };
-  console.log("render AddProductDialog");
+
   return (
     <AlertDialog isOpen={isOpen} onClose={() => onOpenChange(false)}>
-      <div className="mx-4 sm:mx-0 size-full">
-        <div>
-          <h3>Add New Product</h3>
-          <p>Create a new product in your inventory.</p>
-        </div>
-
+      <Label className="text-xl">Add New Product</Label>
+      <form
+        onSubmit={handleSubmit(onSubmit)}
+        className="mx-4 sm:mx-0 size-full font-oxygen"
+      >
         <div className="grid gap-4 py-4">
-          <div className="flex gap-2 items-center justify-between">
-            <TextField
-              fullWidth
-              label="Product Name"
-              value={newProduct.productTitle}
-              onChange={(e) =>
-                setNewProduct({ ...newProduct, productTitle: e.target.value })
-              }
-              placeholder="Enter product name"
-            />
-            <TextField
-              fullWidth
-              label="SKU"
-              value={newProduct.variants[0]?.sku || ""}
-              onChange={(e) => updateVariant("sku", e.target.value)}
-              placeholder="Enter SKU"
-            />
-          </div>
+          <Controller
+            name="productTitle"
+            control={control}
+            render={({ field, fieldState }) => (
+              <TextField
+                {...field}
+                label="Product Name"
+                error={!!fieldState.error}
+                helperText={fieldState.error?.message}
+                fullWidth
+              />
+            )}
+          />
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-2 gap-4">
             <FormControl fullWidth>
               <InputLabel id="brand-label">Brand</InputLabel>
-              <Select
-                labelId="brand-label"
-                value={newProduct.brand.id}
-                label="Brand"
-                onChange={(e) => {
-                  const selectedBrand = products
-                    .map((p) => p.brand)
-                    .find((b) => b.id === e.target.value);
-                  if (selectedBrand) {
-                    setNewProduct({ ...newProduct, brand: selectedBrand });
-                  }
-                }}
-              >
-                {allBrands.map((brand) => (
-                  <MenuItem key={brand} value={brand}>
-                    {brand}
-                  </MenuItem>
-                ))}
-              </Select>
+              <Controller
+                name="brand.id"
+                control={control}
+                render={({ field }) => (
+                  <Select {...field} label="Brand" labelId="brand-label">
+                    {allBrands.map((brand) => (
+                      <MenuItem key={brand.id} value={brand.id}>
+                        {brand.BrandsTitle}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                )}
+              />
+              {/* <Controller
+                name="brand.BrandsTitle"
+                control={control}
+                render={({ field }) => (
+                  <Select {...field} label="Brand" labelId="brand-label">
+                    {allBrands.map((brand) => (
+                      <MenuItem key={brand} value={brand}>
+                        {brand}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                )}
+              /> */}
             </FormControl>
 
             <FormControl fullWidth>
               <InputLabel id="type-label">Type</InputLabel>
-              <Select
-                labelId="type-label"
-                value={newProduct.productType.ProductTypeTitle}
-                label="Type"
-                onChange={(e) =>
-                  setNewProduct({
-                    ...newProduct,
-                    productType: {
-                      ...newProduct.productType,
-                      ProductTypeTitle: e.target.value,
-                    },
-                  })
-                }
-              >
-                {allTypes.map((type) => (
-                  <MenuItem key={type} value={type}>
-                    {type}
-                  </MenuItem>
-                ))}
-              </Select>
+              <Controller
+                name="productType.id"
+                control={control}
+                render={({ field }) => (
+                  <Select {...field} label="Type" labelId="type-label">
+                    {allTypes.map((type) => (
+                      <MenuItem key={type.id} value={type.id}>
+                        {type.ProductTypeTitle}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                )}
+              />
             </FormControl>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <TextField
-              label="Price"
-              type="number"
-              value={newProduct.variants[0]?.price || ""}
-              onChange={(e) =>
-                updateVariant("price", parseFloat(e.target.value))
-              }
-              placeholder="0.00"
-            />
-            <TextField
-              label="Discount Price"
-              type="number"
-              value={newProduct.variants[0]?.discountedPrice || ""}
-              onChange={(e) =>
-                updateVariant("discountPrice", parseFloat(e.target.value))
-              }
-              placeholder="0.00"
-            />
-            {/* <TextField
-              label="Stock"
-              type="number"
-              value={newProduct.stock || ""}
-              onChange={(e) =>
-                setNewProduct({
-                  ...newProduct,
-                  stock: parseInt(e.target.value, 10),
-                })
-              }
-              placeholder="0"
-            /> */}
+          <div className="space-y-2">
+            <Label className="text-lg font-bold">Variants</Label>
+            <div className="flex flex-col gap-4">
+              {fields.map((field, index) => (
+                <VariantItem
+                  key={field.id}
+                  control={control}
+                  index={index}
+                  onRemove={() => remove(index)}
+                />
+              ))}
+              <Button
+                variant="outlined"
+                onClick={() => append(getEmptyVariant())}
+              >
+                + Add Variant
+              </Button>
+            </div>
           </div>
 
-          <div className="grid gap-2">
-            <Label htmlFor="description">Description</Label>
-            <TextareaAutosize
-              id="description"
-              value={newProduct.description}
-              onChange={(e) =>
-                setNewProduct({ ...newProduct, description: e.target.value })
-              }
-              placeholder="Enter product description"
-              className="min-h-[100px] p-2"
+          <div className="space-y-2">
+            <Label className="text-lg font-bold">Description</Label>
+            <Controller
+              name="description"
+              control={control}
+              render={({ field }) => (
+                <TextareaAutosize
+                  {...field}
+                  placeholder="Enter product description"
+                  className="min-h-[100px] w-full p-2"
+                />
+              )}
             />
           </div>
         </div>
 
-        <Button
-          type="submit"
-          variant="contained"
-          onClick={handleAddProduct}
-          className="w-full sm:w-auto"
-        >
+        <Button type="submit" variant="contained">
           Add Product
         </Button>
-      </div>
+      </form>
     </AlertDialog>
   );
 }

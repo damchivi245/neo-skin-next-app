@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { PrismaClient } from "@prisma/client";
 import {
   createProductSchema,
@@ -11,6 +12,7 @@ const prisma = new PrismaClient();
 export const productService = {
   async createProduct(rawData: unknown) {
     const data = createProductSchema.parse(rawData);
+
     const existing = await prisma.product.findFirst({
       where: {
         OR: [
@@ -25,6 +27,7 @@ export const productService = {
     }
 
     const handle = data.productTitle.toLowerCase().replace(/\s+/g, "-");
+
     const product = await prisma.product.create({
       data: {
         productId: data.productId,
@@ -33,9 +36,23 @@ export const productService = {
         productTypeId: data.productTypeId,
         brandId: data.brandId,
         vendor: data.vendor,
-        handle: handle,
+        handle,
         model3d: data.model3d,
         imageUrl: data.imageUrl,
+        variants: {
+          create: data.variants.map((v: any) => ({
+            variantId: v.variantId,
+            VariantTitle: v.VariantTitle,
+            sku: v.sku,
+            imageUrl: v.imageUrl,
+            grams: v.grams,
+            price: v.price,
+            discountedPrice: v.discountedPrice,
+            isCustom: v.isCustom,
+            requiresShipping: v.requiresShipping,
+            taxable: v.taxable,
+          })),
+        },
       },
     });
 
@@ -44,13 +61,12 @@ export const productService = {
       data: product,
     };
   },
-
   async getAllProducts(query: ProductQuery) {
     const { where, orderBy, skip, take, include } = parseQuery(query);
 
     const products = await prisma.product.findMany({
       where,
-      orderBy,
+      orderBy: [{ createdAt: "desc" }, ...(orderBy ?? [])],
       skip,
       take,
       include: {
@@ -116,9 +132,16 @@ export const productService = {
   async updateProduct(id: string, rawData: unknown) {
     const data = updateProductSchema.partial().parse(rawData);
 
+    const sanitizedData = Object.fromEntries(
+      Object.entries(data).map(([key, value]) => [
+        key,
+        value === undefined ? null : value,
+      ])
+    );
+
     const product = await prisma.product.update({
       where: { id },
-      data,
+      data: sanitizedData,
     });
 
     return {

@@ -6,6 +6,7 @@ import { fetchProductDetail } from "@/lib/api/products";
 import { fetchProductTypes } from "@/lib/api/products";
 import { fetchBrands } from "@/lib/api/products";
 import { getAuthAxios } from "@/lib/axiosAuth";
+import { toast } from "sonner";
 
 interface UseProductsQueryOptions {
   filter?: Record<string, any>;
@@ -42,10 +43,14 @@ export const useCreateProduct = () => {
     mutationFn: async (data: Partial<Product>) => {
       const axios = await getAuthAxios();
       const res = await axios.post("/products", data);
-      return res.data as Product;
+      return res.data as any;
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["products"] });
+      toast.success(data.message);
+    },
+    onError: (error) => {
+      toast.error(error?.message || "Something went wrong");
     },
   });
 };

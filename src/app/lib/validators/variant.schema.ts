@@ -10,7 +10,7 @@ export const createVariantSchema = z.object({
   grams: z.number().int().optional(),
   requiresShipping: z.boolean(),
   taxable: z.boolean(),
-  imageUrl: z.string().url().optional(),
+  imageUrl: z.string().optional().or(z.literal("")),
   productId: z.string(),
 });
 

@@ -30,16 +30,14 @@ import {
   Download,
   Upload,
 } from "lucide-react";
-import { Button, Input } from "@mui/material";
+import { Box, Button, CircularProgress, Input } from "@mui/material";
 import {
-  useCreateProduct,
   useProductsQuery,
   // useUpdateProduct,
   // useDeleteProduct,
   useProductTypesQuery,
   useBrandsQuery,
 } from "@/hooks/useProductsQuery";
-import { Product } from "@/app/types/dataType";
 import { useProductStore } from "@/store/productStore";
 import { Pagination } from "../Footer/Panigation";
 import { ProductTableView } from "../product/ProductTableView";
@@ -69,13 +67,12 @@ const StatCard = ({ title, value, icon, desc }: Stats) => (
 export default function ProductManagement() {
   const { filter, currentPage, setFilter, setCurrentPage } = useProductStore();
 
-  const { data } = useProductsQuery({
+  const { data, isLoading, isError } = useProductsQuery({
     filter: filter || {},
     page: currentPage,
   });
 
   const products = data?.data || [];
-  const createProduct = useCreateProduct();
   // const updateProduct = useUpdateProduct();
   // const deleteProduct = useDeleteProduct();
   const { data: productTypes } = useProductTypesQuery();
@@ -88,8 +85,6 @@ export default function ProductManagement() {
   const [selectedProducts, setSelectedProducts] = useState<string[]>([]);
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   //   const [currentPage, setCurrentPage] = useState(1);
-
-  const [newProduct, setNewProduct] = useState<Product>(getEmptyProduct());
 
   const filteredProducts = products?.filter((product) => {
     const matchesSearch = product.productTitle
@@ -117,11 +112,10 @@ export default function ProductManagement() {
     setCurrentPage(1);
   }, [searchTerm, typeFilter, brandFilter, setCurrentPage]);
 
-  const allBrands =
-    brands?.data?.map((b) => b.BrandsTitle).filter(Boolean) ?? [];
+  const allBrands = brands?.data?.filter((t) => t.BrandsTitle && t.id) ?? [];
 
   const allTypes =
-    productTypes?.data?.map((t) => t.ProductTypeTitle).filter(Boolean) ?? [];
+    productTypes?.data?.filter((t) => t.ProductTypeTitle && t.id) ?? [];
 
   useEffect(() => {
     const filterObj = {
@@ -131,20 +125,6 @@ export default function ProductManagement() {
     setFilter(filterObj);
     setCurrentPage(1);
   }, [brandFilter, typeFilter, setCurrentPage, setFilter]);
-
-  const handleAddProduct = async () => {
-    const product: Product = {
-      ...newProduct,
-      id: Date.now().toString(),
-      productId: crypto.randomUUID(),
-      brandId: newProduct.brand.id,
-      productTypeId: newProduct.productType.id,
-    };
-
-    createProduct.mutate(product);
-    setNewProduct(getEmptyProduct());
-    setIsAddDialogOpen(false);
-  };
 
   const handleDeleteProduct = useCallback((id: string) => {
     // setProducts(products.filter((p) => p.id !== id));
@@ -270,12 +250,8 @@ export default function ProductManagement() {
                   <AddProductDialog
                     isOpen={isAddDialogOpen}
                     onOpenChange={setIsAddDialogOpen}
-                    newProduct={newProduct}
-                    setNewProduct={setNewProduct}
                     allBrands={allBrands}
                     allTypes={allTypes}
-                    products={products}
-                    handleAddProduct={handleAddProduct}
                   />
                 </div>
               </div>
@@ -357,32 +333,24 @@ export default function ProductManagement() {
               )}
             </div>
 
-            {/* Desktop Table View */}
-            <ProductTableView
-              products={products}
-              selectedProducts={selectedProducts}
-              handleSelectAll={handleSelectAll}
-              handleSelectProduct={handleSelectProduct}
-              handleDeleteProduct={handleDeleteProduct}
-            />
-            {/* Mobile/Tablet Card View */}
-            <ProductCardView
-              products={products}
-              selectedProducts={selectedProducts}
-              handleSelectProduct={handleSelectProduct}
-              handleDeleteProduct={handleDeleteProduct}
-            />
-            {/* Pagination Controls */}
-            <Pagination
-              totalItems={totalItems}
-              currentPage={currentPage}
-              totalPages={totalPages}
-              itemsPerPage={itemsPerPage}
-              setItemsPerPage={setItemsPerPage}
-              setCurrentPage={setCurrentPage}
-            />
-
-            {filteredProducts.length === 0 && (
+            {isLoading ? (
+              <Box
+                display="flex"
+                justifyContent="center"
+                alignItems="center"
+                height="300px"
+              >
+                <CircularProgress size={64} />
+              </Box>
+            ) : isError ? (
+              <div className="py-12 text-center">
+                <Package className="w-12 h-12 mx-auto text-red-500" />
+                <h3 className="mt-4 text-lg font-semibold text-red-500">
+                  Failed to load products
+                </h3>
+                <p className="text-muted-foreground">Please try again later.</p>
+              </div>
+            ) : filteredProducts.length === 0 ? (
               <div className="py-12 text-center">
                 <Package className="w-12 h-12 mx-auto text-muted-foreground" />
                 <h3 className="mt-4 text-lg font-semibold">
@@ -392,53 +360,39 @@ export default function ProductManagement() {
                   Try adjusting your search or filter criteria.
                 </p>
               </div>
+            ) : (
+              <>
+                {/* Desktop Table View */}
+                <ProductTableView
+                  products={products}
+                  selectedProducts={selectedProducts}
+                  handleSelectAll={handleSelectAll}
+                  handleSelectProduct={handleSelectProduct}
+                  handleDeleteProduct={handleDeleteProduct}
+                />
+
+                {/* Mobile/Tablet Card View */}
+                <ProductCardView
+                  products={products}
+                  selectedProducts={selectedProducts}
+                  handleSelectProduct={handleSelectProduct}
+                  handleDeleteProduct={handleDeleteProduct}
+                />
+              </>
             )}
+
+            {/* Pagination Controls */}
+            <Pagination
+              totalItems={totalItems}
+              currentPage={currentPage}
+              totalPages={totalPages}
+              itemsPerPage={itemsPerPage}
+              setItemsPerPage={setItemsPerPage}
+              setCurrentPage={setCurrentPage}
+            />
           </CardContent>
         </Card>
       </div>
     </div>
   );
 }
-
-const getEmptyProduct = (): Product => ({
-  id: "",
-  productId: "",
-  productTitle: "",
-  description: "",
-  brandId: "",
-  dimensions: "",
-  productTypeId: "",
-  productType: {
-    id: "",
-    ProductTypeTitle: "",
-    description: "",
-    imageUrl: "",
-  },
-  brand: {
-    id: "",
-    BrandsTitle: "",
-    description: "",
-    imageUrl: "",
-  },
-  handle: "",
-  model3d: "",
-  vendor: "",
-  imageUrl: "",
-  Colors: [],
-  variants: [
-    {
-      id: "",
-      variantId: "",
-      VariantTitle: "",
-      sku: "",
-      price: "",
-      isCustom: false,
-      discountedPrice: "",
-      grams: 0,
-      requiresShipping: false,
-      taxable: false,
-      imageUrl: "",
-      productId: "",
-    },
-  ],
-});

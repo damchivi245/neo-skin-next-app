@@ -40,7 +40,7 @@ export const ProductTableView = memo(function ProductTableView(props: Props) {
     handleDeleteProduct,
   } = props;
   return (
-    <div className="hidden md:block overflow-hidden border rounded-md font-oxygen">
+    <div className="hidden overflow-hidden border rounded-md md:block font-oxygen">
       <div className="overflow-x-auto">
         <Table>
           <TableHeader>
@@ -79,7 +79,7 @@ export const ProductTableView = memo(function ProductTableView(props: Props) {
                       alt={product.productTitle}
                       width={60}
                       height={60}
-                      className="object-cover rounded-md w-15 h-15"
+                      className="object-cover rounded-md size-24"
                     />
                     <div className="min-w-0">
                       <div className="font-bold">{product.productTitle}</div>
