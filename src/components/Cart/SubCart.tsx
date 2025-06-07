@@ -124,7 +124,7 @@ const SubCart = ({ userData, cartData, cartActions }: SubCartProps) => {
             <div className="flex flex-col justify-between col-span-4">
               <div className="space-y-1">
                 <Link
-                  href={`/products/${item.variant?.product.handle}`}
+                  href={`/products/${item.variant?.product?.handle}`}
                   className="text-sm font-semibold truncate"
                 >
                   {item.customization.productTitle ||

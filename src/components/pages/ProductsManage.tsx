@@ -89,48 +89,7 @@ export default function ProductManagement() {
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   //   const [currentPage, setCurrentPage] = useState(1);
 
-  const [newProduct, setNewProduct] = useState<Product>({
-    id: "",
-    productId: "",
-    productTitle: "",
-    description: "",
-    brandId: "",
-    dimensions: "",
-    productTypeId: "",
-    productType: {
-      id: "",
-      ProductTypeTitle: "",
-      description: "",
-      imageUrl: "",
-    },
-    brand: {
-      id: "",
-      BrandsTitle: "",
-      description: "",
-      imageUrl: "",
-    },
-    handle: "",
-    model3d: "",
-    vendor: "",
-    imageUrl: "",
-    Colors: [],
-    variants: [
-      {
-        id: "",
-        variantId: "",
-        VariantTitle: "",
-        sku: "",
-        price: "",
-        isCustom: false,
-        discountedPrice: "",
-        grams: 0,
-        requiresShipping: false,
-        taxable: false,
-        imageUrl: "",
-        productId: "",
-      },
-    ],
-  });
+  const [newProduct, setNewProduct] = useState<Product>(getEmptyProduct());
 
   const filteredProducts = products?.filter((product) => {
     const matchesSearch = product.productTitle
@@ -175,93 +134,15 @@ export default function ProductManagement() {
 
   const handleAddProduct = async () => {
     const product: Product = {
+      ...newProduct,
       id: Date.now().toString(),
       productId: crypto.randomUUID(),
-      productTitle: newProduct.productTitle,
-      description: newProduct.description,
       brandId: newProduct.brand.id,
-      brand: {
-        id: newProduct.brand.id,
-        BrandsTitle: newProduct.brand.BrandsTitle,
-        description: newProduct.brand.description,
-        imageUrl: newProduct.brand.imageUrl,
-      },
-      dimensions: "", // lấy từ newProduct nếu có
       productTypeId: newProduct.productType.id,
-      productType: {
-        id: newProduct.productType.id,
-        ProductTypeTitle: newProduct.productType.ProductTypeTitle,
-        description: newProduct.productType.description,
-        imageUrl: newProduct.productType.imageUrl,
-      },
-
-      vendor: "",
-      handle: "",
-      model3d: "",
-      imageUrl: "/placeholder.svg?height=60&width=60",
-      Colors: [],
-      variants: [
-        {
-          id: "",
-          variantId: "",
-          VariantTitle: "",
-          sku: "",
-          price: "",
-          isCustom: false,
-          discountedPrice: "",
-          grams: 0,
-          requiresShipping: false,
-          taxable: false,
-          imageUrl: "",
-          productId: "",
-        },
-      ],
     };
+
     createProduct.mutate(product);
-
-    setNewProduct({
-      id: "",
-      productId: "",
-      productTitle: "",
-      description: "",
-      brandId: "",
-      dimensions: "",
-      productTypeId: "",
-      productType: {
-        id: "",
-        ProductTypeTitle: "",
-        description: "",
-        imageUrl: "",
-      },
-      brand: {
-        id: "",
-        BrandsTitle: "",
-        description: "",
-        imageUrl: "",
-      },
-      handle: "",
-      model3d: "",
-      vendor: "",
-      imageUrl: "",
-      Colors: [],
-      variants: [
-        {
-          id: "",
-          variantId: "",
-          VariantTitle: "",
-          sku: "",
-          price: "",
-          isCustom: false,
-          discountedPrice: "",
-          grams: 0,
-          requiresShipping: false,
-          taxable: false,
-          imageUrl: "",
-          productId: "",
-        },
-      ],
-    });
-
+    setNewProduct(getEmptyProduct());
     setIsAddDialogOpen(false);
   };
 
@@ -327,9 +208,9 @@ export default function ProductManagement() {
   ];
 
   return (
-    <div className="size-full font-sans bg-gray-50">
+    <div className="font-sans size-full bg-gray-50">
       {/* Header */}
-      <div className=" bg-white border-b">
+      <div className="bg-white border-b ">
         <div className="flex items-center px-4 h-14 sm:h-16 sm:px-6">
           <div className="flex items-center gap-2">
             <Package className="w-5 h-5 sm:h-6 sm:w-6 md:h-8 md:w-8" />
@@ -518,3 +399,46 @@ export default function ProductManagement() {
     </div>
   );
 }
+
+const getEmptyProduct = (): Product => ({
+  id: "",
+  productId: "",
+  productTitle: "",
+  description: "",
+  brandId: "",
+  dimensions: "",
+  productTypeId: "",
+  productType: {
+    id: "",
+    ProductTypeTitle: "",
+    description: "",
+    imageUrl: "",
+  },
+  brand: {
+    id: "",
+    BrandsTitle: "",
+    description: "",
+    imageUrl: "",
+  },
+  handle: "",
+  model3d: "",
+  vendor: "",
+  imageUrl: "",
+  Colors: [],
+  variants: [
+    {
+      id: "",
+      variantId: "",
+      VariantTitle: "",
+      sku: "",
+      price: "",
+      isCustom: false,
+      discountedPrice: "",
+      grams: 0,
+      requiresShipping: false,
+      taxable: false,
+      imageUrl: "",
+      productId: "",
+    },
+  ],
+});
