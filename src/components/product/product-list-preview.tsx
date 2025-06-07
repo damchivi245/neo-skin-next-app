@@ -98,7 +98,8 @@ const AnimatedList: React.FC<AnimatedListProps> = ({
           if (onItemSelect) {
             if (items?.items?.[selectedIndex] !== undefined) {
               onItemSelect(
-                items.items[selectedIndex]?.variant.product.productTitle ?? "",
+                items?.items[selectedIndex]?.variant?.product?.productTitle ??
+                  "",
                 selectedIndex
               );
             }
@@ -166,7 +167,7 @@ const AnimatedList: React.FC<AnimatedListProps> = ({
             onClick={() => {
               setSelectedIndex(index);
               if (onItemSelect) {
-                onItemSelect(item?.variant.product.productTitle ?? "", index);
+                onItemSelect(item?.variant?.product?.productTitle ?? "", index);
               }
             }}
           >
