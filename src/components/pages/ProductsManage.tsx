@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect } from "react";
+import React, { useCallback, useEffect, useMemo } from "react";
 
 import type { ReactNode } from "react";
 import { Plus } from "lucide-react";
@@ -34,7 +34,8 @@ import { Box, Button, CircularProgress, Input } from "@mui/material";
 import {
   useProductsQuery,
   // useUpdateProduct,
-  // useDeleteProduct,
+  useDeleteProduct,
+  useDeleteProducts,
   useProductTypesQuery,
   useBrandsQuery,
 } from "@/hooks/useProductsQuery";
@@ -72,45 +73,24 @@ export default function ProductManagement() {
     page: currentPage,
   });
 
-  const products = data?.data || [];
+  const products = useMemo(() => data?.data || [], [data]);
   // const updateProduct = useUpdateProduct();
-  // const deleteProduct = useDeleteProduct();
+  const deleteProductsMutation = useDeleteProducts();
+  const deleteProductMutation = useDeleteProduct();
+
   const { data: productTypes } = useProductTypesQuery();
   const { data: brands } = useBrandsQuery();
   const [searchTerm, setSearchTerm] = useState("");
   const [brandFilter, setBrandFilter] = useState("all");
   const [typeFilter, setTypeFilter] = useState("all");
-  const [itemsPerPage, setItemsPerPage] = useState(10);
 
   const [selectedProducts, setSelectedProducts] = useState<string[]>([]);
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
-  //   const [currentPage, setCurrentPage] = useState(1);
-
-  const filteredProducts = products?.filter((product) => {
-    const matchesSearch = product.productTitle
-      .toLowerCase()
-      .includes(searchTerm.toLowerCase());
-    const matchesBrand =
-      brandFilter === "all" || product.brand.id === brandFilter;
-    const matchesType =
-      typeFilter === "all" || product.productType.id === typeFilter;
-
-    return matchesSearch && matchesBrand && matchesType;
-  });
 
   // Pagination calculations
-  const totalItems = filteredProducts?.length ?? 0;
-  const totalPages = data ? Math.ceil(data.total / 9) : 0;
+  const totalItems = 9;
+  const totalPages = data ? Math.ceil(data.total / totalItems) : 0;
   const totalCount = data?.total || 0;
-
-  // const startIndex = (currentPage - 1) * itemsPerPage;
-  // const endIndex = startIndex + itemsPerPage;
-  // const products = filteredProducts?.slice(startIndex, endIndex);
-
-  // Reset to first page when filters change
-  React.useEffect(() => {
-    setCurrentPage(1);
-  }, [searchTerm, typeFilter, brandFilter, setCurrentPage]);
 
   const allBrands = brands?.data?.filter((t) => t.BrandsTitle && t.id) ?? [];
 
@@ -119,17 +99,20 @@ export default function ProductManagement() {
 
   useEffect(() => {
     const filterObj = {
+      productTitle: searchTerm,
       brandId: brandFilter === "all" ? "" : brandFilter,
       productTypeId: typeFilter === "all" ? "" : typeFilter,
     };
     setFilter(filterObj);
     setCurrentPage(1);
-  }, [brandFilter, typeFilter, setCurrentPage, setFilter]);
+  }, [brandFilter, typeFilter, searchTerm, setCurrentPage, setFilter]);
 
-  const handleDeleteProduct = useCallback((id: string) => {
-    // setProducts(products.filter((p) => p.id !== id));
-    console.log("id", id);
-  }, []);
+  const handleDeleteProduct = useCallback(
+    (id: string) => {
+      deleteProductMutation.mutate(id);
+    },
+    [deleteProductMutation]
+  );
 
   const handleSelectProduct = useCallback((id: string) => {
     setSelectedProducts((prev) =>
@@ -153,6 +136,13 @@ export default function ProductManagement() {
       ]);
     }
   };
+  const handleDeleteSelected = useCallback(() => {
+    if (selectedProducts.length === 0) return;
+
+    deleteProductsMutation.mutate(selectedProducts);
+
+    setSelectedProducts([]); // reset chọn sau khi xoá
+  }, [deleteProductsMutation, selectedProducts]);
 
   const stats: Stats[] = [
     {
@@ -318,13 +308,7 @@ export default function ProductManagement() {
                       variant="outlined"
                       size="small"
                       className="flex-1 sm:flex-none"
-                    >
-                      Bulk Edit
-                    </Button>
-                    <Button
-                      variant="outlined"
-                      size="small"
-                      className="flex-1 sm:flex-none"
+                      onClick={handleDeleteSelected}
                     >
                       Delete Selected
                     </Button>
@@ -350,7 +334,7 @@ export default function ProductManagement() {
                 </h3>
                 <p className="text-muted-foreground">Please try again later.</p>
               </div>
-            ) : filteredProducts.length === 0 ? (
+            ) : totalCount === 0 ? (
               <div className="py-12 text-center">
                 <Package className="w-12 h-12 mx-auto text-muted-foreground" />
                 <h3 className="mt-4 text-lg font-semibold">
@@ -386,8 +370,6 @@ export default function ProductManagement() {
               totalItems={totalItems}
               currentPage={currentPage}
               totalPages={totalPages}
-              itemsPerPage={itemsPerPage}
-              setItemsPerPage={setItemsPerPage}
               setCurrentPage={setCurrentPage}
             />
           </CardContent>

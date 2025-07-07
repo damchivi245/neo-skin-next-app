@@ -5,7 +5,7 @@ import { withAuth } from "@/app/lib/middlewares/checkRole";
 import { NextRequest, NextResponse } from "next/server";
 
 // Định nghĩa kiểu cho context truyền vào
-interface RouteContext {
+export interface RouteContext {
   params: {
     id: string;
   };

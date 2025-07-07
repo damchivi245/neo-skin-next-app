@@ -21,7 +21,8 @@ import {
 import { Eye, Edit, Trash2, MoreHorizontal } from "lucide-react";
 import { Button } from "@mui/material";
 import { Product } from "@/app/types/dataType";
-import { memo } from "react";
+import { memo, useState } from "react";
+import ProductDetailDialog from "../Popup/ProductDetailDialog";
 
 interface Props {
   products: Product[];
@@ -39,8 +40,15 @@ export const ProductTableView = memo(function ProductTableView(props: Props) {
     handleSelectProduct,
     handleDeleteProduct,
   } = props;
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [open, setOpen] = useState(false);
   return (
     <div className="hidden overflow-hidden border rounded-md md:block font-oxygen">
+      <ProductDetailDialog
+        open={open}
+        onClose={() => setOpen(false)}
+        product={selectedProduct}
+      />
       <div className="overflow-x-auto">
         <Table>
           <TableHeader>
@@ -105,7 +113,12 @@ export const ProductTableView = memo(function ProductTableView(props: Props) {
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                       <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                      <DropdownMenuItem>
+                      <DropdownMenuItem
+                        onClick={() => {
+                          setSelectedProduct(product);
+                          setOpen(true);
+                        }}
+                      >
                         <Eye className="w-4 h-4 mr-2" />
                         View Details
                       </DropdownMenuItem>

@@ -1,12 +1,5 @@
 "use client";
 
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Button } from "@mui/material";
 
 import React from "react";
@@ -15,8 +8,7 @@ interface PaginationProps {
   totalItems: number;
   currentPage: number;
   totalPages: number;
-  itemsPerPage: number;
-  setItemsPerPage: (n: number) => void;
+
   setCurrentPage: (n: number) => void;
 }
 
@@ -24,8 +16,7 @@ export const Pagination = ({
   totalItems,
   currentPage,
   totalPages,
-  itemsPerPage,
-  setItemsPerPage,
+
   setCurrentPage,
 }: PaginationProps) => {
   if (totalItems === 0) return null;
@@ -59,26 +50,7 @@ export const Pagination = ({
   return (
     <div className="flex flex-col items-center justify-between gap-4 pt-4 border-t sm:flex-row">
       <div className="flex items-center gap-2 text-sm text-muted-foreground">
-        <span>Show</span>
-        <Select
-          value={itemsPerPage.toString()}
-          onValueChange={(value) => {
-            setItemsPerPage(Number(value));
-            setCurrentPage(1);
-          }}
-        >
-          <SelectTrigger className="w-16 h-8">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {[5, 10, 20, 50].map((item) => (
-              <SelectItem key={item} value={item.toString()}>
-                {item}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <span>of {totalItems} items</span>
+        <span>Show {totalItems} items</span>
       </div>
 
       <div className="flex items-center gap-2">

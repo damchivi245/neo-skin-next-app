@@ -14,19 +14,10 @@ export default function Home() {
   const { data: productsData } = useProductsQuery({ filter: {} });
 
   return (
-    <div className="size-full text-gray-800 flex flex-col gap-6">
+    <div className="flex flex-col gap-6 text-gray-800 size-full">
       <Banner />
 
-      <div className="size-full mx-4 container md:mx-auto space-y-10">
-        {/* <motion.div
-          initial={{ opacity: 0, y: 60 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          viewport={{ once: true }}
-        >
-          <BrandCarousel brands={brands} />
-        </motion.div> */}
-
+      <div className="container mx-4 space-y-6 size-full md:mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 60 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -37,14 +28,17 @@ export default function Home() {
         </motion.div>
 
         <motion.div
-          className="flex flex-col items-center justify-start gap-3"
+          className=""
           initial={{ opacity: 0, y: 60 }}
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
           viewport={{ once: true }}
         >
-          <h4 className="text-3xl font-bold uppercase">Popular products</h4>
-          <ProductCarousel products={productsData?.data} />
+          <ProductCarousel
+            title="Featured Products"
+            subtitle="Discover our most popular device skins"
+            products={productsData?.data}
+          />
         </motion.div>
       </div>
 
@@ -55,19 +49,19 @@ export default function Home() {
         transition={{ duration: 0.6 }}
         viewport={{ once: true }}
       >
-        <div className="h-auto md:h-96 overflow-hidden">
+        <div className="h-auto overflow-hidden md:h-96">
           <Image
             width={1200}
             height={1200}
             alt="CORPORATE"
             src="/images/CORPORATE.webp"
-            className="w-full h-auto object-cover hover:scale-105 transition-transform duration-500 ease-in-out"
+            className="object-cover w-full h-auto transition-transform duration-500 ease-in-out hover:scale-105"
           />
         </div>
 
-        <div className="flex flex-col gap-4 items-center justify-center">
+        <div className="flex flex-col items-center justify-center gap-4">
           <h4 className="text-xl">Corporate Wholesale</h4>
-          <p className="font-oxygen text-gray-700 text-center max-w-xl">
+          <p className="max-w-xl text-center text-gray-700 font-oxygen">
             Large wholesale bulk orders available to personalize any device with
             custom cases or decal skins to show off your company’s brand style.
             Use code: <strong>CORP50</strong> at checkout.

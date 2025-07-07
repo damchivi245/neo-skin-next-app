@@ -225,9 +225,11 @@ const ProductDetail = ({ data }: { data: Product }) => {
           viewport={{ once: true }}
           className="flex flex-col w-full gap-4"
         >
-          <div className="flex flex-col items-center gap-2 ">
-            <h4 className="text-3xl font-bold uppercase">Similar products</h4>
-            <ProductCarousel products={productsData?.data} />
+          <div>
+            <ProductCarousel
+              products={productsData?.data}
+              title="Similar products"
+            />
           </div>
 
           <ProductSpecs data={data} selectedVariantId={selectedVariantId} />

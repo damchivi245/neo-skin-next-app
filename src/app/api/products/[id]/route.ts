@@ -46,12 +46,18 @@ const updateProductHandler = async (req: NextRequest, { params }: Params) => {
 export const PUT = withAuth(updateProductHandler, "admin");
 
 // 📌 DELETE: /api/products/[id]
-const deleteProductHandler = async (req: NextRequest, { params }: Params) => {
+const deleteProductHandler = async (
+  req: NextRequest,
+  userId: string,
+  context: { params: { id: string } }
+) => {
   try {
-    const result = await productService.deleteProduct(params.id);
+    const { id } = await context.params;
+    const result = await productService.deleteProduct(id);
     return NextResponse.json(safeJson(result), { status: 200 });
   } catch (error) {
     return errorHandler(error, "Fail to delete data");
   }
 };
+
 export const DELETE = withAuth(deleteProductHandler, "admin");

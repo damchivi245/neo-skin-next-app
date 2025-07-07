@@ -127,19 +127,6 @@ export default function AddProductDialog({
                   </Select>
                 )}
               />
-              {/* <Controller
-                name="brand.BrandsTitle"
-                control={control}
-                render={({ field }) => (
-                  <Select {...field} label="Brand" labelId="brand-label">
-                    {allBrands.map((brand) => (
-                      <MenuItem key={brand} value={brand}>
-                        {brand}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                )}
-              /> */}
             </FormControl>
 
             <FormControl fullWidth>

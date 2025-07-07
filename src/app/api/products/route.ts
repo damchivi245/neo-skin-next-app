@@ -30,3 +30,19 @@ async function createProductHandler(req: NextRequest) {
 
 // Bọc middleware auth check role admin
 export const POST = withAuth(createProductHandler, "admin");
+
+// 📌 DELETE: /api/products
+const deleteProductsHandler = async (req: NextRequest) => {
+  try {
+    const { ids } = await req.json(); // lấy ids từ body
+    if (!Array.isArray(ids) || ids.length === 0) {
+      throw new Error("No product IDs provided");
+    }
+    const result = await productService.deleteProducts(ids);
+    return NextResponse.json(safeJson(result), { status: 200 });
+  } catch (error) {
+    return errorHandler(error, "Fail to delete data");
+  }
+};
+
+export const DELETE = withAuth(deleteProductsHandler, "admin");

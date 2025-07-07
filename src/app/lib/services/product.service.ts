@@ -157,7 +157,17 @@ export const productService = {
 
     return {
       message: `Deleted product ${product.productTitle} completely`,
-      data: product,
+    };
+  },
+
+  async deleteProducts(ids: string[]) {
+    const deleted = await prisma.product.deleteMany({
+      where: { id: { in: ids } },
+    });
+
+    return {
+      message: `Deleted ${deleted.count} products completely`,
+      count: deleted.count,
     };
   },
 };

@@ -68,28 +68,59 @@ export const useUpdateProduct = () => {
     }) => {
       const axios = await getAuthAxios();
       const res = await axios.put(`/products/${id}`, data);
-      return res.data as Product;
+      console.log("res", res);
+
+      return res.data;
     },
-    onSuccess: (_data, variables) => {
+    onSuccess: (data, variables) => {
+      console.log("data", data);
+
+      toast.success(data.message);
       queryClient.invalidateQueries({ queryKey: ["products"] });
       queryClient.invalidateQueries({
         queryKey: ["product-detail", variables.id],
       });
     },
+    onError: (error) => {
+      toast.error(error?.message || "Something went wrong");
+    },
   });
 };
-
 export const useDeleteProduct = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: async (id: string) => {
+      console.log("id", id);
       const axios = await getAuthAxios();
-      await axios.delete(`/products/${id}`);
-      return id;
+      const res = await axios.delete(`/products/${id}`);
+      return res.data;
     },
-    onSuccess: () => {
+    onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: ["products"] });
+      toast.success(res.message);
+    },
+    onError: (error) => {
+      toast.error(error?.message || "Something went wrong");
+    },
+  });
+};
+
+export const useDeleteProducts = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (ids: string[]) => {
+      const axios = await getAuthAxios();
+      const res = await axios.delete(`/products`, { data: { ids } });
+      return res.data;
+    },
+    onSuccess: (res) => {
+      queryClient.invalidateQueries({ queryKey: ["products"] });
+      toast.success(res.message);
+    },
+    onError: (error) => {
+      toast.error(error?.message || "Something went wrong");
     },
   });
 };
