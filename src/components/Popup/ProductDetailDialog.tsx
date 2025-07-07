@@ -1,6 +1,6 @@
 "use client";
 
-import { Dialog, DialogContent, DialogTitle } from "@mui/material";
+import { DialogContent, DialogTitle } from "@mui/material";
 import Image from "next/image";
 import { Product } from "@/app/types/dataType";
 import AlertDialog from "./custom-dialog";
