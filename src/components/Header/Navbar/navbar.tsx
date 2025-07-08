@@ -1,13 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
 import { ShoppingCartIcon, UserIcon, MenuIcon, XIcon } from "lucide-react";
 import NavLogo from "./NavLogo";
+import SearchDrawer from "../Navigate/SearchDrawer";
 import UserDrawer from "./UserDrawer";
 import CartDrawer from "./CartDrawer";
-import SearchDrawer from "../Navigate/SearchDrawer";
 
 export const userBtn = {
   btnColor: "primary",
@@ -28,13 +28,22 @@ const navItems = [
 ];
 
 export default function Navbar() {
+  const hasAnimated = useRef(false);
+  const [shouldAnimate, setShouldAnimate] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    if (!hasAnimated.current) {
+      setShouldAnimate(true);
+      hasAnimated.current = true;
+    }
+  }, []);
 
   return (
     <>
       {/* Desktop Navbar */}
       <motion.nav
-        initial={{ y: -100, opacity: 0 }}
+        initial={shouldAnimate ? { y: -100, opacity: 0 } : false}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.6, ease: "easeOut" }}
         className="sticky top-0 z-50 border-b shadow-sm bg-cyan-500/10 backdrop-blur-md border-zinc-200"
@@ -114,7 +123,7 @@ export default function Navbar() {
       <AnimatePresence>
         {isMobileMenuOpen && (
           <motion.div
-            initial={{ opacity: 0, height: 0 }}
+            initial={shouldAnimate ? { y: -100, opacity: 0 } : false}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.3, ease: "easeInOut" }}
